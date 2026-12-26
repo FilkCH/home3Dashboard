@@ -19,6 +19,7 @@ import { SunPath } from './sun-path/sun-path.js';
 import { Toolbar } from './toolbar/toolbar.js';
 import { Viewport } from './viewport/viewport.js';
 import { Weather } from './weather/weather.js';
+import { WeatherEffects } from './weather-effects/weather-effects.js';
 import { Widgets } from './widgets/widgets.js';
 
 /**
@@ -35,6 +36,7 @@ export const FEATURES = {
   weather: Weather,
   daylight: Daylight,
   sunMoon: SunMoon,
+  weatherEffects: WeatherEffects,
   night: Night,
   corner: Corner,
   sunPath: SunPath,

@@ -16,6 +16,11 @@ export const SCENES = {
   Day: { time: '12:30' },
   Sunset: { time: '16:10' },
   Night: { time: '21:30', weather: 'clear-night' },
+  Clouds: { time: '12:30', weather: 'cloudy' },
+  Rain: { time: '12:30', weather: 'rainy' },
+  Snow: { time: '12:30', weather: 'snowy' },
+  Fog: { time: '09:30', weather: 'fog' },
+  Storm: { time: '19:00', weather: 'lightning-rainy' },
   Idle: { time: '12:30', apply: ({ card }) => card.idle.rest() },
   'Idle at night': { time: '01:00', weather: 'clear-night', apply: ({ card }) => card.idle.rest() },
   Alarm: {

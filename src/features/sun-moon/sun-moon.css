@@ -5,6 +5,7 @@
   top: 76px;
   width: 124px;
   pointer-events: none;
+  transition: opacity 3s;
 }
 
 .sun-moon svg {

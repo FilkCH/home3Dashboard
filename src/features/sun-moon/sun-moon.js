@@ -49,12 +49,14 @@ export class SunMoon extends Feature {
     if (element.hidden) return;
 
     const phase = moonPhase(+(this.card.sunPath.previewTime || this.card.now()));
-    const key = `${sun.elevation.toFixed(1)} ${phase.angle.toFixed(1)} ${this.text.language}`;
+    const key = `${sun.elevation.toFixed(1)} ${phase.angle.toFixed(1)} ${sun.clearness} ${this.text.language}`;
     if (this.lastKey === key) return;
     this.lastKey = key;
 
     this.#place('.sun-body', smoothstep(...SUN_FADE, sun.elevation));
     this.#place('.moon-body', 1 - smoothstep(...MOON_FADE, sun.elevation));
+    // clouds, rain and fog veil it, but it stays recognizable
+    element.style.opacity = 0.4 + 0.6 * smoothstep(0, 0.7, sun.clearness);
     element.style.setProperty('--sun-body', toCss(sunColor(sun.elevation)));
     element.querySelector('.moon-lit').setAttribute('d', litPath(phase.angle, RADIUS));
     element.querySelector('.moon-halo').setAttribute('opacity', (phase.illuminated * 0.5).toFixed(2));

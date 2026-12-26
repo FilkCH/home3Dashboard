@@ -1,5 +1,10 @@
 # Changelog
 
+## 22.2.0
+
+- New: the background hints at the weather with faint clouds, fog, rain, snow and wind. `weather_effects: false` switches it off.
+- Clouds, rain and fog now dim the sun and moon at the top right.
+
 ## 22.1.0
 
 - New: sun and moon at the top right. The sun has its current color, the moon its current phase. `sun_moon: false` hides them.

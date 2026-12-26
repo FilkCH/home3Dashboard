@@ -52,7 +52,7 @@ Inside a feature, `this.hass`, `this.config`, `this.text`, `this.home`, `this.sc
 
 ## Drawing
 
-Nothing is drawn while nothing changes, which saves power on a screen that is always on. After a change, call `this.scene.requestFrame()`.
+Nothing is drawn while nothing changes, which saves power on a screen that is always on. After a change, call `this.scene.requestFrame()`. The weather in the background is the exception: it moves ready-made pictures with CSS, without drawing the 3D scene again.
 
 Light is calculated on a grid of 8 cm cells on the floor. For every lamp the engine works out once which cells it reaches without a wall in between (`light-grid.js`). Switching or dimming then only mixes colors. Moving a lamp recalculates that one lamp. Sunlight through the windows works the same way; the hard sun shadows come from a shadow map.
 

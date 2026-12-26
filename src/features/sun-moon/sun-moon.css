@@ -1,0 +1,28 @@
+/* Lies behind the 3D picture, so the home passes in front of it when zoomed in. */
+.sun-moon {
+  position: absolute;
+  right: 24px;
+  top: 76px;
+  width: 124px;
+  pointer-events: none;
+}
+
+.sun-moon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke: none;
+}
+
+.panel-open .sun-moon,
+.arranging .sun-moon {
+  display: none;
+}
+
+/* On phones the buttons are at the bottom and the forecast is below the clock. */
+.narrow .sun-moon {
+  right: 10px;
+  top: 6px;
+  width: 108px;
+}

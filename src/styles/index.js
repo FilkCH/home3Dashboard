@@ -11,6 +11,7 @@ import corner from '../features/corner/corner.css?inline';
 import sunPath from '../features/sun-path/sun-path.css?inline';
 import server from '../features/server/server.css?inline';
 import daylight from '../features/daylight/daylight.css?inline';
+import sunMoon from '../features/sun-moon/sun-moon.css?inline';
 import roomPanel from '../features/room-panel/room-panel.css?inline';
 import arrange from '../features/arrange/arrange.css?inline';
 import night from '../features/night/night.css?inline';
@@ -31,6 +32,7 @@ export default [
   sunPath,
   server,
   daylight,
+  sunMoon,
   roomPanel,
   arrange,
   night,

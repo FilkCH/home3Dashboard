@@ -27,6 +27,8 @@ export class Daylight extends Feature {
     /** light sources for the renderer: [{ map, color }] */
     this.lights = [];
     this.sun = null;
+    /** false = daylight is switched off or the location is unknown */
+    this.sunKnown = false;
   }
 
   init() {
@@ -55,6 +57,7 @@ export class Daylight extends Feature {
 
   render() {
     const found = this.#findSun();
+    this.sunKnown = !!found;
     const { condition } = this.card.weather;
     const key = found ? `${found.elevation.toFixed(1)} ${found.azimuth.toFixed(1)} ${condition}` : 'none';
     if (key === this.lastKey) return;

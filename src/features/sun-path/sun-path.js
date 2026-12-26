@@ -82,6 +82,7 @@ export class SunPath extends Feature {
 
   #show() {
     this.card.daylight.render();
+    this.card.sunMoon.render();
     this.render();
   }
 

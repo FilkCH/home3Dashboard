@@ -82,6 +82,19 @@ export default {
     preview: 'Vorschau',
   },
 
+  sunMoon: {
+    sun: 'Sonne',
+    moon: (phase, percent) => `${phase}, ${percent} % beleuchtet`,
+    new: 'Neumond',
+    waxingCrescent: 'Zunehmende Sichel',
+    firstQuarter: 'Erstes Viertel',
+    waxingGibbous: 'Zunehmender Mond',
+    full: 'Vollmond',
+    waningGibbous: 'Abnehmender Mond',
+    lastQuarter: 'Letztes Viertel',
+    waningCrescent: 'Abnehmende Sichel',
+  },
+
   server: {
     title: 'Server',
     allGood: 'Alles läuft',

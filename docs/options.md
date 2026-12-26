@@ -8,6 +8,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 | `kiosk`         | `true`                      | Hide Home Assistant's top bar and sidebar on this dashboard                                                                                  |
 | `night`         | 23:00 to 07:00, `dim: 0.95` | Near-black screen when idle at night; `dim: 1` = fully black, `night: false` = off                                                           |
 | `sun_arc`       | `true`                      | Path of the sun, bottom right                                                                                                                |
+| `sun_moon`      | `true`                      | Sun or moon, top right below the buttons                                                                                                     |
 | `server`        | automatic                   | Own sensors, see below, or `false` to hide it                                                                                                |
 | `daylight`      | `true`                      | Sky, sunlight and shadows by time of day; `false` = always the night look                                                                    |
 | `idle_seconds`  | `10`                        | This many seconds after the last touch the switches hide, the labels shrink and the sun returns to now; `0` = never. Replaces `idle_minutes` |
@@ -32,6 +33,10 @@ All four need their Home Assistant integration. The card finds the entities by i
 ## Daylight
 
 The card calculates the sun from the location set in Home Assistant (Settings > System > General) and the clock of the device. The balcony faces south. The balcony above it, same shape, blocks high sun but is never drawn. Cloudy or rainy weather softens the direct sun.
+
+## Sun and moon (top right)
+
+By day the sun in the color it has at its current height: red at the horizon, golden, then nearly white in summer at noon. At dusk the moon takes its place and shows its real phase, as seen from the northern hemisphere. It is there all night, also while the real moon is below the horizon. Dragging the sun path changes it too. Hidden with `daylight: false`, without a location, in arrange mode and while a room panel is open.
 
 ## Full screen
 

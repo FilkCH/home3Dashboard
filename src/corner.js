@@ -42,7 +42,7 @@ const Corner=Base=>class extends Base{
     el.setAttribute('aria-valuenow',m);el.setAttribute('aria-valuetext',this._at(m));this.cornerShow();}
 
   /* Server: feste Angaben aus der Karte, sonst Erkennung über die Integration */
-  srvMap(){const h=this._h,y=this.cfg.server,ent=h.entities||{};this.srv={};if(y===false)return;const by={};for(const[e,n]of Object.entries(ent))if(n.translation_key&&h.states[e])(by[`${n.platform}:${n.translation_key}`]??=[]).push(e);
+  srvMap(){const h=this._h,y=this.cfg.server,ent=h.entities||{};this.srv={box:[]};if(y===false)return;const by={};for(const[e,n]of Object.entries(ent))if(n.translation_key&&h.states[e])(by[`${n.platform}:${n.translation_key}`]??=[]).push(e);
     // Hauptlaufwerk = kürzeste Kennung; eingehängte Abbilder stehen oft auf 100 %
     const noise=/_(lo|ifb\d*|veth\w*|br_?\w*|docker\d*|virbr\w*)(_|$)|loopback/i;
     // CPU, RAM, Disk und Netz vom selben Gerät nehmen, damit sich Server nicht mischen

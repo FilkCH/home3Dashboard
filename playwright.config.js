@@ -1,5 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
+// Times in the tests are Swiss local time, also on computers in other time zones
+const TIME_ZONE = 'Europe/Zurich';
+process.env.TZ = TIME_ZONE;
+
 /**
  * Two projects:
  *   behaviour  checks what the card does (npm run test:browser)
@@ -14,7 +18,7 @@ export default defineConfig({
   use: {
     viewport: { width: 1280, height: 800 },
     hasTouch: true,
-    timezoneId: 'Europe/Zurich',
+    timezoneId: TIME_ZONE,
     contextOptions: { reducedMotion: 'reduce' },
     launchOptions: {
       executablePath: process.env.CHROMIUM_PATH || undefined,

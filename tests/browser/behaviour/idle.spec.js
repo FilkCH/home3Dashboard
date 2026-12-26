@@ -1,0 +1,47 @@
+import { expect, test } from '../dashboard.js';
+
+const isIdle = (dashboard) => dashboard.card((card) => card.idle.active);
+const veil = (dashboard) =>
+  dashboard.$('.night-veil').evaluate((element) => getComputedStyle(element).opacity);
+
+test('idle ten seconds after the last touch, the first touch only wakes', async ({ dashboard }) => {
+  await dashboard.open({ config: { idle_seconds: 10 } });
+  await dashboard.page.mouse.click(700, 60);
+  await dashboard.wait(9);
+  expect(await isIdle(dashboard)).toBe(false);
+  await dashboard.wait(2);
+  expect(await isIdle(dashboard)).toBe(true);
+  await expect(dashboard.label('Büro').locator('.rocker')).toBeHidden();
+  await expect(dashboard.label('Büro').locator('.climate')).toBeVisible();
+
+  const spot = await dashboard.pointOn(1.6, 4.6);
+  await dashboard.page.touchscreen.tap(...spot);
+  await dashboard.wait(1);
+  expect(await isIdle(dashboard)).toBe(false);
+  expect(await dashboard.calls()).toEqual([]);
+  await dashboard.page.touchscreen.tap(...spot);
+  await dashboard.wait(1);
+  expect(await dashboard.calls()).toHaveLength(1);
+});
+
+test('the sun preview stays while the finger is down and ends when idle', async ({ dashboard }) => {
+  await dashboard.open({ config: { idle_seconds: 10 } });
+  const box = await dashboard.$('.sun-path').boundingBox();
+  await dashboard.drag([box.x + 150, box.y + 30], [30, 0], { release: false });
+  await dashboard.wait(25);
+  await expect(dashboard.$('.sun-path p')).toContainText('Preview');
+  await dashboard.page.mouse.up();
+  await dashboard.wait(9);
+  await expect(dashboard.$('.sun-path p')).toContainText('Preview');
+  await dashboard.wait(2);
+  await expect(dashboard.$('.sun-path p')).toContainText('of daylight');
+});
+
+test('dark at night only when idle, bright again in the morning', async ({ dashboard }) => {
+  await dashboard.open({ time: '2026-12-27T01:00:00', config: { idle_seconds: 10 } });
+  expect(await veil(dashboard)).toBe('0');
+  await dashboard.wait(12);
+  await expect.poll(() => veil(dashboard)).toBe('0.95');
+  await dashboard.setTime('2026-12-27T07:00:00');
+  await expect.poll(() => veil(dashboard)).toBe('0');
+});

@@ -1,0 +1,55 @@
+# home3Dashboard
+
+A 3D map of our apartment as a Home Assistant dashboard. Tap a room to switch its lights; sun, shadows, weather, climate, media, AdGuard and the server are live.
+
+Plain JavaScript and WebGL 2, no framework and no runtime dependencies.
+
+## Start
+
+```bash
+npm install
+npm run dev      # live preview with sample data, no Home Assistant needed
+npm run build    # dist/wohnung-3d.js, dist/preview.html and the package to install
+```
+
+`dist/preview.html` opens with a double click and can be sent to others.
+
+| Command                | What it does                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `npm test`             | Unit tests, less than a second                                                    |
+| `npm run test:browser` | Uses the built card like a person would, about a minute                           |
+| `npm run compare`      | Pictures of 21 situations, before and after your change (against the last commit) |
+| `npm run format`       | Formats all files                                                                 |
+| `npm run check`        | Everything GitHub checks as well                                                  |
+
+The browser tests need a browser once: `npx playwright install chromium`.
+
+## Where is what?
+
+```text
+apartment/       the floor plan, rooms, lamps and default furniture of this home
+src/
+  card.js        wires everything together, the interface to Home Assistant
+  features/      one folder per feature with its logic and CSS
+  scene/         connects the home with the 3D engine: lamp colors, camera
+  engine/        WebGL: renderer, camera, light, shadows, models, shaders
+  core/          home model and small helpers
+  ha/            reading Home Assistant's registries, saving the layout
+  i18n/          texts in English and German
+  styles/        base styles, controls, fonts, order of all CSS files
+preview/         preview page, scenes and a simulated Home Assistant
+homeassistant/   dashboard YAML, theme, tablet automation, connection check
+tests/           unit tests, browser tests, picture comparison
+docs/            installation, options, architecture
+```
+
+- [Installation](docs/install.md)
+- [All options](docs/options.md)
+- [Architecture and how to change things](docs/architecture.md)
+- [Changelog](CHANGELOG.md)
+
+## Names that must stay
+
+`wohnung-3d.js`, the element `wohnung-3d-card` and the storage key `wohnung3d_layout` are used by installed dashboards. Renaming them loses the arrangement or breaks the dashboard.
+
+Font: TeX Gyre Adventor, [GUST Font License](https://www.gust.org.pl/projects/e-foundry/licenses).

@@ -1,0 +1,78 @@
+# Options
+
+All options go into the card's YAML. Everything has a default, so none is required.
+
+| Option          | Default                     | Meaning                                                                                                                                      |
+| --------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `language`      | `en`                        | `en`, `de`, or `auto` to follow Home Assistant                                                                                               |
+| `kiosk`         | `true`                      | Hide Home Assistant's top bar and sidebar on this dashboard                                                                                  |
+| `night`         | 23:00 to 07:00, `dim: 0.95` | Near-black screen when idle at night; `dim: 1` = fully black, `night: false` = off                                                           |
+| `sun_arc`       | `true`                      | Path of the sun, bottom right                                                                                                                |
+| `server`        | automatic                   | Own sensors, see below, or `false` to hide it                                                                                                |
+| `daylight`      | `true`                      | Sky, sunlight and shadows by time of day; `false` = always the night look                                                                    |
+| `idle_seconds`  | `10`                        | This many seconds after the last touch the switches hide, the labels shrink and the sun returns to now; `0` = never. Replaces `idle_minutes` |
+| `weather`       | first weather entity        | For example `weather.home`                                                                                                                   |
+| `rooms`         | automatic                   | Fixed sensors, for example `rooms: {buero: {temperature: sensor.x, co2: sensor.y}}`                                                          |
+| `media_players` | all                         | List of players to show                                                                                                                      |
+| `adguard`       | automatic                   | Protection switch, or `false` to hide it                                                                                                     |
+| `cards`         | none                        | Your own widgets below the clock                                                                                                             |
+| `max_dpr`       | `2`                         | Use `1` on a slow tablet                                                                                                                     |
+| `height`        | fills the screen            | For example `700px`                                                                                                                          |
+
+## Weather, climate, media, AdGuard
+
+All four need their Home Assistant integration. The card finds the entities by itself.
+
+- **Weather:** the first `weather.*` entity, today plus five days.
+- **Temperature and CO2:** Netatmo sensors first, matched by the area in Home Assistant, then by name. The Netatmo outdoor module goes to the balcony. To correct a match, open arrange mode, choose the room and pick the sensor. CO2 dot: green up to 1000 ppm, yellow above, red above 2000.
+- **Kitchen, Bathroom, Bathroom 2** appear only when they have a sensor.
+- **Media:** shows what is playing or paused. With several players, tap the player name to switch.
+- **AdGuard:** 5, 30 or 60 minutes, or until you turn it back on. Timed pauses are ended by AdGuard Home itself. If only the open-ended choice appears, your Home Assistant has no `adguard.pause_protection` action yet.
+
+## Daylight
+
+The card calculates the sun from the location set in Home Assistant (Settings > System > General) and the clock of the device. The balcony faces south. The balcony above it, same shape, blocks high sun but is never drawn. Cloudy or rainy weather softens the direct sun.
+
+## Full screen
+
+The card hides Home Assistant's top bar and sidebar. **Hold the clock for one second** to show or hide them; each device remembers its choice. Show them first when you want to edit the dashboard or open the second view.
+
+## Night
+
+Between 23:00 and 07:00 the screen fades to near black after the idle time and shows only a faint clock. The first touch wakes it. It needs `idle_seconds` above 0. To lower the tablet's real backlight too, use the automation in `tablet-night.yaml`.
+
+## Sun path and server (bottom right)
+
+- **Sun path:** today's sunrise, sunset and daylight. Drag it to preview the light at any time; it returns to now when the dashboard goes idle. Needs the location set in Home Assistant.
+- **Server:** found automatically through the **System Monitor** or **Glances** integration, plus **AdGuard Home** and **Portainer** if you have them. Home Assistant turns most System Monitor sensors off by default: open the integration, select its entities and enable **Processor use** and **Processor temperature**. A row reads "not enabled" until its sensor is on. Tap a value for its history.
+- **Alarm:** the panel blinks red and beeps every 5 minutes when storage is low, or when CPU, temperature or memory is too high, a container has stopped or the server is unreachable for a minute. Tap the bell to mute the sound until the problem is solved. No beeps at night. Browsers only allow sound after the page has been touched once.
+- Hidden on phones, in arrange mode and while a room panel is open.
+
+- **Storage:** free space on `/srv/storage`, or the folder set as `server: {storage: /your/path}`. Home Assistant in Docker only sees mounted folders, so add this to its `docker-compose.yml` and recreate the container:
+
+  ```yaml
+  volumes:
+    - /srv/storage:/srv/storage:ro
+  ```
+
+  Then enable **Disk free /srv/storage** and, for the bar, **Disk usage /srv/storage** in the System Monitor integration.
+
+To choose sensors yourself or watch containers:
+
+```yaml
+server:
+  # rows and their order: cpu, temperature, storage, memory, disk, network, blocked, containers
+  show: [temperature, cpu, storage]
+  cpu: sensor.your_cpu
+  memory: sensor.your_memory
+  disk: sensor.your_disk
+  temperature: sensor.your_temperature
+  storage: /srv/storage # folder whose free space is shown
+  storage_warn: 50 # alarm at this many GB free or less
+  beep_minutes: 5 # beep this often during an alarm, 0 = never
+  beep_night: false # true = also beep during the night hours
+  network_in: sensor.your_download
+  network_out: sensor.your_upload
+  containers: # any entity that reads on/running or off/exited
+    - binary_sensor.emby
+```

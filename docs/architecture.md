@@ -1,0 +1,63 @@
+# Architecture
+
+## The idea
+
+```text
+Home Assistant ──hass──▶ card.js ──update()──▶ features ──▶ HTML and CSS
+                            │                      │
+                            ▼                      ▼
+     apartment/ ──▶ core/home-model.js ──▶ scene/scene.js ──▶ engine/ (WebGL)
+```
+
+- **`card.js`** only wires things together. It has no logic of its own.
+- **A feature** is one thing you can point at on the dashboard: `weather`, `media`, `room-panel`. It extends `Feature` and owns its folder.
+- **The home model** knows what stands where. It knows neither HTML nor WebGL.
+- **The engine** knows nothing about Home Assistant. It gets triangles, lights and a camera.
+- **`apartment/`** is the only place that knows this home. Another home means another `apartment/` folder.
+
+## Life of a feature
+
+| Method             | When                                                              |
+| ------------------ | ----------------------------------------------------------------- |
+| `init()`           | Once, after the HTML exists                                       |
+| `connect()`        | Every time the card enters the page                               |
+| `update(previous)` | Home Assistant sent new states. Check first whether yours changed |
+| `tick()`           | Every 5 seconds                                                   |
+| `disconnect()`     | The card leaves the page: stop timers and subscriptions           |
+
+Inside a feature, `this.hass`, `this.config`, `this.text`, `this.home`, `this.scene` and `this.$('.selector')` are available. Other features are reached by name through their public methods: `this.card.roomPanel.open('buero')`. Methods with `#` are private.
+
+## How do I …?
+
+**… change the look?** The CSS sits next to its feature: `src/features/labels/labels.css`. `styles/index.js` sets the order, later files win. States are classes with `is-` (`is-on`, `is-selected`); the size and mode of the whole card are classes on `.stage` (`narrow`, `medium`, `idle`, `night`, `day`, `arranging`).
+
+**… add a widget?**
+
+1. Create `src/features/my-widget/my-widget.js` with a class that extends `Feature`.
+2. Add it to `src/features/index.js`.
+3. Add its element to the template in `card.js`.
+4. Add `my-widget.css` to `src/styles/index.js`.
+5. Add its texts to `i18n/en.js` and `i18n/de.js`. A test checks that both have the same.
+6. Give the simulated home some data in `preview/mock/`.
+
+**… add a lamp?** Lamps added to Hue appear by themselves as a bulb in the middle of the room, ready to be dragged. For the right model, add a line to `apartment/lamps.js`.
+
+**… add furniture to the catalog?** One entry in `FURNITURE_CATALOG`, `src/engine/models/furniture.js`. It is built from boxes and shows up in arrange mode.
+
+**… move a wall?** `apartment/floorplan.js`, all sizes in metres.
+
+**… add an option?** Read it with `this.config.my_option`, put a default into `src/config.js`, describe it in `docs/options.md`.
+
+**… add a preview scene?** One entry in `preview/scenes.js`.
+
+## Drawing
+
+Nothing is drawn while nothing changes, which saves power on a screen that is always on. After a change, call `this.scene.requestFrame()`.
+
+Light is calculated on a grid of 8 cm cells on the floor. For every lamp the engine works out once which cells it reaches without a wall in between (`light-grid.js`). Switching or dimming then only mixes colors. Moving a lamp recalculates that one lamp. Sunlight through the windows works the same way; the hard sun shadows come from a shadow map.
+
+## Publishing a new version
+
+1. `npm run check`, and `npm run compare` if the look should not have changed.
+2. Raise `version` in `package.json` and add a section to `CHANGELOG.md`.
+3. Copy `dist/wohnung-3d.js` to Home Assistant and raise `?v=` in the resource URL.

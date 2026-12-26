@@ -1,0 +1,43 @@
+title: Apartment
+views:
+  - title: Apartment
+    path: wohnung
+    icon: mdi:floor-plan
+    type: panel
+    theme: Wohnung Nacht
+    cards:
+      - type: custom:wohnung-3d-card
+        # Interface language: en, de or auto (same as Home Assistant)
+        language: en
+        # Hide Home Assistant's top bar and sidebar (hold the clock for one second to toggle)
+        kiosk: true
+        # Near-black screen at night when nobody touches it (dim: 1 = fully black)
+        night:
+          from: "23:00"
+          to: "07:00"
+          dim: 0.95
+        # Sky and sunlight by time of day (false = always the night look)
+        daylight: true
+        # Hide switches and shrink the room labels this many seconds after the last touch (0 = never)
+        idle_seconds: 10
+        # Bottom right: path of the sun and server (false = hide)
+        # sun_arc: false
+        # server: false
+        # Show only these players (default: all):
+        # media_players:
+        #   - media_player.wohnzimmer
+        # Your own widgets below the clock, for example:
+        # cards:
+        #   - type: tile
+        #     entity: climate.wohnzimmer
+  - title: Devices
+    path: geraete
+    icon: mdi:view-grid
+    type: sections
+    theme: Wohnung Nacht
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: My widgets

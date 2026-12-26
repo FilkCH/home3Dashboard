@@ -1,0 +1,55 @@
+{%- set lights = [
+  'buro_hue_lightstrip_plus_1', 'buro_go_1', 'eingangsbereich_hue_white_spot_7',
+  'wohnzimmer_halo_lamp', 'wohnzimmer_pilzlampe', 'eingangsbereich_hue_white_spot_6',
+  'buro_signe_gradient_rechts', 'buro_hue_play_sara_right', 'buro_pilzlampe',
+  'schlafzimmer_signe_gradient', 'buro_hue_play_sara_left', 'wohnzimmer_signe_gradient_links',
+  'wohnzimmer_go', 'wohnzimmer_tv_gradient_strip', 'balkon_balkon_hangeleuchte',
+  'schlafzimmer_hue_smart_plug_1', 'buro_hue_play_philip_right', 'wohnzimmer_go_tischlampe_schwarz',
+  'flur_hue_white_spot_3', 'buro_halo_mini', 'balkon_festavia_kette',
+  'buro_hue_lightguide_bulb', 'eingangsbereich_hue_white_spot_4', 'buro_go_lampe_weiss',
+  'buro_hue_play_philip_left', 'eingangsbereich_hue_white_spot_5', 'buro_hue_color_floor_1',
+  'flur_hue_white_spot_2', 'wohnzimmer_signe_gradient_rechts', 'wohnzimmer_lightstrip_sofa',
+  'wohnzimmer_ringleuchte', 'wohnzimmer_tropfenlampe', 'schlafzimmer_hue_lightstrip',
+  'wohnzimmer_stehlampe', 'flur_flur', 'wohnzimmer_wohnzimmer',
+  'schlafzimmer_schlafzimmer', 'eingangsbereich_eingangsbereich', 'buro_buro',
+  'balkon_balkon' ] %}
+{%- set gradient = [
+  'balkon_festavia_kette', 'buro_signe_gradient_rechts',
+  'schlafzimmer_signe_gradient', 'wohnzimmer_signe_gradient_links',
+  'wohnzimmer_signe_gradient_rechts', 'wohnzimmer_tv_gradient_strip' ] %}
+{%- set ns = namespace(miss=[], off=[]) %}
+{%- for l in lights %}
+{%- set s = states('light.' ~ l) %}
+{%- if states['light.' ~ l] is none %}{% set ns.miss = ns.miss + ['light.' ~ l] %}
+{%- elif s in ['unavailable','unknown'] %}{% set ns.off = ns.off + ['light.' ~ l] %}{% endif %}
+{%- endfor %}
+{%- for g in gradient %}{% for i in range(1,6) %}
+{%- set e = 'light.' ~ g ~ '_segment_' ~ i %}
+{%- if states[e] is none %}{% set ns.miss = ns.miss + [e] %}{% endif %}
+{%- endfor %}{% endfor %}
+LIGHTS: {{ 70 - ns.miss | count }} of 70 found
+{% for e in ns.miss %}  MISSING {{ e }}
+{% endfor %}{% for e in ns.off %}  UNAVAILABLE {{ e }}
+{% endfor %}
+HUE SCENES
+{% for r in ['wohnzimmer','buro','schlafzimmer','eingangsbereich','flur','balkon'] %}  {{ r }}: {{ states.scene | selectattr('entity_id','search','^scene.' ~ r ~ '_') | list | count }}
+{% endfor %}
+WEATHER (the card uses the first one unless you set "weather:")
+{% for s in states.weather %}  {{ s.entity_id }}: {{ s.state }}
+{% else %}  NONE
+{% endfor %}
+CLIMATE SENSORS
+{% for s in states.sensor if s.attributes.device_class in ['temperature','carbon_dioxide','humidity'] %}  {{ s.entity_id }}: {{ s.state }} | area: {{ area_name(s.entity_id) or 'NO AREA' }}
+{% else %}  NONE
+{% endfor %}
+MEDIA PLAYERS
+{% for s in states.media_player %}  {{ s.entity_id }}: {{ s.state }}
+{% else %}  NONE
+{% endfor %}
+ADGUARD
+{% for s in states.switch if 'adguard' in s.entity_id %}  {{ s.entity_id }}: {{ s.state }}
+{% else %}  NONE
+{% endfor %}
+SERVER
+{% for p in ['systemmonitor','glances','portainer'] %}{% for e in integration_entities(p) if e.startswith('sensor.') and states(e) not in ['unknown','unavailable'] %}  {{ e }}: {{ states(e) }}
+{% endfor %}{% endfor %}

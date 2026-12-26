@@ -1,0 +1,45 @@
+# Tablet backlight: dark at night, normal by day.
+# Settings > Automations & scenes > Create automation > three-dot menu > Edit in YAML
+# Replace mobile_app_YOUR_TABLET (4 times) with your tablet's notify action.
+alias: Tablet screen at night
+description: Dims the wall tablet's backlight at 23:00 and restores it at 07:00
+mode: queued
+triggers:
+  - trigger: time
+    at: "23:00:00"
+    id: night
+  - trigger: time
+    at: "07:00:00"
+    id: day
+conditions: []
+actions:
+  - if:
+      - condition: trigger
+        id: night
+    then:
+      - action: notify.mobile_app_YOUR_TABLET
+        data:
+          message: command_auto_screen_brightness
+          data:
+            command: turn_off
+      - delay:
+          seconds: 3
+      - action: notify.mobile_app_YOUR_TABLET
+        data:
+          message: command_screen_brightness_level
+          data:
+            command: 1
+    else:
+      - action: notify.mobile_app_YOUR_TABLET
+        data:
+          message: command_screen_brightness_level
+          data:
+            command: 180
+      - delay:
+          seconds: 3
+      # Remove this step if you prefer the fixed brightness above
+      - action: notify.mobile_app_YOUR_TABLET
+        data:
+          message: command_auto_screen_brightness
+          data:
+            command: turn_on

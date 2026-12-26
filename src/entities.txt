@@ -1,0 +1,70 @@
+Büro | light.buro_hue_lightstrip_plus_1 | Hue lightstrip plus 1
+Büro | light.buro_go_1 | Go 1
+Eingangsbereich | light.eingangsbereich_hue_white_spot_7 | Hue white spot 7
+Wohnzimmer | light.wohnzimmer_halo_lamp | Halo Lamp
+Wohnzimmer | light.wohnzimmer_pilzlampe | Pilzlampe
+Eingangsbereich | light.eingangsbereich_hue_white_spot_6 | Hue white spot 6
+Büro | light.buro_signe_gradient_rechts | Signe Gradient Rechts
+Büro | light.buro_signe_gradient_rechts_segment_1 | Signe Gradient Rechts Segment 1
+Büro | light.buro_signe_gradient_rechts_segment_2 | Signe Gradient Rechts Segment 2
+Büro | light.buro_signe_gradient_rechts_segment_3 | Signe Gradient Rechts Segment 3
+Büro | light.buro_signe_gradient_rechts_segment_4 | Signe Gradient Rechts Segment 4
+Büro | light.buro_signe_gradient_rechts_segment_5 | Signe Gradient Rechts Segment 5
+Büro | light.buro_hue_play_sara_right | Hue Play Sara Right
+Büro | light.buro_pilzlampe | Pilzlampe
+Schlafzimmer | light.schlafzimmer_signe_gradient | Signe Gradient
+Schlafzimmer | light.schlafzimmer_signe_gradient_segment_1 | Signe Gradient Segment 1
+Schlafzimmer | light.schlafzimmer_signe_gradient_segment_2 | Signe Gradient Segment 2
+Schlafzimmer | light.schlafzimmer_signe_gradient_segment_3 | Signe Gradient Segment 3
+Schlafzimmer | light.schlafzimmer_signe_gradient_segment_4 | Signe Gradient Segment 4
+Schlafzimmer | light.schlafzimmer_signe_gradient_segment_5 | Signe Gradient Segment 5
+Büro | light.buro_hue_play_sara_left | Hue Play Sara Left
+Wohnzimmer | light.wohnzimmer_signe_gradient_links | Signe Gradient Links
+Wohnzimmer | light.wohnzimmer_signe_gradient_links_segment_1 | Signe Gradient Links Segment 1
+Wohnzimmer | light.wohnzimmer_signe_gradient_links_segment_2 | Signe Gradient Links Segment 2
+Wohnzimmer | light.wohnzimmer_signe_gradient_links_segment_3 | Signe Gradient Links Segment 3
+Wohnzimmer | light.wohnzimmer_signe_gradient_links_segment_4 | Signe Gradient Links Segment 4
+Wohnzimmer | light.wohnzimmer_signe_gradient_links_segment_5 | Signe Gradient Links Segment 5
+Wohnzimmer | light.wohnzimmer_go | Go
+Wohnzimmer | light.wohnzimmer_tv_gradient_strip | TV Gradient Strip
+Wohnzimmer | light.wohnzimmer_tv_gradient_strip_segment_1 | TV Gradient Strip Segment 1
+Wohnzimmer | light.wohnzimmer_tv_gradient_strip_segment_2 | TV Gradient Strip Segment 2
+Wohnzimmer | light.wohnzimmer_tv_gradient_strip_segment_3 | TV Gradient Strip Segment 3
+Wohnzimmer | light.wohnzimmer_tv_gradient_strip_segment_4 | TV Gradient Strip Segment 4
+Wohnzimmer | light.wohnzimmer_tv_gradient_strip_segment_5 | TV Gradient Strip Segment 5
+Balkon | light.balkon_balkon_hangeleuchte | Balkon Hängeleuchte
+Schlafzimmer | light.schlafzimmer_hue_smart_plug_1 | Hue smart plug 1
+Büro | light.buro_hue_play_philip_right | Hue Play Philip Right
+Wohnzimmer | light.wohnzimmer_go_tischlampe_schwarz | Go Tischlampe Schwarz
+Flur | light.flur_hue_white_spot_3 | Hue white spot 3
+Büro | light.buro_halo_mini | Halo Mini
+Balkon | light.balkon_festavia_kette | Festavia Kette
+Balkon | light.balkon_festavia_kette_segment_1 | Festavia Kette Segment 1
+Balkon | light.balkon_festavia_kette_segment_2 | Festavia Kette Segment 2
+Balkon | light.balkon_festavia_kette_segment_3 | Festavia Kette Segment 3
+Balkon | light.balkon_festavia_kette_segment_4 | Festavia Kette Segment 4
+Balkon | light.balkon_festavia_kette_segment_5 | Festavia Kette Segment 5
+Büro | light.buro_hue_lightguide_bulb | Hue lightguide bulb
+Eingangsbereich | light.eingangsbereich_hue_white_spot_4 | Hue white spot 4
+Büro | light.buro_go_lampe_weiss | Go Lampe Weiss
+Büro | light.buro_hue_play_philip_left | Hue Play Philip Left
+Eingangsbereich | light.eingangsbereich_hue_white_spot_5 | Hue white spot 5
+Büro | light.buro_hue_color_floor_1 | Hue color floor 1
+Flur | light.flur_hue_white_spot_2 | Hue white spot 2
+Wohnzimmer | light.wohnzimmer_signe_gradient_rechts | Signe Gradient Rechts
+Wohnzimmer | light.wohnzimmer_signe_gradient_rechts_segment_1 | Signe Gradient Rechts Segment 1
+Wohnzimmer | light.wohnzimmer_signe_gradient_rechts_segment_2 | Signe Gradient Rechts Segment 2
+Wohnzimmer | light.wohnzimmer_signe_gradient_rechts_segment_3 | Signe Gradient Rechts Segment 3
+Wohnzimmer | light.wohnzimmer_signe_gradient_rechts_segment_4 | Signe Gradient Rechts Segment 4
+Wohnzimmer | light.wohnzimmer_signe_gradient_rechts_segment_5 | Signe Gradient Rechts Segment 5
+Wohnzimmer | light.wohnzimmer_lightstrip_sofa | Lightstrip Sofa
+Wohnzimmer | light.wohnzimmer_ringleuchte | Ringleuchte
+Wohnzimmer | light.wohnzimmer_tropfenlampe | Tropfenlampe
+Schlafzimmer | light.schlafzimmer_hue_lightstrip | Hue lightstrip
+Wohnzimmer | light.wohnzimmer_stehlampe | Stehlampe
+Flur | light.flur_flur | Flur
+Wohnzimmer | light.wohnzimmer_wohnzimmer | Wohnzimmer
+Schlafzimmer | light.schlafzimmer_schlafzimmer | Schlafzimmer
+Eingangsbereich | light.eingangsbereich_eingangsbereich | Eingangsbereich
+Büro | light.buro_buro | Büro
+Balkon | light.balkon_balkon | Balkon

@@ -1,0 +1,40 @@
+Wohnung Nacht:
+  # Flächen
+  primary-background-color: "#0b1727"
+  secondary-background-color: "#132234"
+  lovelace-background: "radial-gradient(90% 100% at 58% 46%, #1b3049 0%, #122236 45%, #0b1727 100%) fixed"
+  card-background-color: "#17293e"
+  ha-card-background: "rgba(23, 41, 62, 0.86)"
+  ha-card-border-radius: "12px"
+  ha-card-border-width: "0px"
+  ha-card-box-shadow: "none"
+  divider-color: "rgba(157, 176, 194, 0.2)"
+  # Schrift (wird von der 3D-Karte mitgeliefert)
+  primary-font-family: '"Wohnung Grotesk", Roboto, sans-serif'
+  ha-font-family-body: '"Wohnung Grotesk", Roboto, sans-serif'
+  ha-font-family-heading: '"Wohnung Grotesk", Roboto, sans-serif'
+  ha-card-header-font-family: '"Wohnung Grotesk", Roboto, sans-serif'
+  primary-text-color: "#e9eef2"
+  secondary-text-color: "#9db0c2"
+  disabled-text-color: "#61758a"
+  # Akzente
+  primary-color: "#ffb469"
+  accent-color: "#ffb469"
+  text-primary-color: "#132234"
+  state-icon-color: "#9db0c2"
+  state-light-active-color: "#ffb469"
+  state-active-color: "#ffb469"
+  switch-checked-color: "#ffb469"
+  # Kopfzeile und Seitenleiste
+  app-header-background-color: "#0b1727"
+  app-header-text-color: "#e9eef2"
+  sidebar-background-color: "#0b1727"
+  sidebar-text-color: "#9db0c2"
+  sidebar-icon-color: "#9db0c2"
+  sidebar-selected-text-color: "#e9eef2"
+  sidebar-selected-icon-color: "#ffb469"
+  # Dialoge und Eingaben
+  mdc-theme-surface: "#17293e"
+  input-fill-color: "#22374d"
+  input-ink-color: "#e9eef2"
+  input-label-ink-color: "#9db0c2"

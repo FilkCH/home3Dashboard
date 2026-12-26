@@ -1,0 +1,67 @@
+.rocker {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 44px;
+  height: 52px;
+  padding: 4px;
+  border-radius: 9px;
+  background: #dfe5ea;
+  box-shadow: 0 5px 16px rgba(4, 10, 18, 0.55);
+}
+
+.rocker i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #aeb9c4 0 49%, #7f8d9b 51%);
+  transition:
+    background 0.25s,
+    box-shadow 0.25s;
+}
+
+.rocker i::after {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  margin: 0 auto;
+  position: relative;
+  top: 9px;
+  background: #5d6b79;
+}
+
+.is-on > .rocker i {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--lamp-color) 74%, #fff) 0 49%,
+    var(--lamp-color) 51%
+  );
+  box-shadow: 0 0 22px 3px var(--lamp-color);
+}
+
+.is-on > .rocker i::after {
+  top: calc(100% - 11px);
+  background: rgba(20, 30, 42, 0.65);
+}
+
+.rocker:active i {
+  filter: brightness(0.88);
+}
+
+.status {
+  position: relative;
+}
+
+.status.level-good {
+  --level-color: #5fd08a;
+}
+
+.status.level-mid {
+  --level-color: #ffc04d;
+}
+
+.status.level-bad {
+  --level-color: #ff6b5e;
+}

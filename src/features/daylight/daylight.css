@@ -1,0 +1,32 @@
+.sky,
+.sun,
+.stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sky {
+  opacity: 0;
+  background: linear-gradient(180deg, var(--sky, #000, #000));
+}
+
+.sun {
+  opacity: 0;
+  inset: -35%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--sun-color) 75%, transparent) 0,
+    color-mix(in srgb, var(--sun-color) 38%, transparent) 30%,
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+}
+
+.stars {
+  inset: 0 auto auto 0;
+  width: 1.5px;
+  height: 1.5px;
+  border-radius: 50%;
+  opacity: 0;
+}

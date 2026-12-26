@@ -1,0 +1,86 @@
+.server-status [data-mute] {
+  display: none;
+  margin: -9px -8px -9px auto;
+  width: 40px;
+  height: 36px;
+  place-items: center;
+  border-radius: 8px;
+  flex: none;
+}
+
+.server-status [data-mute] svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mute-slash {
+  display: none;
+}
+
+.is-muted .mute-slash {
+  display: block;
+}
+
+.alarm .server-status [data-mute] {
+  display: grid;
+}
+
+.idle .server-status [data-mute] {
+  opacity: 0.6;
+}
+
+.corner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(255, 45, 35, 0.34);
+  box-shadow:
+    0 0 0 2px #ff4a3d,
+    0 0 34px 4px rgba(255, 60, 45, 0.75);
+}
+
+.corner.alarm::before {
+  animation: alarm 1.2s ease-in-out infinite;
+}
+
+@keyframes alarm {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.alarm .status {
+  --level-color: #ff5a4d !important;
+}
+
+.alarm .server-status span {
+  color: #ffd9d5;
+}
+
+.alarm .server-rows i.is-high {
+  background: linear-gradient(90deg, #ff5a4d var(--value), rgba(157, 176, 194, 0.18) var(--value));
+}
+
+.alarm .rack .unit-1 .led,
+.alarm .rack .unit-4 .led {
+  fill: #ff5a4d;
+}
+
+.night.idle .corner.alarm {
+  z-index: 21;
+  opacity: 0.3;
+  transition: opacity 4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .corner.alarm::before {
+    opacity: 0.8;
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "home3dashboard",
+  "version": "22.0.0",
+  "private": true,
+  "description": "3D map of our apartment as a Home Assistant dashboard card",
+  "type": "module",
+  "imports": {
+    "#apartment": "./apartment/index.js"
+  },
+  "scripts": {
+    "dev": "vite --open",
+    "build": "node scripts/build.js",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:browser": "playwright test --project=behaviour",
+    "compare": "node scripts/compare.js",
+    "format": "prettier --write .",
+    "check": "prettier --check . && npm test && npm run build && npm run test:browser"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "fflate": "^0.8.2",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

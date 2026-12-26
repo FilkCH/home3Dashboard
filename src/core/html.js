@@ -1,0 +1,18 @@
+const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+
+/** Use for every name that comes from Home Assistant before putting it into HTML. */
+export const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ENTITIES[c]);
+
+const ICONS = {
+  off: 'M12 3v8M7 6.2a8 8 0 1 0 10 0',
+  view: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  arrange: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
+  close: 'M6 6l12 12M18 6L6 18',
+  previous: 'M18 6l-8 6 8 6zM7 6v12',
+  next: 'M6 6l8 6-8 6zM17 6v12',
+  play: 'M8 5l11 7-11 7z',
+  pause: 'M8.5 5v14M15.5 5v14',
+  shield: 'M12 3l7 2.6v5.6c0 4.4-2.9 7.8-7 9.6-4.1-1.8-7-5.2-7-9.6V5.6z',
+};
+
+export const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;

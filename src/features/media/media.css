@@ -1,0 +1,141 @@
+.idle .media-buttons {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.media {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  width: 286px;
+  padding: 12px 12px 6px;
+  border-radius: 12px;
+  background: rgba(11, 23, 39, 0.62);
+}
+
+.track {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.track img {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+
+.track > div {
+  min-width: 0;
+}
+
+.track b,
+.track span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track b {
+  font-size: 17px;
+}
+
+.track span,
+.player-switch {
+  font-size: 14px;
+  color: var(--dim);
+}
+
+.player-switch {
+  padding: 0;
+  min-height: 30px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.player-switch i {
+  font-style: normal;
+  color: var(--ink);
+  margin-left: 4px;
+}
+
+.media-buttons {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 0 -10px;
+  transition: opacity 0.4s;
+}
+
+.media-buttons button {
+  width: 52px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.media-buttons button:hover:not(:disabled) {
+  background: rgba(157, 176, 194, 0.14);
+}
+
+.media-buttons svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+}
+
+.narrow .media {
+  left: 10px;
+  right: 10px;
+  bottom: 70px;
+  width: auto;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.narrow .media-buttons {
+  margin: 0;
+}
+
+.narrow .media-buttons button {
+  width: 46px;
+}
+
+.narrow .track {
+  min-width: 0;
+}
+
+.track b,
+.track span {
+  line-height: 1.3;
+}
+
+.player-switch {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+}
+
+.player-switch em {
+  font-style: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-switch i {
+  flex: none;
+}
+
+.day .media {
+  background: rgba(11, 23, 39, 0.72);
+}

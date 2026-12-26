@@ -1,0 +1,188 @@
+.sun-path + .server:not([hidden]) {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.sun-path[hidden] + .server {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.server {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.rack {
+  width: 70px;
+  height: 86px;
+  stroke: none;
+}
+
+.server .server-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.server-status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--level-color);
+}
+
+.server-status span {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.server > div {
+  min-width: 0;
+}
+
+.server-rows button {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 23px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.server-rows span,
+.server-rows small {
+  color: var(--dim);
+}
+
+.server-rows small {
+  font-size: 12px;
+}
+
+.server-rows b {
+  font-weight: 400;
+  font-feature-settings: 'tnum';
+}
+
+.server-rows i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #7fa3c4 var(--value), rgba(157, 176, 194, 0.18) var(--value));
+}
+
+.server-rows i.is-high {
+  background: linear-gradient(90deg, #ffc04d var(--value), rgba(157, 176, 194, 0.18) var(--value));
+}
+
+.led {
+  fill: #0e1a2a;
+}
+
+.unit-1 .led {
+  fill: #5fd08a;
+  animation: blink var(--cpu-pace, 2s) steps(1) infinite;
+  animation-delay: calc(var(--delay) * -3s);
+}
+
+.unit-2 .led.is-filled {
+  fill: #ffb469;
+}
+
+.unit-3 .led {
+  fill: #6fb4ee;
+  animation: blink var(--network-pace, 2s) steps(1) infinite;
+  animation-delay: calc(var(--delay) * -4s);
+}
+
+.unit-4 .led {
+  fill: #2f6b4a;
+}
+
+.unit-4.flash .led {
+  animation: flash 1.2s ease-out;
+}
+
+.rack.level-mid .unit-1 .led {
+  fill: #ffc04d;
+}
+
+.rack.level-bad .unit-1 .led,
+.rack.level-bad .unit-4 .led {
+  fill: #ff6b5e;
+}
+
+.rack.is-off .led {
+  animation: none !important;
+  fill: #5a2a2e !important;
+}
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.18;
+  }
+  61% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 0.18;
+  }
+}
+
+@keyframes flash {
+  0%,
+  30% {
+    fill: #ff6b5e;
+  }
+  100% {
+    fill: #2f6b4a;
+  }
+}
+
+.idle .led {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .led {
+    animation: none !important;
+  }
+}
+
+.server-rows {
+  display: grid;
+  gap: 5px;
+}
+
+.server-rows .missing {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 23px;
+  font-size: 13px;
+}
+
+.server-rows .missing b {
+  color: var(--dim);
+  opacity: 0.75;
+}

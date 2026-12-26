@@ -1,0 +1,140 @@
+:host {
+  display: block;
+  --ink: #e9eef2;
+  --dim: #9db0c2;
+  --sheet: rgba(19, 34, 52, 0.86);
+  --line: rgba(157, 176, 194, 0.2);
+  font-family: 'Wohnung Grotesk', 'Century Gothic', sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.stage {
+  position: relative;
+  height: 100vh;
+  min-height: 460px;
+  overflow: hidden;
+  background: radial-gradient(90% 100% at 58% 46%, #1b3049 0%, #122236 45%, #0b1727 100%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+canvas:active {
+  cursor: grabbing;
+}
+
+.labels,
+.handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--track);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 34px;
+  border-radius: 5px;
+  background: #fff;
+  border: 2px solid #132234;
+  box-sizing: content-box;
+}
+
+input::-moz-range-thumb {
+  width: 10px;
+  height: 34px;
+  border-radius: 5px;
+  background: #fff;
+  border: 2px solid #132234;
+}
+
+ul {
+  list-style: none;
+}
+
+.error {
+  position: absolute;
+  left: 32px;
+  bottom: 24px;
+  color: var(--dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.day .hud,
+.day .tools {
+  --dim: #dfeaf3;
+  text-shadow: 0 1px 10px rgba(12, 34, 58, 0.55);
+}

@@ -1,0 +1,28 @@
+.corner {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  width: 300px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(11, 23, 39, 0.62);
+  transition: opacity 0.4s;
+}
+
+.day .corner {
+  background: rgba(11, 23, 39, 0.72);
+}
+
+.panel-open .corner,
+.arranging .corner,
+.narrow .corner {
+  display: none;
+}
+
+.corner p {
+  margin: 0;
+}
+
+.corner > * {
+  position: relative;
+}

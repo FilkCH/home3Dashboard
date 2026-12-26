@@ -1,0 +1,199 @@
+h2,
+.panel h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+.panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 360px;
+  background: var(--sheet);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+}
+
+.panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 16px 14px 28px;
+}
+
+.panel h2 {
+  font-size: 28px;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.panel-close {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.panel-content {
+  overflow: auto;
+  padding: 4px 28px 28px;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: #46596d transparent;
+}
+
+.sliders {
+  display: grid;
+  gap: 16px;
+}
+
+.slider span {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  margin-bottom: 7px;
+}
+
+.slider output {
+  color: var(--dim);
+  font-feature-settings: 'tnum';
+}
+
+.slider-brightness input {
+  height: 60px;
+  background: linear-gradient(90deg, var(--lamp-color) var(--filled), #2a3d53 var(--filled));
+}
+
+.slider-hue input {
+  --track: linear-gradient(90deg, red, #ff0, lime, cyan, blue, #f0f, red);
+}
+
+.panel h3 {
+  font-size: 17px;
+  margin: 28px 0 8px;
+}
+
+.scenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scenes button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #2a3d53;
+  font-size: 15px;
+}
+
+.scenes button:active {
+  background: var(--ink);
+  color: #132234;
+}
+
+.panel li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel li:last-child {
+  border: 0;
+}
+
+.panel li .rocker {
+  width: 36px;
+  height: 44px;
+  box-shadow: none;
+}
+
+.panel li.is-on > .rocker i {
+  box-shadow: none;
+}
+
+.lamp-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  font-size: 16px;
+  border-radius: 8px;
+}
+
+.lamp-name small {
+  font-size: 14px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.is-selected .lamp-name {
+  background: #2a3d53;
+}
+
+.narrow .panel {
+  top: 50%;
+  left: 0;
+  width: auto;
+  border-radius: 16px 16px 0 0;
+}
+
+.narrow .panel header {
+  padding: 12px 10px 8px 20px;
+}
+
+.narrow .panel-content {
+  padding: 0 20px 20px;
+}
+
+.room-label .status::before,
+.panel dl .status dd::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--level-color);
+}
+
+.panel dl .status dd::before {
+  margin-right: 7px;
+}
+
+.panel dl {
+  margin: 0 0 20px;
+  display: grid;
+  gap: 5px;
+  font-size: 15px;
+}
+
+.panel dl:empty {
+  display: none;
+}
+
+.panel dl div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.panel dt {
+  color: var(--dim);
+}
+
+.panel dd {
+  margin: 0;
+  font-feature-settings: 'tnum';
+}

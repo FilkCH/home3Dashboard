@@ -1,0 +1,186 @@
+.room-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.room-label .room-info {
+  min-height: 44px;
+  margin-left: -4px;
+  padding: 4px 11px 4px 12px;
+  text-align: left;
+  background: rgba(11, 23, 39, 0.58);
+  border-radius: 0 9px 9px 0;
+  text-shadow:
+    0 0 3px #0b1727,
+    0 0 5px #0b1727,
+    0 0 12px #0b1727;
+}
+
+.room-label b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.room-label small {
+  font-size: 14px;
+  color: var(--ink);
+  font-feature-settings: 'tnum';
+}
+
+.room-label.is-selected b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+.no-webgl .labels {
+  inset: 200px 24px 24px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.no-webgl .room-label {
+  position: static;
+}
+
+.arranging .labels {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.narrow .room-label b {
+  font-size: 14px;
+}
+
+.narrow .room-label small {
+  font-size: 13px;
+}
+
+.narrow .room-label .room-info {
+  padding: 2px 6px;
+}
+
+.narrow .room-label .rocker {
+  width: 36px;
+  height: 44px;
+}
+
+.room-label .climate {
+  display: flex;
+  gap: 9px;
+  font-style: normal;
+  font-size: 14px;
+  font-feature-settings: 'tnum';
+  margin-top: 1px;
+}
+
+.room-label .climate:empty {
+  display: none;
+}
+
+.room-label.is-plain .room-info {
+  min-height: 0;
+  margin: 0;
+  border-radius: 9px;
+  padding: 6px 11px;
+}
+
+.room-label .status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.room-label small,
+.room-label .climate {
+  line-height: 1.3;
+}
+
+.room-label {
+  transition: opacity 0.2s;
+}
+
+.room-label.is-covered {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.day .room-label .room-info {
+  background: rgba(11, 23, 39, 0.72);
+}
+
+.room-label .rocker {
+  transition:
+    width 0.35s,
+    padding 0.35s,
+    opacity 0.25s,
+    visibility 0s;
+}
+
+.room-label .room-info {
+  transition:
+    padding 0.35s,
+    margin 0.35s,
+    min-height 0.35s,
+    border-radius 0.35s;
+}
+
+.room-label b,
+.room-label .climate {
+  transition: font-size 0.35s;
+}
+
+.stage.idle .room-label .rocker {
+  width: 0;
+  height: 0;
+  padding: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  transition:
+    width 0.35s,
+    height 0.35s,
+    padding 0.35s,
+    opacity 0.25s,
+    visibility 0s 0.35s;
+}
+
+.stage.idle .room-label .room-info {
+  min-height: 0;
+  margin: 0;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+
+.stage.idle .room-label b {
+  font-size: 14px;
+}
+
+.stage.idle .room-label .climate {
+  font-size: 13px;
+  gap: 7px;
+}
+
+.stage.idle .room-label small {
+  display: none;
+}
+
+.stage.idle.narrow .room-label .room-info {
+  padding: 2px 6px;
+}
+
+.stage.idle.narrow .room-label b {
+  font-size: 12px;
+}
+
+.stage.idle.narrow .room-label .climate {
+  font-size: 12px;
+}

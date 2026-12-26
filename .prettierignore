@@ -1,0 +1,8 @@
+# Tables of coordinates are easier to read in one line per item
+apartment/
+homeassistant/
+dist/
+package-lock.json
+playwright-report/
+test-results/
+test-results-baseline/

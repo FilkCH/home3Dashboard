@@ -1,0 +1,247 @@
+import { MODEL_HEIGHT } from '#apartment';
+import { kelvinToRgb, toLinear } from '../core/color.js';
+import { bakeLight } from '../engine/light-grid.js';
+import { buildFurniture } from '../engine/models/furniture.js';
+import { buildLamps } from '../engine/models/lamps.js';
+import { insidePolygon } from '../engine/polygon.js';
+import { Renderer } from '../engine/renderer.js';
+
+const DEFAULT_LIGHT = [255, 190, 120];
+const LIGHT_POWER = { spot: 1.5, tower: 1.5, strip: 1.5, chain: 1.5, floor: 1.5, ring: 1.6, drop: 1.5 };
+const prefersCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Connects the home model with the renderer: lamp colors, camera movement, drawing on demand. */
+export class Scene {
+  /** @param {import('../card.js').HomeCard} card */
+  constructor(card) {
+    this.card = card;
+    this.home = card.home;
+    /** null without WebGL 2; the switches still work then */
+    this.renderer = null;
+    /** lamp id -> five linear rgb colors, shown now and aimed at */
+    this.currentColors = {};
+    this.targetColors = {};
+    /** lamp id -> which floor cells it lights */
+    this.lightMaps = {};
+    this.lightsChanged = false;
+    this.cameraTarget = null;
+    this.frameRequest = 0;
+    this.lastFrameTime = 0;
+  }
+
+  init(canvas, maxPixelRatio) {
+    this.renderer = new Renderer(canvas, maxPixelRatio);
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.renderer.init();
+      this.requestFrame();
+    });
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.frameRequest);
+    this.frameRequest = 0;
+  }
+
+  /* ---- Drawing ---- */
+
+  /** Draws only when something changed. That saves power on a screen that is always on. */
+  requestFrame() {
+    if (this.frameRequest || !this.card.isConnected || !this.renderer) return;
+    this.frameRequest = requestAnimationFrame(() => {
+      this.frameRequest = 0;
+      this.#renderFrame();
+    });
+  }
+
+  #renderFrame() {
+    const now = performance.now();
+    const elapsed = Math.min(60, now - (this.lastFrameTime || now - 16));
+    this.lastFrameTime = now;
+    const lampsMoving = this.#animateLamps(elapsed);
+    const cameraMoving = this.#animateCamera(elapsed);
+    this.renderer.draw();
+    this.card.daylight.positionSun();
+    this.card.labels.updatePositions();
+    if (lampsMoving || cameraMoving) this.requestFrame();
+    else this.lastFrameTime = 0;
+  }
+
+  /* ---- Lamps ---- */
+
+  /** Reads all lamp colors from Home Assistant. Changes fade in softly. */
+  updateColors(immediately = false) {
+    for (const lamp of this.home.lamps) {
+      const main = this.#lightOf(lamp.entity);
+      const segments = lamp.segments.map((entity) => this.#lightOf(entity));
+      const isOn = (color) => color[0] + color[1] + color[2] > 0;
+      this.targetColors[lamp.id] =
+        isOn(main) && segments.some(isOn) ? segments : Array.from({ length: 5 }, () => main);
+      if (immediately || !this.currentColors[lamp.id])
+        this.currentColors[lamp.id] = this.targetColors[lamp.id].map((color) => [...color]);
+    }
+    this.lightsChanged = true;
+  }
+
+  /** Color times brightness of a light entity as linear rgb. */
+  #lightOf(entity) {
+    const state = this.card.hass.states[entity];
+    if (state?.state !== 'on') return [0, 0, 0];
+    const { brightness, rgb_color, color_temp_kelvin } = state.attributes;
+    const color = rgb_color || (color_temp_kelvin ? kelvinToRgb(color_temp_kelvin) : DEFAULT_LIGHT);
+    const strength = 0.12 + 0.88 * Math.pow((brightness ?? 200) / 255, 1.4);
+    return color.map((v) => toLinear(v) * strength);
+  }
+
+  #animateLamps(elapsed) {
+    const pace = prefersCalm() ? 1 : 1 - Math.exp(-elapsed / 110);
+    let changed = this.lightsChanged;
+    let moving = false;
+    for (const lamp of this.home.lamps) {
+      const current = this.currentColors[lamp.id];
+      const target = this.targetColors[lamp.id];
+      for (let s = 0; s < 5; s++)
+        for (let i = 0; i < 3; i++) {
+          const difference = target[s][i] - current[s][i];
+          if (!difference) continue;
+          changed = true;
+          if (Math.abs(difference) < 0.004) current[s][i] = target[s][i];
+          else {
+            current[s][i] += difference * pace;
+            moving = true;
+          }
+        }
+    }
+    if (changed) this.#showLamps();
+    return moving;
+  }
+
+  #showLamps() {
+    const { states } = this.card.hass;
+    const visible = this.home.lamps.filter((lamp) => states[lamp.entity]);
+    const models = buildLamps(this.home, visible, (lamp) => this.currentColors[lamp.id]);
+    this.renderer.setModel('lamps', models.vertices);
+    this.renderer.setGlow(models.glow);
+    this.renderer.setLights([
+      ...this.home.lamps.map((lamp) => ({
+        map: this.lightMaps[lamp.id],
+        color: [0, 1, 2].map((i) => this.currentColors[lamp.id].reduce((sum, s) => sum + s[i], 0) / 5),
+      })),
+      ...this.card.daylight.lights,
+    ]);
+    this.lightsChanged = false;
+  }
+
+  /** Rebuilds furniture and light after a change of the arrangement. */
+  rebuild() {
+    this.updateFurniture();
+    this.#bakeAllLamps();
+  }
+
+  updateFurniture() {
+    this.renderer?.setModel('furniture', buildFurniture(this.home));
+  }
+
+  /** Redraws after one item moved. */
+  itemMoved(item) {
+    if (item.parts) this.updateFurniture();
+    else this.#bakeLamp(item);
+    this.lightsChanged = true;
+    this.requestFrame();
+  }
+
+  #bakeLamp(lamp) {
+    const radius = lamp.type === 'spot' ? 3.6 : 5.2;
+    this.lightMaps[lamp.id] = bakeLight(this.home.lampPoints(lamp), radius, LIGHT_POWER[lamp.type] || 1.05);
+  }
+
+  /** In small portions, so that the interface never freezes. */
+  #bakeAllLamps() {
+    if (!this.renderer) return;
+    const queue = [...this.home.lamps];
+    const run = (this.bakeRun = {});
+    const next = () => {
+      if (run !== this.bakeRun) return;
+      const start = performance.now();
+      while (queue.length && performance.now() - start < 14) this.#bakeLamp(queue.shift());
+      this.lightsChanged = true;
+      this.requestFrame();
+      if (queue.length) setTimeout(next, 0);
+    };
+    next();
+  }
+
+  /* ---- Camera ---- */
+
+  /** Position the camera is heading for, or its current one. */
+  get cameraState() {
+    if (this.cameraTarget) return this.cameraTarget;
+    const { yaw, pitch, zoom, focus, pan, rect } = this.renderer.camera;
+    return { yaw, pitch, zoom, focus, pan: [...pan], rect: [...rect] };
+  }
+
+  /** @param {object} change any of yaw, pitch, zoom, focus, pan, rect */
+  moveCamera(change) {
+    if (!this.renderer) return;
+    this.cameraTarget = { ...this.cameraState, ...change };
+    this.requestFrame();
+  }
+
+  resetCamera(immediately = false) {
+    if (!this.renderer) return;
+    const width = this.card.clientWidth || 1200;
+    const height = this.card.clientHeight || 700;
+    const wide = width > height * 1.15;
+    const view = { yaw: wide ? 0.98 : 0.36, pitch: wide ? 0.86 : 0.98, zoom: 1, pan: [0, 0] };
+    if (immediately) Object.assign(this.renderer.camera, view);
+    else this.moveCamera(view);
+  }
+
+  /** @param {string | null} roomId null shows the whole home again */
+  focusRoom(roomId) {
+    if (!this.renderer) return;
+    if (roomId)
+      this.renderer.camera.focusPoints = this.home.outlineOf(roomId).flatMap(([x, z]) => [
+        [x, 0, z],
+        [x, MODEL_HEIGHT, z],
+      ]);
+    const focus = !roomId ? 0 : this.card.arrange.active ? 0.95 : 0.6;
+    this.moveCamera({ focus, zoom: 1, pan: [0, 0] });
+  }
+
+  #animateCamera(elapsed) {
+    const target = this.cameraTarget;
+    if (!target) return false;
+    const { camera } = this.renderer;
+    const pace = prefersCalm() ? 1 : 1 - Math.exp(-elapsed / 170);
+    let moving = false;
+    for (const key of ['yaw', 'pitch', 'zoom', 'focus']) {
+      const difference = target[key] - camera[key];
+      if (Math.abs(difference) < 0.0015) camera[key] = target[key];
+      else {
+        camera[key] += difference * pace;
+        moving = true;
+      }
+    }
+    for (const i of [0, 1]) {
+      camera.pan[i] += (target.pan[i] - camera.pan[i]) * pace;
+      if (Math.abs(target.pan[i] - camera.pan[i]) > 0.002) moving = true;
+    }
+    for (const i of [0, 1, 2, 3]) {
+      const difference = target.rect[i] - camera.rect[i];
+      if (Math.abs(difference) < 0.001) camera.rect[i] = target.rect[i];
+      else {
+        camera.rect[i] += difference * pace;
+        moving = true;
+      }
+    }
+    if (!moving) this.cameraTarget = null;
+    return moving;
+  }
+
+  /** The room with lights at a screen position. */
+  roomAt(pixelX, pixelY) {
+    const point = this.renderer?.camera.floorAt(pixelX, pixelY);
+    return point && this.home.rooms.find((room) => insidePolygon(...point, this.home.outlineOf(room.id)));
+  }
+}

@@ -1,0 +1,68 @@
+.hud {
+  position: absolute;
+  left: 32px;
+  top: 26px;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.hud-top {
+  display: flex;
+  gap: 18px 46px;
+}
+
+time {
+  display: block;
+  font-size: 76px;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-feature-settings: 'tnum', 'lnum';
+}
+
+.date {
+  margin-top: 10px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.lights-summary {
+  font-size: 16px;
+  white-space: nowrap;
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+.arranging .hud {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.narrow .hud {
+  left: 20px;
+  top: 18px;
+  width: calc(100% - 40px);
+}
+
+.narrow .hud-top {
+  flex-direction: column;
+}
+
+.narrow time {
+  font-size: 52px;
+}
+
+.narrow .date {
+  font-size: 16px;
+  margin-top: 6px;
+}
+
+.medium .hud-top {
+  flex-direction: column;
+}
+
+time {
+  pointer-events: auto;
+  width: max-content;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}

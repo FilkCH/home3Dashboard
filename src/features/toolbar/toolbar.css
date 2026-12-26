@@ -1,0 +1,77 @@
+.tools {
+  position: absolute;
+  right: 28px;
+  top: 26px;
+  display: flex;
+  gap: 4px;
+  transition: opacity 0.4s;
+}
+
+.tools button {
+  height: 48px;
+  min-width: 48px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+
+.tools button:hover:not(:disabled) {
+  background: rgba(157, 176, 194, 0.14);
+}
+
+.arranging .tools {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.idle .tools {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.narrow .tools {
+  top: auto;
+  bottom: 16px;
+  right: 12px;
+  left: 12px;
+  justify-content: space-between;
+}
+
+.compact-tools .tools button span {
+  display: none;
+}
+
+.tools .is-warning {
+  background: #ffc04d;
+  color: #132234;
+}
+
+.tools .is-warning:hover:not(:disabled) {
+  background: #ffd07a;
+}
+
+.narrow .tools [data-tool='adguard'] span {
+  max-width: 130px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.panel-open .tools {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.tools button {
+  white-space: nowrap;
+}
+
+.narrow .tools button {
+  padding: 0 9px;
+}
+
+.day.narrow .tools button:not(.is-warning) {
+  background: rgba(11, 23, 39, 0.62);
+}

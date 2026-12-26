@@ -1,0 +1,30 @@
+.night-veil {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.35s;
+}
+
+.night.idle .night-veil {
+  opacity: var(--night-dim);
+  transition: opacity 4s;
+}
+
+.night.idle .hud {
+  z-index: 21;
+  opacity: var(--night-clock);
+  transition: opacity 4s;
+}
+
+.night.idle .weather,
+.night.idle .date,
+.night.idle .lights-summary {
+  visibility: hidden;
+}
+
+.night.idle .corner {
+  opacity: 0.5;
+}

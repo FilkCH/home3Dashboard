@@ -1,0 +1,262 @@
+import { SWAPPABLE_ROOMS } from '#apartment';
+import { Feature } from '../../core/feature.js';
+import { escapeHtml } from '../../core/html.js';
+import { shortName } from '../../core/home-model.js';
+import { clamp } from '../../core/math.js';
+import { FURNITURE_CATALOG } from '../../engine/models/furniture.js';
+import { loadLayout, saveLayout } from '../../ha/layout-storage.js';
+import { createHandle } from './handle.js';
+import { inspectorHtml, wireRotationSlider } from './inspector.js';
+
+const SIZE_STEP = 0.1;
+const SIZE_LIMITS = [0.2, 4];
+const SAVE_DELAY = 500;
+const TOP_VIEW = { pitch: 1.32, yaw: 0 };
+
+/** Arrange mode: move lamps and furniture, add and change furniture, choose climate sensors. */
+export class Arrange extends Feature {
+  constructor(card) {
+    super(card);
+    this.active = false;
+    this.roomId = null;
+    this.selectedId = null;
+    /** [{ item, element }] of the shown room */
+    this.handles = [];
+  }
+
+  init() {
+    this.$('.arrange-bar').onclick = (event) => {
+      const data = event.target.closest('button')?.dataset;
+      if (data?.room) this.selectRoom(data.room);
+      if (data?.arrange) this.#runBarAction(data.arrange);
+    };
+    this.$('.inspector').onclick = (event) => {
+      const data = event.target.closest('button')?.dataset;
+      if (data?.add) this.#addFurniture(data.add);
+      if (data?.change) this.#change(data.change);
+    };
+    this.#load();
+  }
+
+  async #load() {
+    const saved = await loadLayout(this.hass);
+    if (!saved?.pos) return;
+    this.home.layout = {
+      swap: !!saved.swap,
+      pos: { ...saved.pos },
+      ...(Array.isArray(saved.furn) ? { furn: saved.furn } : {}),
+      ...(saved.clim ? { clim: saved.clim } : {}),
+    };
+    this.home.loadFurniture();
+    this.card.climate.layoutChanged();
+    if (this.card.viewport.measured) this.scene.rebuild();
+  }
+
+  /** Collects quick changes and saves them together. */
+  save() {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(async () => {
+      const place = await saveLayout(this.hass, this.home.layout);
+      const status = this.$('.save-status');
+      if (status) status.textContent = this.text.arrange.saved[place];
+    }, SAVE_DELAY);
+  }
+
+  #commit() {
+    this.scene.rebuild();
+    this.save();
+  }
+
+  /* ---- Mode and room ---- */
+
+  setActive(active) {
+    this.card.roomPanel.close();
+    this.active = active;
+    this.selectedId = null;
+    this.$('.stage').classList.toggle('arranging', active);
+    this.$('.arrange-bar').hidden = !active;
+    this.card.media.render();
+    if (active) {
+      this.#renderBar();
+      this.scene.moveCamera(TOP_VIEW);
+      this.card.viewport.resize();
+      this.selectRoom(this.home.places[0].id);
+    } else {
+      this.$('.handles').replaceChildren();
+      this.handles = [];
+      this.#renderInspector();
+      this.scene.focusRoom(null);
+      this.scene.resetCamera();
+      this.card.viewport.resize();
+    }
+  }
+
+  selectRoom(roomId) {
+    this.roomId = roomId;
+    this.scene.focusRoom(roomId);
+    for (const tab of this.$('.arrange-bar').querySelectorAll('[data-room]'))
+      tab.setAttribute('aria-pressed', tab.dataset.room === roomId);
+    this.#select(null);
+    this.card.climate.renderPicker(this.$('.sensor-picker'), roomId);
+  }
+
+  #renderBar() {
+    const { arrange: text } = this.text;
+    const tabs = this.home.places.map((p) => `<button data-room="${p.id}">${escapeHtml(p.name)}</button>`);
+    const [a, b] = SWAPPABLE_ROOMS.map((id) => escapeHtml(this.home.place(id).name));
+    this.$('.arrange-bar').innerHTML = `
+      <div class="tabs">${tabs.join('')}</div>
+      <p>${text.hint}</p>
+      <div class="sensor-picker"></div>
+      <div class="actions">
+        <button data-arrange="swap">${text.swap(a, b)}</button>
+        <button data-arrange="reset">${text.reset}</button>
+        <button data-arrange="done" class="primary">${text.done}</button>
+      </div>
+      <p class="save-status" aria-live="polite"></p>`;
+  }
+
+  #runBarAction(action) {
+    if (action === 'done') {
+      this.setActive(false);
+      return;
+    }
+    if (action === 'swap') this.home.layout.swap = !this.home.layout.swap;
+    if (action === 'reset') this.home.resetRoom(this.roomId);
+    this.#commit();
+    this.selectRoom(this.roomId);
+  }
+
+  /* ---- Handles on the map ---- */
+
+  #select(itemId) {
+    this.selectedId = itemId;
+    this.#renderHandles();
+    this.#renderInspector();
+  }
+
+  get #selected() {
+    return this.handles.find(({ item }) => item.id === this.selectedId)?.item;
+  }
+
+  #renderHandles() {
+    const room = this.home.place(this.roomId);
+    const items = [...this.home.furniture, ...this.home.lamps].filter((item) => item.room === this.roomId);
+    this.handles = items.map((item) => ({
+      item,
+      element: createHandle({
+        name: item.name || shortName(this.hass.states[item.entity], item.entity, room),
+        isFurniture: !!item.parts,
+        selected: item.id === this.selectedId,
+        positionOf: () => this.home.positionOf(item),
+        floorAt: (x, y) => this.#floorAt(x, y),
+        onMove: (x, z, rotation) => this.#moveItem(item, x, z, rotation),
+        onTap: () => this.#select(this.selectedId === item.id ? null : item.id),
+        canSelect: !!(item.parts || item.length),
+        onDone: () => this.#commit(),
+      }),
+    }));
+    this.$('.handles').replaceChildren(...this.handles.map(({ element }) => element));
+    this.scene.requestFrame();
+  }
+
+  #floorAt(clientX, clientY) {
+    const box = this.$('canvas').getBoundingClientRect();
+    return this.scene.renderer.camera.floorAt(clientX - box.left, clientY - box.top, 0.3);
+  }
+
+  updateHandlePositions() {
+    if (!this.active) return;
+    for (const { item, element } of this.handles) {
+      const [x, z] = this.home.positionOf(item);
+      const [left, top] = this.scene.renderer.camera.project(x, item.parts ? 0.3 : 0.35, z);
+      element.style.transform = `translate(${left}px,${top}px) translate(-50%,-50%)`;
+    }
+  }
+
+  #moveItem(item, x, z, rotation) {
+    this.home.setPosition(item, x, z, rotation);
+    this.scene.itemMoved(item);
+  }
+
+  /* ---- Inspector: add, resize, rotate ---- */
+
+  #renderInspector() {
+    const inspector = this.$('.inspector');
+    inspector.hidden = !this.active;
+    if (!this.active) return;
+    this.turnOrigin = null;
+    const item = this.#selected;
+    const name =
+      item &&
+      (item.name || shortName(this.hass.states[item.entity], item.entity, this.home.place(item.room)));
+    inspector.innerHTML = inspectorHtml(this.text, item && { ...item, name, degrees: this.#degreesOf(item) });
+    if (item) wireRotationSlider(inspector, (degrees, done) => this.#turn(degrees, done));
+  }
+
+  #degreesOf(item) {
+    return Math.round(this.home.positionOf(item)[2] * 90) % 360;
+  }
+
+  #addFurniture(type) {
+    const { w, d, parts, names } = FURNITURE_CATALOG[type];
+    const room = this.home.place(this.roomId);
+    const item = {
+      id: `${type}_${Date.now().toString(36)}`,
+      type,
+      room: room.id,
+      u: 0.5,
+      v: 0.5,
+      w,
+      d,
+      rot: 0,
+      parts,
+      name: names[this.home.language],
+    };
+    this.home.furniture.push(item);
+    // next to the label, which is always inside the room
+    if (room.labelAt) this.#moveItem(item, ...room.labelAt);
+    this.home.storeFurniture();
+    this.#commit();
+    this.#select(item.id);
+  }
+
+  /** @param {string} change done, remove, turn:<degrees> or w:/d:<metres> */
+  #change(change) {
+    const item = this.#selected;
+    if (!item) return;
+    const [action, amount] = change.split(':');
+    if (action === 'done') {
+      this.#select(null);
+      return;
+    }
+    if (action === 'turn') this.#turn(this.#degreesOf(item) + +amount, true);
+    if (action === 'remove') {
+      this.home.furniture = this.home.furniture.filter((other) => other !== item);
+      delete this.home.layout.pos[item.id];
+    }
+    if (action === 'w' || action === 'd') {
+      const [x, z] = this.home.positionOf(item);
+      item[action] = +clamp(item[action] + +amount * SIZE_STEP, ...SIZE_LIMITS).toFixed(2);
+      this.#moveItem(item, x, z);
+    }
+    if (action !== 'turn') {
+      this.home.storeFurniture();
+      this.#commit();
+    }
+    this.#select(action === 'remove' ? null : item.id);
+  }
+
+  /** Always turns around the position where turning began, so walls do not push the item away. */
+  #turn(degrees, done) {
+    const item = this.#selected;
+    if (!item) return;
+    this.turnOrigin ||= this.home.positionOf(item);
+    const [x, z] = this.turnOrigin;
+    this.#moveItem(item, x, z, (((degrees % 360) + 360) % 360) / 90);
+    if (!done) return;
+    this.turnOrigin = null;
+    if (item.parts) this.home.storeFurniture();
+    this.#commit();
+  }
+}

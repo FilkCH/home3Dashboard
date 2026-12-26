@@ -1,0 +1,60 @@
+body {
+  margin: 0;
+  background: #060d17;
+}
+
+main {
+  margin: 0 auto;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 10px 16px;
+  color: #e9eef2;
+  background: #0b1727;
+  font:
+    15px 'Wohnung Grotesk',
+    sans-serif;
+}
+
+.controls > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.controls button,
+.controls select {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 7px;
+  color: inherit;
+  background: #22364c;
+  font: inherit;
+  cursor: pointer;
+}
+
+.controls [aria-pressed='true'] {
+  color: #132234;
+  background: #e9eef2;
+}
+
+.controls input {
+  width: 200px;
+  accent-color: #ffc36b;
+}
+
+.controls output {
+  min-width: 48px;
+  font-feature-settings: 'tnum';
+}
+
+.controls :focus-visible {
+  outline: 2px solid #e9eef2;
+  outline-offset: 2px;
+}

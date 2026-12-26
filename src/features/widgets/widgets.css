@@ -1,0 +1,25 @@
+.hud .widgets {
+  width: 300px;
+}
+
+.hud .widgets {
+  pointer-events: auto;
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  max-height: calc(100vh - 290px);
+  overflow: auto;
+}
+
+.hud .widgets:empty {
+  display: none;
+}
+
+.idle .widgets {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.narrow .hud .widgets {
+  max-height: 180px;
+}

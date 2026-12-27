@@ -1,4 +1,5 @@
 import { AdGuard } from './adguard/adguard.js';
+import { AirView } from './air-view/air-view.js';
 import { Alarm } from './alarm/alarm.js';
 import { Arrange } from './arrange/arrange.js';
 import { Climate } from './climate/climate.js';
@@ -33,6 +34,7 @@ export const FEATURES = {
   gestures: Gestures,
   widgets: Widgets,
   climate: Climate,
+  airView: AirView,
   roomPanel: RoomPanel,
   weather: Weather,
   daylight: Daylight,

@@ -5,6 +5,7 @@ import weather from '../features/weather/weather.css?inline';
 import widgets from '../features/widgets/widgets.css?inline';
 import labels from '../features/labels/labels.css?inline';
 import toolbar from '../features/toolbar/toolbar.css?inline';
+import airView from '../features/air-view/air-view.css?inline';
 import adguard from '../features/adguard/adguard.css?inline';
 import media from '../features/media/media.css?inline';
 import corner from '../features/corner/corner.css?inline';
@@ -27,6 +28,7 @@ export default [
   widgets,
   labels,
   toolbar,
+  airView,
   adguard,
   media,
   corner,

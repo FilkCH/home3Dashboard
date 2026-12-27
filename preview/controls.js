@@ -56,6 +56,7 @@ export function createControls({ card, homeAssistant, frame }) {
     card.idle.wake();
     if (card.arrange.active) card.arrange.setActive(false);
     card.roomPanel.close();
+    card.airView.show(null);
     resizeTo(scene.size);
 
     const [hours, minutes] = scene.time?.split(':').map(Number) ?? [];

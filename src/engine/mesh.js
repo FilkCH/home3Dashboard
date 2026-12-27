@@ -9,6 +9,7 @@ export const MATERIAL = {
   GROUND: 4,
   GLASS: 5,
   WALL_CAP: 6,
+  TINT: 8,
   GLOWING: 9,
 };
 

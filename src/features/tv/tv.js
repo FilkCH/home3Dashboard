@@ -5,7 +5,7 @@ import { buildScreen, findScreen } from '../../engine/models/screen.js';
 import { entitiesOfDomain, registryChanged } from '../../ha/entities.js';
 import { pictureUrl, trackOf } from '../../ha/media-player.js';
 import { paintTvPicture } from './tv-picture.js';
-import { controllerOf, findTvPlayers, isLit, tapAction } from './tv-player.js';
+import { controllerOf, findTvPlayers, isLit, tapAction, volumeOf } from './tv-player.js';
 
 /** The TV lights up the room in the colors of its picture. */
 const LIGHT_REACH = 3.4;
@@ -95,6 +95,11 @@ export class Tv extends Feature {
   /** Which player takes a command, if this one cannot do it itself: see controllerOf in tv-player.js */
   controllerOf(player, feature) {
     return controllerOf(this.hass, this.#findPlayers(), player, feature);
+  }
+
+  /** Who changes the volume of a player: see volumeOf in tv-player.js */
+  volumeOf(player) {
+    return volumeOf(this.hass, this.#findPlayers(), player);
   }
 
   #show(picture) {

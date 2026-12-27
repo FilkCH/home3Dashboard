@@ -2,9 +2,10 @@ import { Feature } from '../../core/feature.js';
 import { escapeHtml } from '../../core/html.js';
 import { entitiesOfDomain, registryChanged } from '../../ha/entities.js';
 import { ForecastSubscription } from '../../ha/forecast-subscription.js';
-import { groupByDay } from './forecast.js';
+import { groupByDay, rainAhead } from './forecast.js';
 import { weatherIcon } from './weather-icon.js';
 
+const MINUTE = 60000;
 const FORECAST_DAYS = 5;
 /** Best first. */
 const FORECAST_TYPES = ['daily', 'twice_daily', 'hourly'];
@@ -17,6 +18,13 @@ export class Weather extends Feature {
     this.subscription = new ForecastSubscription(FORECAST_TYPES, (forecast) => {
       this.forecast = forecast;
       this.render();
+    });
+    this.hourly = [];
+    /** for the rain warning, and for the details page */
+    this.hourlySubscription = new ForecastSubscription(['hourly'], (forecast) => {
+      this.hourly = forecast;
+      this.render();
+      this.card.details.renderSoon();
     });
     this.#findEntity();
   }
@@ -33,6 +41,7 @@ export class Weather extends Feature {
 
   disconnect() {
     this.subscription.stop();
+    this.hourlySubscription.stop();
   }
 
   update(previous) {
@@ -44,10 +53,10 @@ export class Weather extends Feature {
   }
 
   tick() {
-    const day = this.card.now().toDateString();
-    if (this.lastDay === day) return;
-    this.lastDay = day;
-    this.render(); // the forecast moves on at midnight
+    const minute = Math.floor(this.card.now() / MINUTE);
+    if (this.lastMinute === minute) return;
+    this.lastMinute = minute;
+    this.render(); // rain comes closer, and at midnight the days move on
   }
 
   /** Condition as Home Assistant names it, for example "partlycloudy". */
@@ -61,7 +70,18 @@ export class Weather extends Feature {
   }
 
   #syncSubscription() {
-    if (this.card.isConnected) this.subscription.sync(this.hass, this.entity);
+    if (!this.card.isConnected) return;
+    this.subscription.sync(this.hass, this.entity);
+    this.hourlySubscription.sync(this.hass, this.entity);
+  }
+
+  /** Takes the place of the condition, which the icon shows as well. */
+  #rainHtml(condition) {
+    const rain = rainAhead(this.hourly, condition, new Date());
+    if (!rain) return '';
+    const { rain: text } = this.text;
+    const what = rain.snow ? text.snow : text.rain;
+    return `<span class="rain-ahead">${rain.from ? text.from(what, this.card.format.time(rain.from)) : text.soon(what)}</span>`;
   }
 
   render() {
@@ -90,7 +110,7 @@ export class Weather extends Feature {
         ${weatherIcon(state.state)}
         <div>
           <b>${temperature != null ? degrees(temperature) : ''}</b>
-          <span>${this.text.weather[state.state] || escapeHtml(state.state)}</span>
+          ${this.#rainHtml(state.state) || `<span>${this.text.weather[state.state] || escapeHtml(state.state)}</span>`}
           ${today ? `<span class="range">${range(today)}</span>` : ''}
         </div>
       </div>

@@ -112,7 +112,7 @@ export class MockHomeAssistant {
     if (domain === 'light') this.states = applyLightService(this.states, service, data);
     if (domain === 'scene') this.states = applyScene(this.states, entity);
     if (domain === 'media_player')
-      this.states = { ...this.states, [entity]: applyMediaService(this.states[entity], service) };
+      this.states = { ...this.states, [entity]: applyMediaService(this.states[entity], service, data) };
     if (domain === 'switch' || domain === 'adguard')
       this.states = {
         ...this.states,

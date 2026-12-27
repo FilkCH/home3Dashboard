@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { groupByDay } from '../../src/features/weather/forecast.js';
+import { groupByDay, rainAhead } from '../../src/features/weather/forecast.js';
 
 const NOW = new Date(2026, 11, 26, 14, 0);
 const at = (day, hour, temperature, more = {}) => ({
@@ -33,4 +33,27 @@ test('twice daily forecast shows the condition of the day, not of the night', ()
     NOW,
   );
   assert.deepEqual([next[0].condition, next[0].high, next[0].low], ['sunny', 4, -3]);
+});
+
+test('rain ahead: the first hour in which rain is likely', () => {
+  const rainy = (hour, chance, more) => at(26, hour, 5, { precipitation_probability: chance, ...more });
+  const ahead = (hours, condition = 'cloudy') => rainAhead(hours, condition, NOW);
+  assert.equal(ahead([rainy(15, 20), rainy(16, 60), rainy(17, 90)]).from.getHours(), 16);
+  assert.equal(ahead([rainy(15, 20), rainy(16, 60)], 'rainy'), null); // it rains already
+  assert.equal(ahead([rainy(12, 90), rainy(15, 40, { condition: 'rainy' })]), null);
+  assert.equal(ahead([at(27, 9, 5, { precipitation_probability: 90 })]), null); // too far away
+  assert.deepEqual(rainAhead([rainy(14, 80)], 'cloudy', new Date(2026, 11, 26, 14, 20)), {
+    snow: false,
+    from: null,
+  });
+  assert.equal(ahead([]), null);
+});
+
+test('rain ahead: without probabilities, and as snow', () => {
+  const ahead = (more, temperature = 5) => rainAhead([at(26, 18, temperature, more)], 'cloudy', NOW);
+  assert.equal(ahead({ precipitation: 0.1 }), null);
+  assert.equal(ahead({ precipitation: 0.6 }).snow, false);
+  assert.equal(ahead({ condition: 'pouring' }).snow, false);
+  assert.equal(ahead({ condition: 'snowy' }).snow, true);
+  assert.equal(ahead({ precipitation: 1 }, -2).snow, true);
 });

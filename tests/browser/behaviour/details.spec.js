@@ -144,6 +144,18 @@ test('music can be paused here too', async ({ dashboard }) => {
   await expect(dashboard.$('.details [data-media="play-pause"]')).toHaveAttribute('aria-label', 'Play');
 });
 
+test('position and volume can be changed here too, without closing the page', async ({ dashboard }) => {
+  await dashboard.open();
+  await open(dashboard);
+  const box = await dashboard.$('.details [data-media=volume]').boundingBox();
+  await dashboard.drag([box.x + 2, box.y + box.height / 2], [box.width - 4, 0]);
+  const [, service, { volume_level: level }] = await dashboard.lastCall();
+  expect([service, level > 0.9]).toEqual(['volume_set', true]);
+  expect(await dashboard.card((card) => card.details.isOpen)).toBe(true);
+  await dashboard.$('.details [data-media=seek]').fill('200');
+  expect((await dashboard.lastCall())[2].seek_position).toBe(200);
+});
+
 test('seven days of a room, lights, media and server', async ({ dashboard }) => {
   await dashboard.open();
   await open(dashboard);
@@ -187,23 +199,13 @@ test('works without history and without an hourly forecast', async ({ dashboard 
   await expect(dashboard.$('.week')).toContainText('no history');
 });
 
-test('the hourly forecast is only subscribed to while the page is open', async ({ dashboard }) => {
-  await dashboard.open();
-  const count = () => dashboard.page.evaluate(() => window.preview.homeAssistant.forecastSubscriptions.size);
-  expect(await count()).toBe(1);
-  await open(dashboard);
-  expect(await count()).toBe(2);
-  await dashboard.click('.details-back');
-  await dashboard.wait(1);
-  expect(await count()).toBe(1);
-});
-
 test('details: false hides the handle, arranging and a room panel too', async ({ dashboard }) => {
   await dashboard.open();
   await expect(dashboard.$('.details-handle')).toBeVisible();
   await dashboard.click('[data-tool=arrange]');
   await expect(dashboard.$('.details-handle')).toBeHidden();
   await dashboard.card((card) => card.arrange.setActive(false));
+  await dashboard.wait(1);
   await dashboard.click(dashboard.label('Büro').locator('.room-info'));
   await expect(dashboard.$('.details-handle')).toBeHidden();
   await dashboard.card((card) => card.roomPanel.close());

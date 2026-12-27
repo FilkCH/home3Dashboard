@@ -65,6 +65,10 @@ export default {
     play: 'Play',
     pause: 'Pause',
     nextPlayer: 'Next player',
+    position: 'Position',
+    volume: 'Volume',
+    louder: 'Louder',
+    quieter: 'Quieter',
   },
 
   adguard: {
@@ -154,6 +158,13 @@ export default {
     average: 'average',
     loading: 'Loading …',
     noHistory: 'Home Assistant has no history for this yet.',
+  },
+
+  rain: {
+    rain: 'Rain',
+    snow: 'Snow',
+    from: (what, time) => `${what} from ${time}`,
+    soon: (what) => `${what} soon`,
   },
 
   weather: {

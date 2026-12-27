@@ -65,6 +65,31 @@ export function controllerOf(hass, players, player, feature) {
   return players.find((entity) => isLit(hass.states[entity]) && can(entity)) || null;
 }
 
+const NOT_REACHABLE = ['off', 'unavailable', 'unknown'];
+
+/**
+ * Who changes the volume of a player. For the TV this can be another of its players, also one that is
+ * idle: a Chromecast sets the volume while an app of its own plays.
+ * @param {string[]} players all players of the TV
+ * @param {string} player the one that is shown
+ * @returns {{ entity: string, level: number | null, muted: boolean } | null}
+ *   level from 0 to 1, null if it can only be made louder and quieter
+ */
+export function volumeOf(hass, players, player) {
+  const candidates = [player, ...(players.includes(player) ? players : [])].filter(
+    (entity) => hass.states[entity] && !NOT_REACHABLE.includes(hass.states[entity].state),
+  );
+  const attributes = (entity) => hass.states[entity].attributes;
+  const can = (entity, feature) => !!(attributes(entity).supported_features & feature);
+  const exact = candidates.find((e) => can(e, CAN.VOLUME_SET) && attributes(e).volume_level != null);
+  if (exact) {
+    const { volume_level: level, is_volume_muted: muted } = attributes(exact);
+    return { entity: exact, level, muted: !!muted };
+  }
+  const stepwise = candidates.find((e) => can(e, CAN.VOLUME_STEP));
+  return stepwise ? { entity: stepwise, level: null, muted: false } : null;
+}
+
 /**
  * What a tap on the TV does.
  * @param {string[]} players from findTvPlayers

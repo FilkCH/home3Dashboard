@@ -15,6 +15,64 @@ test('media buttons control the visible player', async ({ dashboard }) => {
   await expect(title).toHaveText('Sample film');
 });
 
+const SPEAKER = 'media_player.wohnzimmer';
+
+test('the progress moves on and can be changed', async ({ dashboard }) => {
+  await dashboard.open();
+  const position = dashboard.$('.media .progress output').first();
+  const seconds = async () => {
+    const [m, s] = (await position.textContent()).split(':');
+    return m * 60 + +s;
+  };
+  const before = await seconds();
+  await dashboard.wait(10);
+  expect(await seconds()).toBeGreaterThanOrEqual(before + 9);
+  await dashboard.$('.media [data-media=seek]').fill('180');
+  expect(await dashboard.lastCall()).toEqual([
+    'media_player',
+    'media_seek',
+    { entity_id: SPEAKER, seek_position: 180 },
+  ]);
+  await dashboard.wait(4);
+  expect(await seconds()).toBeGreaterThanOrEqual(182);
+
+  // radio has no length
+  await dashboard.setStates({ [SPEAKER]: { state: 'playing', attributes: { media_duration: null } } });
+  await expect(dashboard.$('.media .progress')).toHaveCount(0);
+});
+
+test('the volume follows the finger, also when the next track starts', async ({ dashboard, page }) => {
+  await dashboard.open();
+  const slider = dashboard.$('.media [data-media=volume]');
+  await expect(slider).toHaveValue('35');
+  const box = await slider.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.35, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + 20, { steps: 5 });
+  await dashboard.setStates({ [SPEAKER]: { state: 'playing', attributes: { media_title: 'Next one' } } });
+  await page.mouse.move(box.x + box.width + 30, box.y + 20, { steps: 5 });
+  await page.mouse.up();
+  await dashboard.wait(3);
+  expect(await dashboard.lastCall()).toEqual([
+    'media_player',
+    'volume_set',
+    { entity_id: SPEAKER, volume_level: 1 },
+  ]);
+  expect((await dashboard.calls()).length).toBeLessThan(5);
+  await expect(dashboard.$('.media .track b')).toHaveText('Next one');
+  await expect(slider).toHaveValue('100');
+});
+
+test('a player that only knows louder and quieter gets two buttons', async ({ dashboard }) => {
+  await dashboard.open();
+  await dashboard.setStates({ [SPEAKER]: { state: 'playing', attributes: { supported_features: 1024 } } });
+  await expect(dashboard.$('.media [data-media=seek]')).toBeDisabled();
+  await dashboard.click('.media [data-media=louder]');
+  expect(await dashboard.lastCall()).toEqual(['media_player', 'volume_up', { entity_id: SPEAKER }]);
+  await dashboard.setStates({ [SPEAKER]: { state: 'playing', attributes: { supported_features: 1 } } });
+  await expect(dashboard.$('.media .volume')).toHaveCount(0);
+});
+
 test('AdGuard pauses for a time and resumes', async ({ dashboard }) => {
   await dashboard.open();
   const button = dashboard.$('[data-tool=adguard]');

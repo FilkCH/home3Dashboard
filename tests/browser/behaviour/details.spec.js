@@ -22,6 +22,8 @@ test('pulling the handle opens the page, turning the home does not', async ({ da
   await dashboard.page.mouse.move(...grip);
   await dashboard.page.mouse.down();
   await dashboard.page.mouse.move(grip[0] - 200, grip[1], { steps: 5 });
+  await dashboard.wait(1);
+  await expect(dashboard.$('[data-card=climate] .chart-line').first()).toBeAttached();
   await dashboard.page.mouse.move(grip[0] - 60, grip[1], { steps: 5 });
   await dashboard.page.mouse.up();
   await dashboard.wait(1);

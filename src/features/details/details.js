@@ -214,8 +214,8 @@ export class Details extends Feature {
     this.renderTimer ||= setTimeout(() => {
       this.renderTimer = 0;
       if (this.element.hidden) return;
-      // replacing what is below a finger would lose its tap
-      if (this.card.idle.isTouched) this.renderSoon();
+      // replacing what is below a finger would lose its tap; while the page is pulled in, it is on the handle
+      if (this.isOpen && this.card.idle.isTouched) this.renderSoon();
       else this.render();
     }, RENDER_DELAY);
   }

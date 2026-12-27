@@ -13,14 +13,36 @@ export const createWeather = () => ({
   'weather.home': {
     entity_id: 'weather.home',
     state: 'sunny',
-    attributes: { temperature: 3, temperature_unit: '°C', supported_features: 3 },
+    attributes: {
+      temperature: 3,
+      temperature_unit: '°C',
+      wind_speed: 12,
+      wind_speed_unit: 'km/h',
+      supported_features: 3,
+    },
   },
 });
 
-export const createForecast = () =>
+const createDailyForecast = () =>
   DAYS.map(([condition, temperature, templow], i) => {
     const date = new Date();
     date.setHours(12, 0, 0, 0);
     date.setDate(date.getDate() + i);
     return { datetime: date.toISOString(), condition, temperature, templow };
   });
+
+/** Gets warmer until the afternoon, with rain in the middle of the period. */
+const createHourlyForecast = () =>
+  Array.from({ length: 48 }, (_, i) => {
+    const date = new Date();
+    date.setMinutes(0, 0, 0);
+    date.setHours(date.getHours() + i);
+    return {
+      datetime: date.toISOString(),
+      condition: 'cloudy',
+      temperature: +(3 + 3 * Math.cos(((date.getHours() - 14) / 12) * Math.PI)).toFixed(1),
+      precipitation_probability: Math.max(0, Math.round(80 - 9 * Math.abs(i - 12))),
+    };
+  });
+
+export const createForecast = (type) => (type === 'hourly' ? createHourlyForecast() : createDailyForecast());

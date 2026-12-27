@@ -3,8 +3,8 @@ import { escapeHtml } from '../../core/html.js';
 import { numericState, registryChanged } from '../../ha/entities.js';
 import { findSensors, sensorsOfKind } from './sensor-matching.js';
 
-const CO2_WARNING = 1000;
-const CO2_BAD = 1500;
+export const CO2_WARNING = 1000;
+export const CO2_BAD = 1500;
 
 /** Temperature, CO₂ and humidity per room. */
 export class Climate extends Feature {

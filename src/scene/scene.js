@@ -31,6 +31,8 @@ export class Scene {
     this.cameraTarget = null;
     this.frameRequest = 0;
     this.lastFrameTime = 0;
+    /** true while the details page covers the picture, nothing is drawn then */
+    this.paused = false;
   }
 
   init(canvas, maxPixelRatio) {
@@ -51,7 +53,7 @@ export class Scene {
 
   /** Draws only when something changed. That saves power on a screen that is always on. */
   requestFrame() {
-    if (this.frameRequest || !this.card.isConnected || !this.renderer) return;
+    if (this.paused || this.frameRequest || !this.card.isConnected || !this.renderer) return;
     this.frameRequest = requestAnimationFrame(() => {
       this.frameRequest = 0;
       this.#renderFrame();

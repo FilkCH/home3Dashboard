@@ -1,5 +1,9 @@
 # Changelog
 
+## 22.8.0
+
+- New: a second page with details. Pull or tap the handle at the right edge. It shows climate and CO₂ of every room with the last 24 hours, the weather by the hour, how long the lights were on, what was played, and all values of the server. Tap a room, or "7 days" on a card, for the last seven days. Swipe right to go back; after a minute without a touch the 3D view returns by itself. `details: false` hides it.
+
 ## 22.7.0
 
 - New: films and series that run in an app on the TV itself appear on the TV in the plan with poster and title, through the Plex, Jellyfin or Emby integration. With the Android TV Remote integration, a tap and the buttons at the bottom left control them, and other apps like YouTube appear with their name.

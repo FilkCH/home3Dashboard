@@ -10,6 +10,7 @@ import { toBytesPerSecond, toGigabytes } from './units.js';
 const LIMITS = { cpu: 90, memory: 92, disk: 90, temperature: 85 };
 const DEFAULT_STORAGE_WARNING = 50;
 const DEFAULT_ROWS = ['temperature', 'cpu', 'storage'];
+const USEFUL_ROWS = ['cpu', 'temperature', 'memory'];
 const NOT_RUNNING = ['off', 'exited', 'dead', 'stopped', 'unavailable', 'unhealthy', 'not_running'];
 
 /** Row -> the sensors it needs; one of them is enough. */
@@ -33,6 +34,8 @@ export class Server extends Feature {
       const entity = event.target.closest('[data-entity]')?.dataset.entity;
       if (entity) this.#showHistory(entity);
     };
+    /** what #checkHealth found, null = no server */
+    this.health = null;
     this.#detect();
   }
 
@@ -76,6 +79,7 @@ export class Server extends Feature {
     const visible =
       this.containers.length > 0 || rows.some((row) => ROW_SENSORS[row].some((name) => this.sensors[name]));
     this.element.hidden = !visible;
+    this.health = null;
     if (!visible) {
       this.card.alarm.report('');
       this.card.corner.contentChanged();
@@ -83,6 +87,8 @@ export class Server extends Feature {
     }
     const values = Object.fromEntries(SENSOR_NAMES.map((name) => [name, this.#valueOf(name)]));
     const status = this.#checkHealth(values);
+    this.values = values;
+    this.health = status;
     if (!this.element.firstChild)
       this.element.innerHTML = `${rackIcon()}<div><p class="server-status"></p><div class="server-rows"></div></div>`;
     this.#renderStatus(status);
@@ -90,6 +96,14 @@ export class Server extends Feature {
     this.#animateRack(values, status);
     this.card.alarm.report(status.problem);
     this.card.corner.contentChanged();
+  }
+
+  /** All rows of the details page: what was found, and the most useful ones even if they are not enabled. */
+  allRowsHtml() {
+    return Object.keys(ROW_SENSORS)
+      .filter((row) => ROW_SENSORS[row].some((name) => this.sensors[name]) || USEFUL_ROWS.includes(row))
+      .map((row) => this.#rowHtml(row, this.values, this.health))
+      .join('');
   }
 
   /** @returns {{ problem: string, level: 'good' | 'mid' | 'bad', text: string, storageLow: boolean }} */

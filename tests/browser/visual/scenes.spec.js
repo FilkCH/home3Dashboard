@@ -46,6 +46,7 @@ const SCENES = {
       await d.click('[data-tool=air]');
     },
   },
+  details: { prepare: (d) => d.click('.details-handle') },
   german: { config: { language: 'de' } },
   phone: { viewport: phone },
   'phone-room-panel': { viewport: phone, prepare: openRoom },

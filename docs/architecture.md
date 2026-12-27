@@ -50,6 +50,8 @@ Inside a feature, `this.hass`, `this.config`, `this.text`, `this.home`, `this.sc
 
 **… add a preview scene?** One entry in `preview/scenes.js`.
 
+**… add a card to the details page?** Create a class that extends `DetailCard` in `src/features/details/cards/`, add it to the list in `details.js` and give it a place in `details.css`. `load()` reads Home Assistant's history, `render()` returns HTML, `week()` describes the view with seven days.
+
 ## Drawing
 
 Nothing is drawn while nothing changes, which saves power on a screen that is always on. After a change, call `this.scene.requestFrame()`. The weather in the background is the exception: it moves ready-made pictures with CSS, without drawing the 3D scene again.

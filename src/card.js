@@ -127,6 +127,7 @@ export class HomeCard extends HTMLElement {
     const { tools } = this.text;
     return `<style>${styles}</style>
       <div class="stage">
+       <div class="overview">
         <div class="sky"></div>
         <div class="sun"></div>
         <i class="stars"></i>
@@ -157,11 +158,14 @@ export class HomeCard extends HTMLElement {
         </div>
         <div class="corner" hidden></div>
         <small class="version">${version}</small>
-        <div class="night-veil"></div>
+        <button class="details-handle" aria-label="${this.text.details.open}">${icon('left')}</button>
         <div class="adguard-menu" hidden></div>
         <aside class="panel" hidden></aside>
         <div class="arrange-bar" hidden></div>
         <div class="inspector" hidden></div>
+       </div>
+       <section class="details" tabindex="-1" aria-label="${this.text.details.title}" hidden></section>
+       <div class="night-veil"></div>
         <p class="error" hidden></p>
       </div>`;
   }

@@ -6,6 +6,7 @@ import { Climate } from './climate/climate.js';
 import { Clock } from './clock/clock.js';
 import { Corner } from './corner/corner.js';
 import { Daylight } from './daylight/daylight.js';
+import { Details } from './details/details.js';
 import { Gestures } from './gestures/gestures.js';
 import { Idle } from './idle/idle.js';
 import { Kiosk } from './kiosk/kiosk.js';
@@ -51,6 +52,7 @@ export const FEATURES = {
   lights: Lights,
   clock: Clock,
   arrange: Arrange,
+  details: Details,
   idle: Idle,
   viewport: Viewport,
   kiosk: Kiosk,

@@ -19,6 +19,7 @@ frame.append(card);
 
 const language = new URLSearchParams(location.search).get('language');
 card.setConfig(window.previewConfig || (language ? { language } : {}));
+if (window.previewStates) homeAssistant.setStates(window.previewStates);
 homeAssistant.onChange = (hass) => (card.hass = hass);
 card.hass = homeAssistant.hass;
 window.preview = { card, homeAssistant };

@@ -52,6 +52,7 @@ export const SCENES = {
   'TV film': { time: '20:15', ...playOnTv({ entity_picture: FILM_COVER }) },
   'TV paused': { time: '20:15', ...playOnTv({ entity_picture: FILM_COVER }, 'paused') },
   'TV without cover': { time: '20:15', ...playOnTv({ media_series_title: 'Sample series' }) },
+  'Cats play': { time: '12:30', apply: ({ card }) => card.cats.playTogether('chase') },
   Details: { apply: ({ card }) => card.details.open() },
   Arrange: { time: '12:30', apply: ({ card }) => card.arrange.setActive(true) },
   Phone: { size: [390, 760] },

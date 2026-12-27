@@ -48,13 +48,15 @@ Inside a feature, `this.hass`, `this.config`, `this.text`, `this.home`, `this.sc
 
 **… add an option?** Read it with `this.config.my_option`, put a default into `src/config.js`, describe it in `docs/options.md`.
 
+**… teach the cats something new?** Their looks and sizes are in `apartment/cats.js`. A pose is one entry in `src/features/cats/poses.js`. What they do is a generator function in `routines.js`, built from steps like `cat.follow()`, `cat.jump()` and `cat.rest()`. Give it a weight in `LIKES` in `cats.js`, or add it to `ANTICS` for the moment after a touch. `perches` in the furniture catalog says where they can lie.
+
 **… add a preview scene?** One entry in `preview/scenes.js`.
 
 **… add a card to the details page?** Create a class that extends `DetailCard` in `src/features/details/cards/`, add it to the list in `details.js` and give it a place in `details.css`. `load()` reads Home Assistant's history, `render()` returns HTML, `week()` describes the view with seven days.
 
 ## Drawing
 
-Nothing is drawn while nothing changes, which saves power on a screen that is always on. After a change, call `this.scene.requestFrame()`. The weather in the background is the exception: it moves ready-made pictures with CSS, without drawing the 3D scene again.
+Nothing is drawn while nothing changes, which saves power on a screen that is always on. After a change, call `this.scene.requestFrame()`. The cats move all the time, so they call `requestSmallFrame()`: it draws only the small areas around them again (`drawMoving()` in `renderer.js`), which gives the same picture for a fraction of the work. They ask for fewer pictures while they rest, and for none while nobody can see them. The weather in the background is the exception: it moves ready-made pictures with CSS, without drawing the 3D scene again.
 
 Every picture starts with a quick pass that only stores depth. After that, light and shadows are calculated once per pixel, not also for floors and ground hidden behind walls.
 

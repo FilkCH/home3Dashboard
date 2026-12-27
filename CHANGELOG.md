@@ -1,5 +1,10 @@
 # Changelog
 
+## 22.9.0
+
+- New: two cats live in the 3D view, a small black one and a big gray and white tabby. They wander, sleep on sofas, beds and the floor, eat, drink, wash, look out of the window, and play with a ball or with each other. From 00:00 to 06:00 they sleep. A touch on the screen wakes them for a few seconds of nonsense, whatever else it does. `cats: false` switches them off.
+- New: cat bowls stand in the living room next to the kitchen. Arrange mode moves them.
+
 ## 22.8.0
 
 - New: a second page with details. Pull or tap the handle at the right edge. It shows climate and CO₂ of every room with the last 24 hours, the weather by the hour, how long the lights were on, what was played, and all values of the server. Tap a room, or "7 days" on a card, for the last seven days. Swipe right to go back; after a minute without a touch the 3D view returns by itself. `details: false` hides it.

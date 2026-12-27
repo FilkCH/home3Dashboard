@@ -66,7 +66,8 @@ function drawAfresh(card) {
 for (const [name, { viewport, prepare, ...options }] of Object.entries(SCENES))
   test(name, async ({ dashboard, page }) => {
     if (viewport) await page.setViewportSize(viewport);
-    await dashboard.open(options);
+    // cats never look the same twice
+    await dashboard.open({ ...options, config: { cats: false, ...options.config } });
     await prepare?.(dashboard);
     await dashboard.wait(2);
     await dashboard.card(drawAfresh);

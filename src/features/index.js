@@ -2,6 +2,7 @@ import { AdGuard } from './adguard/adguard.js';
 import { AirView } from './air-view/air-view.js';
 import { Alarm } from './alarm/alarm.js';
 import { Arrange } from './arrange/arrange.js';
+import { Cats } from './cats/cats.js';
 import { Climate } from './climate/climate.js';
 import { Clock } from './clock/clock.js';
 import { Corner } from './corner/corner.js';
@@ -48,6 +49,7 @@ export const FEATURES = {
   alarm: Alarm,
   media: Media,
   tv: Tv,
+  cats: Cats,
   adguard: AdGuard,
   lights: Lights,
   clock: Clock,

@@ -19,6 +19,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 | `tv`              | automatic                  | Player shown on the TV in the plan, for example `media_player.tv`, a list, or `false` to keep it dark                                        |
 | `adguard`         | automatic                  | Protection switch, or `false` to hide it                                                                                                     |
 | `details`         | `return_seconds: 60`       | Second page with details, see below, or `false` to hide it                                                                                   |
+| `cats`            | asleep 00:00 to 06:00      | Two cats in the 3D view, see below, or `false` for none                                                                                      |
 | `cards`           | none                       | Your own widgets below the clock                                                                                                             |
 | `max_dpr`         | `2`                        | Use `1` on a slow tablet                                                                                                                     |
 | `height`          | fills the screen           | For example `700px`                                                                                                                          |
@@ -79,6 +80,18 @@ tv:
 - **Android TV Remote:** lets a tap and the buttons at the bottom left control the film when the player above cannot. It does not know what is playing, so apps like YouTube appear with their name. On the home screen the TV stays dark.
 
 A tap does not control the TV while it is off or if its player cannot be paused. With several TVs in the plan, the first one shows the picture.
+
+## Cats
+
+Two cats live in the 3D view. By day they wander, nap on sofas, beds, rugs and the floor, eat, drink, wash, look out of the window, and play alone or together. From 00:00 to 06:00 they sleep. A touch on the screen wakes cats that sleep or sit around: they do something funny for a few seconds and go back to what they were doing. The touch still does what it is meant for.
+
+They walk around furniture, also after it was moved. In arrange mode you can move their bowls; if you remove them, they come back with the next load. The cats stay still when the device asks for reduced motion, and pause while the details page is open.
+
+```yaml
+cats:
+  sleep_from: '23:00'
+  sleep_to: '07:00'
+```
 
 ## Daylight
 

@@ -24,12 +24,19 @@ npm run build    # dist/wohnung-3d.js, dist/preview.html and the package to inst
 
 The browser tests need a browser once: `npx playwright install chromium`.
 
+The automatic updates are tested in a real Home Assistant, which needs Python 3.14:
+
+```bash
+pip install -r tests/integration/requirements.txt
+python -m pytest
+```
+
 ## Release a version
 
 1. Raise `version` in `package.json` and describe the version in `CHANGELOG.md`.
 2. Once that is on `main`: GitHub > Actions > Release > Run workflow.
 
-It runs the check again and publishes `wohnung-3d.js` and `wohnung-3d-package.zip` as a GitHub release. A version can only be published once.
+It runs the check again and publishes `wohnung-3d.js` and `wohnung-3d-package.zip` as a GitHub release. Home Assistant [installs it](docs/automatic-updates.md) within 15 minutes. A version can only be published once.
 
 ## Where is what?
 
@@ -45,12 +52,13 @@ src/
   i18n/          texts in English and German
   styles/        base styles, controls, fonts, order of all CSS files
 preview/         preview page, scenes and a simulated Home Assistant
-homeassistant/   dashboard YAML, theme, tablet automation, connection check
-tests/           unit tests, browser tests, picture comparison
+homeassistant/   dashboard YAML, theme, tablet automation, connection check, automatic updates
+tests/           unit tests, browser tests, picture comparison, tests of the automatic updates
 docs/            installation, options, architecture
 ```
 
 - [Installation](docs/install.md)
+- [Automatic updates](docs/automatic-updates.md)
 - [All options](docs/options.md)
 - [Architecture and how to change things](docs/architecture.md)
 - [Changelog](CHANGELOG.md)

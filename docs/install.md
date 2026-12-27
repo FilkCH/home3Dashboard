@@ -25,7 +25,7 @@ No Resources entry in the menu? Turn on Advanced mode in your user profile.
 
 ## Update
 
-Replace `www/wohnung-3d/wohnung-3d.js` and raise the number at the end of the resource URL (`?v=23`, `?v=24` …). Your arrangement is stored in Home Assistant and stays.
+New versions can [install themselves](automatic-updates.md). By hand: replace `www/wohnung-3d/wohnung-3d.js` and raise the number at the end of the resource URL (`?v=23`, `?v=24` …). Your arrangement is stored in Home Assistant and stays.
 
 ## Use
 

@@ -1,0 +1,5 @@
+# Only for the tests of the Home Assistant integration, see README.md
+[tool.pytest.ini_options]
+testpaths = ["tests/integration"]
+pythonpath = ["homeassistant"]
+asyncio_mode = "auto"

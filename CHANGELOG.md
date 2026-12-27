@@ -1,5 +1,9 @@
 # Changelog
 
+## 22.3.0
+
+- New: Home Assistant can install new versions by itself, with a button to go back to the version before. Needs to be [set up once](https://github.com/FilkCH/home3Dashboard/blob/main/docs/automatic-updates.md). The card itself is unchanged.
+
 ## 22.2.0
 
 - New: the background hints at the weather with faint clouds, fog, rain, snow and wind. `weather_effects: false` switches it off.

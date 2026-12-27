@@ -6,7 +6,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 | ----------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `language`        | `en`                       | `en`, `de`, or `auto` to follow Home Assistant                                                                                               |
 | `kiosk`           | `true`                     | Hide Home Assistant's top bar and sidebar on this dashboard                                                                                  |
-| `night`           | 23:00 to 07:00, `dim: 0.1` | A little darker when idle at night; `dim: 1` = fully black, `night: false` = off                                                             |
+| `night`           | 23:00 to 07:00, `dim: 0.5` | Half as bright when idle at night; `dim: 1` = fully black, `night: false` = off                                                              |
 | `sun_arc`         | `true`                     | Path of the sun, bottom right                                                                                                                |
 | `sun_moon`        | `true`                     | Sun or moon, top right below the buttons                                                                                                     |
 | `weather_effects` | `true`                     | Clouds, fog, rain, snow and wind in the background                                                                                           |
@@ -49,7 +49,7 @@ The card hides Home Assistant's top bar and sidebar. **Hold the clock for one se
 
 ## Night
 
-Between 23:00 and 07:00 the screen gets a little darker after the idle time. The home and the weather stay visible. `dim` sets how much: 0 = not at all, 1 = fully black. From 0.8 only a faint clock stays. The first touch wakes it. It needs `idle_seconds` above 0. To lower the tablet's real backlight too, use the automation in `tablet-night.yaml`.
+Between 23:00 and 07:00 the screen fades to half its brightness after the idle time. The home and the weather stay visible. `dim` sets how much: 0 = not at all, 1 = fully black. From 0.8 only a faint clock stays. The first touch wakes it. It needs `idle_seconds` above 0. To lower the tablet's real backlight too, use the automation in `tablet-night.yaml`.
 
 ## Sun path and server (bottom right)
 

@@ -40,11 +40,11 @@ test('the sun preview stays while the finger is down and ends when idle', async 
   await expect(dashboard.$('.sun-path p')).toContainText('of daylight');
 });
 
-test('a little darker at night only when idle, bright again in the morning', async ({ dashboard }) => {
+test('darker at night only when idle, bright again in the morning', async ({ dashboard }) => {
   await dashboard.open({ time: '2026-12-27T01:00:00', config: { idle_seconds: 10 } });
   expect(await veil(dashboard)).toBe('0');
   await dashboard.wait(12);
-  await expect.poll(() => veil(dashboard)).toBe('0.1');
+  await expect.poll(() => veil(dashboard)).toBe('0.5');
   await expect(dashboard.$('.weather')).toBeVisible();
   await dashboard.setTime('2026-12-27T07:00:00');
   await expect.poll(() => veil(dashboard)).toBe('0');

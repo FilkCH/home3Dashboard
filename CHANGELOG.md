@@ -2,7 +2,7 @@
 
 ## 22.4.0
 
-- Changed: at night the screen gets only a little darker. The home, the weather and its background stay visible. `dim: 0.95` under `night` brings back the near-black screen.
+- Changed: at night the screen gets half as bright instead of near black. The home, the weather and its background stay visible. `dim: 0.95` under `night` brings back the near-black screen.
 - Changed: `tablet-night.yaml` lowers the tablet's backlight to 90 instead of 1. An automation made from it has to be changed by hand.
 - New: a faint version number at the bottom left.
 

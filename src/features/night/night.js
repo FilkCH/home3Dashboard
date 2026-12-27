@@ -2,7 +2,7 @@ import { detailsOf } from '../../config.js';
 import { Feature } from '../../core/feature.js';
 import { clamp } from '../../core/math.js';
 
-const DEFAULTS = { from: '23:00', to: '07:00', dim: 0.1 };
+const DEFAULTS = { from: '23:00', to: '07:00', dim: 0.5 };
 /** From here on hardly anything is visible: only a faint clock stays. */
 const NEAR_BLACK = 0.8;
 
@@ -18,7 +18,7 @@ export function isBetween(minutes, from, to) {
   return from < to ? minutes >= from && minutes < to : from > to && (minutes >= from || minutes < to);
 }
 
-/** Dims the screen when idle at night: a little, or to near black with a faint clock. */
+/** Dims the screen when idle at night, from 0.8 to near black with a faint clock. */
 export class Night extends Feature {
   init() {
     this.tick();

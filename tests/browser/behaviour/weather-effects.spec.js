@@ -17,7 +17,7 @@ test('the background follows the weather', async ({ dashboard }) => {
 });
 
 for (const { dim, animation } of [
-  { dim: 0.1, animation: 'running' },
+  { dim: 0.5, animation: 'running' },
   { dim: 0.95, animation: 'paused' },
 ])
   test(`idle at night with dim ${dim}: ${animation}`, async ({ dashboard, page }) => {

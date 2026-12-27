@@ -2,7 +2,13 @@
 
 ## 22.3.0
 
-- New: Home Assistant can install new versions by itself, with a button to go back to the version before. Needs to be [set up once](https://github.com/FilkCH/home3Dashboard/blob/main/docs/automatic-updates.md). The card itself is unchanged.
+- New: Home Assistant can install new versions by itself, with a button to go back to the version before. Needs to be [set up once](https://github.com/FilkCH/home3Dashboard/blob/main/docs/automatic-updates.md).
+- Includes the weather and forecast fixes of 22.2.1.
+
+## 22.2.1
+
+- Fixed: weather and forecast stayed missing until a reload when the weather was unavailable, or did not exist yet, while the card loaded.
+- Fixed: the forecast stopped updating after the weather integration restarted.
 
 ## 22.2.0
 

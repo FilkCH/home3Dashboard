@@ -15,6 +15,9 @@ export class MockHomeAssistant {
     /** all service calls as [domain, service, data], for tests */
     this.calls = [];
     this.storage = {};
+    /** entities that do not exist right now, see setStates */
+    this.removed = {};
+    this.forecastSubscriptions = new Set();
     this.reset();
   }
 
@@ -35,11 +38,19 @@ export class MockHomeAssistant {
     this.onChange(this.hass);
   }
 
-  /** @param {Record<string, string>} changes entity -> new state */
+  /** @param {Record<string, string | null>} changes entity -> new state, null removes the entity */
   setStates(changes) {
     this.states = { ...this.states };
-    for (const [entity, state] of Object.entries(changes))
-      this.states[entity] = { ...this.states[entity], state };
+    for (const [entity, state] of Object.entries(changes)) {
+      const before = this.states[entity] || this.removed[entity];
+      if (state === null) {
+        this.removed[entity] = before;
+        delete this.states[entity];
+      } else this.states[entity] = { ...before, state };
+    }
+    // like Home Assistant, which forgets subscriptions when the integration goes away
+    for (const subscription of this.forecastSubscriptions)
+      if (!this.#isAvailable(subscription.entity)) this.forecastSubscriptions.delete(subscription);
     this.onChange(this.hass);
   }
 
@@ -52,7 +63,7 @@ export class MockHomeAssistant {
       areas: this.areas,
       devices: {},
       services: { adguard: { pause_protection: {} } },
-      connection: { subscribeMessage: (callback) => this.#subscribeForecast(callback) },
+      connection: { subscribeMessage: (...call) => this.#subscribeForecast(...call) },
       language: 'de',
       locale: { language: 'de', time_format: '24' },
       callWS: async (message) => this.#answer(message),
@@ -60,9 +71,18 @@ export class MockHomeAssistant {
     };
   }
 
-  async #subscribeForecast(callback) {
-    setTimeout(() => callback({ forecast: createForecast() }), 50);
-    return () => {};
+  #isAvailable(entity) {
+    return !!this.states[entity] && this.states[entity].state !== 'unavailable';
+  }
+
+  async #subscribeForecast(callback, { entity_id: entity }) {
+    if (!this.#isAvailable(entity)) throw { code: 'invalid_entity_id', message: 'Weather entity not found' };
+    const subscription = { entity };
+    this.forecastSubscriptions.add(subscription);
+    setTimeout(() => {
+      if (this.forecastSubscriptions.has(subscription)) callback({ forecast: createForecast() });
+    }, 50);
+    return () => this.forecastSubscriptions.delete(subscription);
   }
 
   #answer({ type, key, value }) {

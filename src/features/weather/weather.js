@@ -16,8 +16,8 @@ const FORECAST_TYPES = [
 export class Weather extends Feature {
   constructor(card) {
     super(card);
-    this.entity = this.config.weather || entitiesOfDomain(this.hass, 'weather')[0];
     this.forecast = [];
+    this.#findEntity();
   }
 
   init() {
@@ -25,7 +25,9 @@ export class Weather extends Feature {
   }
 
   connect() {
-    this.#subscribe();
+    this.#findEntity();
+    this.#syncSubscription();
+    this.render();
   }
 
   disconnect() {
@@ -33,7 +35,11 @@ export class Weather extends Feature {
   }
 
   update(previous) {
-    if (registryChanged(previous, this.hass) || this.changed(this.entity, previous)) this.render();
+    const registry = registryChanged(previous, this.hass);
+    if (registry) this.#findEntity();
+    if (!registry && !this.changed(this.entity, previous)) return;
+    this.#syncSubscription();
+    this.render();
   }
 
   tick() {
@@ -48,18 +54,38 @@ export class Weather extends Feature {
     return this.hass.states[this.entity]?.state;
   }
 
-  async #subscribe() {
-    this.#unsubscribe();
+  /** The weather may appear only after the card, for example while Home Assistant starts. */
+  #findEntity() {
+    this.entity ||= this.config.weather || entitiesOfDomain(this.hass, 'weather')[0];
+  }
+
+  /** The forecast that can be subscribed to right now, undefined while the weather is unavailable. */
+  get #forecastType() {
     const state = this.hass.states[this.entity];
-    const { connection } = this.hass;
-    if (!state || !connection?.subscribeMessage) return;
+    if (!state || state.state === 'unavailable') return undefined;
     const features = state.attributes.supported_features || 0;
-    const type = FORECAST_TYPES.find(([flag]) => features & flag)?.[1];
-    if (!type) return;
-    const subscription = (this.subscription = {});
+    return FORECAST_TYPES.find(([flag]) => features & flag)?.[1];
+  }
+
+  /**
+   * Home Assistant forgets the subscription when the weather goes away and refuses a new one
+   * until it is back. So subscribe again every time it returns.
+   */
+  #syncSubscription() {
+    const type = this.card.isConnected ? this.#forecastType : undefined;
+    if (type === this.subscription?.type) return;
+    this.#unsubscribe();
+    if (type) this.#subscribe(type);
+  }
+
+  async #subscribe(type) {
+    const { connection } = this.hass;
+    if (!connection?.subscribeMessage) return;
+    const subscription = (this.subscription = { type });
     try {
       const stop = await connection.subscribeMessage(
         (message) => {
+          if (this.subscription !== subscription) return;
           this.forecast = message.forecast || [];
           this.render();
         },
@@ -67,9 +93,11 @@ export class Weather extends Feature {
       );
       // the card may have left the page while waiting
       if (this.subscription === subscription) subscription.stop = stop;
-      else stop();
+      else await stop();
     } catch (error) {
       console.warn('wohnung-3d: forecast', error);
+      // the next change of the weather tries again
+      if (this.subscription === subscription) this.subscription = null;
     }
   }
 

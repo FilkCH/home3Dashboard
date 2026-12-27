@@ -11,10 +11,14 @@ export class Dashboard {
     page.on('pageerror', (error) => this.errors.push(error.message));
   }
 
-  /** @param {{ time?: string, config?: object }} options local time, card options */
-  async open({ time = '2026-12-26T12:30:00', config = {} } = {}) {
+  /**
+   * @param {{ time?: string, config?: object, states?: object }} options
+   *   local time, card options, states before the card loads (null = entity does not exist)
+   */
+  async open({ time = '2026-12-26T12:30:00', config = {}, states = {} } = {}) {
     await this.page.clock.install({ time });
     await this.page.addInitScript((c) => (window.previewConfig = c), { idle_seconds: 600, ...config });
+    await this.page.addInitScript((s) => (window.previewStates = s), states);
     await this.page.goto(`${pathToFileURL(PREVIEW)}#plain`);
     await this.wait(3);
   }

@@ -11,11 +11,11 @@ views:
         language: en
         # Hide Home Assistant's top bar and sidebar (hold the clock for one second to toggle)
         kiosk: true
-        # Near-black screen at night when nobody touches it (dim: 1 = fully black)
+        # Half as bright at night when nobody touches it (dim: 0 = as bright as before, 1 = fully black)
         night:
           from: "23:00"
           to: "07:00"
-          dim: 0.95
+          dim: 0.5
         # Sky and sunlight by time of day (false = always the night look)
         daylight: true
         # Hide switches and shrink the room labels this many seconds after the last touch (0 = never)

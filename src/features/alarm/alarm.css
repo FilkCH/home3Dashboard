@@ -73,7 +73,7 @@
   fill: #ff5a4d;
 }
 
-.night.idle .corner.alarm {
+.near-black.idle .corner.alarm {
   z-index: 21;
   opacity: 0.3;
   transition: opacity 4s;

@@ -1,4 +1,4 @@
-# Tablet backlight: dark at night, normal by day.
+# Tablet backlight: darker at night, normal by day.
 # Settings > Automations & scenes > Create automation > three-dot menu > Edit in YAML
 # Replace mobile_app_YOUR_TABLET (4 times) with your tablet's notify action.
 alias: Tablet screen at night
@@ -28,7 +28,7 @@ actions:
         data:
           message: command_screen_brightness_level
           data:
-            command: 1
+            command: 90 # 1 = as dark as possible, 255 = full brightness
     else:
       - action: notify.mobile_app_YOUR_TABLET
         data:

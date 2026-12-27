@@ -2,24 +2,24 @@
 
 All options go into the card's YAML. Everything has a default, so none is required.
 
-| Option            | Default                     | Meaning                                                                                                                                      |
-| ----------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `language`        | `en`                        | `en`, `de`, or `auto` to follow Home Assistant                                                                                               |
-| `kiosk`           | `true`                      | Hide Home Assistant's top bar and sidebar on this dashboard                                                                                  |
-| `night`           | 23:00 to 07:00, `dim: 0.95` | Near-black screen when idle at night; `dim: 1` = fully black, `night: false` = off                                                           |
-| `sun_arc`         | `true`                      | Path of the sun, bottom right                                                                                                                |
-| `sun_moon`        | `true`                      | Sun or moon, top right below the buttons                                                                                                     |
-| `weather_effects` | `true`                      | Clouds, fog, rain, snow and wind in the background                                                                                           |
-| `server`          | automatic                   | Own sensors, see below, or `false` to hide it                                                                                                |
-| `daylight`        | `true`                      | Sky, sunlight and shadows by time of day; `false` = always the night look                                                                    |
-| `idle_seconds`    | `10`                        | This many seconds after the last touch the switches hide, the labels shrink and the sun returns to now; `0` = never. Replaces `idle_minutes` |
-| `weather`         | first weather entity        | For example `weather.home`                                                                                                                   |
-| `rooms`           | automatic                   | Fixed sensors, for example `rooms: {buero: {temperature: sensor.x, co2: sensor.y}}`                                                          |
-| `media_players`   | all                         | List of players to show                                                                                                                      |
-| `adguard`         | automatic                   | Protection switch, or `false` to hide it                                                                                                     |
-| `cards`           | none                        | Your own widgets below the clock                                                                                                             |
-| `max_dpr`         | `2`                         | Use `1` on a slow tablet                                                                                                                     |
-| `height`          | fills the screen            | For example `700px`                                                                                                                          |
+| Option            | Default                    | Meaning                                                                                                                                      |
+| ----------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `language`        | `en`                       | `en`, `de`, or `auto` to follow Home Assistant                                                                                               |
+| `kiosk`           | `true`                     | Hide Home Assistant's top bar and sidebar on this dashboard                                                                                  |
+| `night`           | 23:00 to 07:00, `dim: 0.5` | Half as bright when idle at night; `dim: 1` = fully black, `night: false` = off                                                              |
+| `sun_arc`         | `true`                     | Path of the sun, bottom right                                                                                                                |
+| `sun_moon`        | `true`                     | Sun or moon, top right below the buttons                                                                                                     |
+| `weather_effects` | `true`                     | Clouds, fog, rain, snow and wind in the background                                                                                           |
+| `server`          | automatic                  | Own sensors, see below, or `false` to hide it                                                                                                |
+| `daylight`        | `true`                     | Sky, sunlight and shadows by time of day; `false` = always the night look                                                                    |
+| `idle_seconds`    | `10`                       | This many seconds after the last touch the switches hide, the labels shrink and the sun returns to now; `0` = never. Replaces `idle_minutes` |
+| `weather`         | first weather entity       | For example `weather.home`                                                                                                                   |
+| `rooms`           | automatic                  | Fixed sensors, for example `rooms: {buero: {temperature: sensor.x, co2: sensor.y}}`                                                          |
+| `media_players`   | all                        | List of players to show                                                                                                                      |
+| `adguard`         | automatic                  | Protection switch, or `false` to hide it                                                                                                     |
+| `cards`           | none                       | Your own widgets below the clock                                                                                                             |
+| `max_dpr`         | `2`                        | Use `1` on a slow tablet                                                                                                                     |
+| `height`          | fills the screen           | For example `700px`                                                                                                                          |
 
 ## Weather, climate, media, AdGuard
 
@@ -37,7 +37,7 @@ The card calculates the sun from the location set in Home Assistant (Settings > 
 
 ## Weather in the background
 
-Faint clouds, fog, rain, snow, hail, gusts and a soft glow of lightning move behind the home, by the current condition of the weather entity. Gusts also appear in any other weather from 25 km/h of wind. Nothing moves when it is clear and calm, in the dark night mode, or when the device asks for reduced motion. On a slow tablet, `weather_effects: false` saves power.
+Faint clouds, fog, rain, snow, hail, gusts and a soft glow of lightning move behind the home, by the current condition of the weather entity. Gusts also appear in any other weather from 25 km/h of wind. Nothing moves when it is clear and calm, at night with `dim` from 0.8, or when the device asks for reduced motion. On a slow tablet, `weather_effects: false` saves power.
 
 ## Sun and moon (top right)
 
@@ -49,7 +49,7 @@ The card hides Home Assistant's top bar and sidebar. **Hold the clock for one se
 
 ## Night
 
-Between 23:00 and 07:00 the screen fades to near black after the idle time and shows only a faint clock. The first touch wakes it. It needs `idle_seconds` above 0. To lower the tablet's real backlight too, use the automation in `tablet-night.yaml`.
+Between 23:00 and 07:00 the screen fades to half its brightness after the idle time. The home and the weather stay visible. `dim` sets how much: 0 = not at all, 1 = fully black. From 0.8 only a faint clock stays. The first touch wakes it. It needs `idle_seconds` above 0. To lower the tablet's real backlight too, use the automation in `tablet-night.yaml`.
 
 ## Sun path and server (bottom right)
 

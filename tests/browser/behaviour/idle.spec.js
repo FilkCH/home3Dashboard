@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '../dashboard.js';
+
+const { version } = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
 
 const isIdle = (dashboard) => dashboard.card((card) => card.idle.active);
 const veil = (dashboard) =>
@@ -37,11 +40,26 @@ test('the sun preview stays while the finger is down and ends when idle', async 
   await expect(dashboard.$('.sun-path p')).toContainText('of daylight');
 });
 
-test('dark at night only when idle, bright again in the morning', async ({ dashboard }) => {
+test('darker at night only when idle, bright again in the morning', async ({ dashboard }) => {
   await dashboard.open({ time: '2026-12-27T01:00:00', config: { idle_seconds: 10 } });
   expect(await veil(dashboard)).toBe('0');
   await dashboard.wait(12);
-  await expect.poll(() => veil(dashboard)).toBe('0.95');
+  await expect.poll(() => veil(dashboard)).toBe('0.5');
+  await expect(dashboard.$('.weather')).toBeVisible();
   await dashboard.setTime('2026-12-27T07:00:00');
   await expect.poll(() => veil(dashboard)).toBe('0');
+});
+
+test('near black at night with a high dim, only the clock stays', async ({ dashboard }) => {
+  const night = { dim: 0.95 };
+  await dashboard.open({ time: '2026-12-27T01:00:00', config: { idle_seconds: 10, night } });
+  await dashboard.wait(12);
+  await expect.poll(() => veil(dashboard)).toBe('0.95');
+  await expect(dashboard.$('.weather')).toBeHidden();
+  await expect(dashboard.$('time')).toBeVisible();
+});
+
+test('shows its version', async ({ dashboard }) => {
+  await dashboard.open();
+  await expect(dashboard.$('.version')).toHaveText(version);
 });

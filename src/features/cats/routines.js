@@ -71,6 +71,22 @@ function* goToRestingPlace(cat, world, onFurniture) {
   }
 }
 
+/** Straight to bed, or to a place on the floor in a home without sofas and beds. */
+function* goToNearestPerch(cat, world) {
+  const taken = world.otherThan(cat)?.perch;
+  const free = world.perches.filter(({ id }) => id !== taken?.id);
+  const steps = ({ approach }) => {
+    const way = world.nav.path(cat.position, approach) || [];
+    return way.reduce(
+      (sum, p, i) => (i ? sum + Math.hypot(p[0] - way[i - 1][0], p[1] - way[i - 1][1]) : 0),
+      0,
+    );
+  };
+  const [nearest] = free.map((perch) => ({ perch, steps: steps(perch) })).sort((a, b) => a.steps - b.steps);
+  if (nearest) yield* goToPerch(cat, world, nearest.perch, SPEED.trot);
+  else yield* goToRestingPlace(cat, world, 0);
+}
+
 /* ---- A quiet day ---- */
 
 function* stretch(cat) {
@@ -97,8 +113,8 @@ export function* nap(cat, world) {
 
 /** Through the night, now and then in another position. */
 export function* sleepUntilMorning(cat, world) {
-  if (!cat.perch) yield* goToRestingPlace(cat, world, 0.95);
-  yield* cat.rest('loaf', 3);
+  if (!cat.perch) yield* goToNearestPerch(cat, world);
+  yield* cat.rest('loaf', 2);
   while (world.isBedtime)
     yield* cat.rest(pick(world, ['curl', 'curl', 'sprawl', 'doze']), between(world, 240, 900));
   yield* cat.rest('loaf', between(world, 2, 20));
@@ -321,7 +337,7 @@ function* tumble(world, cat, other, shared, startsBelow) {
     cat.gesture = {};
     yield* cat.hold('crouch', 0.5);
   }
-  yield* groom(cat, world);
+  if (!world.isBedtime) yield* groom(cat, world);
 }
 
 /** The last steps up to the other cat, or back if it is too close. Looks at it afterwards. */

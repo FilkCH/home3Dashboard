@@ -31,7 +31,7 @@ test('a touch on the dimmed screen at night wakes them too, then they sleep agai
   await dashboard.page.touchscreen.tap(...(await dashboard.pointOn(1.6, 4.6)));
   await dashboard.wait(0.5);
   expect((await cats(dashboard)).some((cat) => cat.asleep)).toBe(false);
-  await dashboard.wait(60);
+  await dashboard.wait(60); // enough for every way to bed, see the unit test
   expect((await cats(dashboard)).every((cat) => cat.asleep)).toBe(true);
 });
 

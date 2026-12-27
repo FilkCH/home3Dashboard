@@ -127,7 +127,7 @@ test('the hours of sleep can be changed', () => {
 });
 
 test('a touch wakes them at night, a little later they sleep again', () => {
-  for (let seed = 1; seed < 12; seed++) {
+  for (let seed = 1; seed < 60; seed++) {
     const { cats, run } = create({ time: '2026-12-27T02:00:00', seed });
     run(20);
     assert.ok(cats.cats.every((cat) => cat.asleep));
@@ -139,7 +139,7 @@ test('a touch wakes them at night, a little later they sleep again', () => {
     run(120, (t) => {
       if (!cats.cats.every((cat) => cat.asleep)) calmAfter = t;
     });
-    assert.ok(calmAfter > 4 && calmAfter < 75, `seed ${seed}: ${calmAfter} seconds`);
+    assert.ok(calmAfter > 4 && calmAfter < 50, `seed ${seed}: ${calmAfter} seconds`);
   }
 });
 

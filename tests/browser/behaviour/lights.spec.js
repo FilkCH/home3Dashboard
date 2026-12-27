@@ -59,6 +59,37 @@ test('sliders, single lamps and scenes in the room panel', async ({ dashboard })
   expect(await dashboard.lastCall()).toEqual(['scene', 'turn_on', { entity_id: 'scene.buro_nachtlicht' }]);
 });
 
+test('a slider that returns to where it began follows the lights again', async ({ dashboard, page }) => {
+  await dashboard.open();
+  await dashboard.click(dashboard.label('Büro').locator('.room-info'));
+  const slider = dashboard.$('.slider-brightness input');
+  const before = await slider.inputValue();
+  const box = await slider.boundingBox();
+  const start = box.x + (box.width * before) / 100;
+  await page.mouse.move(start, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(start - 60, box.y + 20, { steps: 4 });
+  for (let x = start - 20; (await slider.inputValue()) !== before; x++) await page.mouse.move(x, box.y + 20);
+  await page.mouse.up();
+  await dashboard.wait(2);
+  expect(await dashboard.card((card) => card.roomPanel.dragging)).toBe(false);
+  await dashboard.setStates({ 'light.buro_buro': { state: 'on', attributes: { brightness: 51 } } });
+  await expect(slider).toHaveValue('20');
+});
+
+test('a gradient lamp with fewer segments than usual is drawn', async ({ dashboard }) => {
+  const missing = [3, 4, 5].map((i) => `light.wohnzimmer_signe_gradient_links_segment_${i}`);
+  await dashboard.open({ states: Object.fromEntries(missing.map((entity) => [entity, null])) });
+  const colors = await dashboard.card((card) => {
+    const lamp = card.home.lamps.find((l) => l.segments.length === 2);
+    return card.scene.currentColors[lamp.id];
+  });
+  expect(colors).toHaveLength(5);
+  await dashboard.click('[data-tool=off]');
+  await dashboard.wait(1);
+  await expect(dashboard.$('.lights-summary')).toHaveText('All lights are off');
+});
+
 test('all off', async ({ dashboard }) => {
   await dashboard.open();
   await dashboard.click('[data-tool=off]');

@@ -1,4 +1,5 @@
 import { escapeHtml } from '../../core/html.js';
+import { onSlide } from '../../core/slider.js';
 import { FURNITURE_CATALOG } from '../../engine/models/furniture.js';
 
 /** Bar at the bottom: a catalog without selection, otherwise the settings of the selected item. */
@@ -50,6 +51,5 @@ export function wireRotationSlider(inspector, onTurn) {
   };
   slider.onpointerdown = () => (dragged = true);
   slider.onkeydown = () => (dragged = false);
-  slider.oninput = () => turn(false);
-  slider.onchange = () => turn(true);
+  onSlide(slider, { onMove: () => turn(false), onDone: () => turn(true) });
 }

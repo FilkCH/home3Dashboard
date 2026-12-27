@@ -134,3 +134,30 @@
 .day .range i {
   color: #dfeaf3;
 }
+
+.weather-now .rain-ahead {
+  color: #9fd0f8;
+}
+
+.narrow .weather-now .rain-ahead {
+  display: block;
+  width: min-content;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.narrow .weather-now .rain-ahead + .range {
+  display: none;
+}
+
+/* the rain warning is wider than most conditions, and the buttons are close here */
+@media (max-width: 1080px) {
+  .compact-tools:not(.medium) .weather:has(.rain-ahead) {
+    gap: 18px;
+  }
+
+  .compact-tools:not(.medium) .weather:has(.rain-ahead) ol {
+    gap: 12px;
+  }
+}

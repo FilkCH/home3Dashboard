@@ -593,9 +593,18 @@
 
 .now-playing .media-buttons {
   margin-top: 0;
+  margin-bottom: -10px;
 }
 
 .now-playing .media-buttons button {
+  height: max(2.6em, 40px);
+}
+
+.now-playing .progress {
+  margin: -2px 0 -16px;
+}
+
+.now-playing .volume input {
   height: max(2.6em, 40px);
 }
 

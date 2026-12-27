@@ -49,7 +49,7 @@ export class HomeCard extends HTMLElement {
   set hass(hass) {
     const previous = this.currentHass;
     this.currentHass = hass;
-    if (this.ready) for (const feature of this.features) feature.update(previous);
+    if (this.ready) this.#forEachFeature('update', previous);
     else if (this.isConnected) this.#start();
   }
 
@@ -65,7 +65,7 @@ export class HomeCard extends HTMLElement {
   disconnectedCallback() {
     if (!this.ready) return;
     clearInterval(this.ticker);
-    for (const feature of this.features) feature.disconnect();
+    this.#forEachFeature('disconnect');
     this.scene.destroy();
   }
 
@@ -91,11 +91,11 @@ export class HomeCard extends HTMLElement {
     this.scene = new Scene(this);
     this.features = Object.entries(FEATURES).map(([name, FeatureClass]) => {
       this[name] = new FeatureClass(this);
-      return this[name];
+      return [name, this[name]];
     });
     this.shadowRoot.innerHTML = this.#template();
     this.#startScene();
-    for (const feature of this.features) feature.init();
+    this.#forEachFeature('init');
     if (this.isConnected) this.#connect();
   }
 
@@ -113,14 +113,24 @@ export class HomeCard extends HTMLElement {
   }
 
   #connect() {
-    for (const feature of this.features) feature.connect();
+    this.#forEachFeature('connect');
     clearInterval(this.ticker);
     this.ticker = setInterval(() => this.tick(), TICK);
     this.scene.requestFrame();
   }
 
   tick() {
-    for (const feature of this.features) feature.tick();
+    this.#forEachFeature('tick');
+  }
+
+  /** A mistake in one feature must not take the light switches with it. */
+  #forEachFeature(method, ...values) {
+    for (const [name, feature] of this.features)
+      try {
+        feature[method](...values);
+      } catch (error) {
+        console.error(`wohnung-3d: ${name}.${method}()`, error);
+      }
   }
 
   #template() {

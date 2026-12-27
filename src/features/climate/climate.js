@@ -55,6 +55,7 @@ export class Climate extends Feature {
   }
 
   render() {
+    let labelsChanged = false;
     for (const place of this.home.places) {
       const reading = this.readingOf(place.id);
       const label = this.card.labels.elements[place.id];
@@ -68,11 +69,13 @@ export class Climate extends Feature {
       if (element.innerHTML !== html) {
         element.innerHTML = html;
         this.card.labels.contentChanged(place.id);
+        labelsChanged = true;
       }
       if (!place.group) label.hidden = !html;
     }
     this.card.airView.render();
-    this.scene.requestFrame();
+    // only the signs move, the picture of the home stays the same
+    if (labelsChanged) this.card.labels.updatePositions();
   }
 
   /** Rows for the room panel. */
@@ -117,7 +120,7 @@ export class Climate extends Feature {
           [placeId]: { ...layout.clim?.[placeId], [select.dataset.key]: select.value || undefined },
         };
         this.#assign();
-        this.card.arrange.save();
+        this.card.arrange.changed();
       };
     });
   }

@@ -1,6 +1,7 @@
 import { toCss } from '../../core/color.js';
 import { Feature } from '../../core/feature.js';
 import { mix } from '../../core/math.js';
+import { entityCountChanged } from '../../ha/entities.js';
 
 const WARM_WHITE = [255, 200, 140];
 
@@ -15,8 +16,7 @@ export class Lights extends Feature {
   }
 
   update(previous) {
-    const { states } = this.hass;
-    const added = Object.keys(previous.states).length !== Object.keys(states).length;
+    const added = entityCountChanged(previous, this.hass);
     if (!added && !this.home.watchedEntities.some((entity) => this.changed(entity, previous))) return;
     this.scene.updateColors();
     this.render();

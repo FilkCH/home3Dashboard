@@ -9,6 +9,8 @@ import { insidePolygon } from '../engine/polygon.js';
 import { Renderer } from '../engine/renderer.js';
 
 const DEFAULT_LIGHT = [255, 190, 120];
+/** The models of light strips and towers are made for five colors. */
+const COLORS_PER_LAMP = 5;
 const LIGHT_POWER = { spot: 1.5, tower: 1.5, strip: 1.5, chain: 1.5, floor: 1.5, ring: 1.6, drop: 1.5 };
 const prefersCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -92,8 +94,12 @@ export class Scene {
       const main = this.#lightOf(lamp.entity);
       const segments = lamp.segments.map((entity) => this.#lightOf(entity));
       const isOn = (color) => color[0] + color[1] + color[2] > 0;
-      this.targetColors[lamp.id] =
-        isOn(main) && segments.some(isOn) ? segments : Array.from({ length: 5 }, () => main);
+      // some lamps have fewer segments, then neighbors share a color
+      const shown = isOn(main) && segments.some(isOn) ? segments : [main];
+      this.targetColors[lamp.id] = Array.from(
+        { length: COLORS_PER_LAMP },
+        (_, i) => shown[Math.floor((i * shown.length) / COLORS_PER_LAMP)],
+      );
       if (immediately || !this.currentColors[lamp.id])
         this.currentColors[lamp.id] = this.targetColors[lamp.id].map((color) => [...color]);
     }
@@ -117,7 +123,7 @@ export class Scene {
     for (const lamp of this.home.lamps) {
       const current = this.currentColors[lamp.id];
       const target = this.targetColors[lamp.id];
-      for (let s = 0; s < 5; s++)
+      for (let s = 0; s < COLORS_PER_LAMP; s++)
         for (let i = 0; i < 3; i++) {
           const difference = target[s][i] - current[s][i];
           if (!difference) continue;
@@ -142,7 +148,9 @@ export class Scene {
     this.renderer.setLights([
       ...this.home.lamps.map((lamp) => ({
         map: this.lightMaps[lamp.id],
-        color: [0, 1, 2].map((i) => this.currentColors[lamp.id].reduce((sum, s) => sum + s[i], 0) / 5),
+        color: [0, 1, 2].map(
+          (i) => this.currentColors[lamp.id].reduce((sum, s) => sum + s[i], 0) / COLORS_PER_LAMP,
+        ),
       })),
       ...this.card.daylight.lights,
       ...this.card.tv.lights,
@@ -155,6 +163,13 @@ export class Scene {
    * @param {{ outline: number[][], color: number[] }[]} tints rgb from 0 to 255
    */
   setTints(tints) {
+    const wanted = new Map(tints.map(({ outline, color }) => [outline, color.join()]));
+    const active = [...this.tints.values()].filter((tint) => tint.targetStrength);
+    if (
+      active.length === wanted.size &&
+      active.every(({ outline, targetColor }) => wanted.get(outline) === targetColor.join())
+    )
+      return;
     for (const tint of this.tints.values()) tint.targetStrength = 0;
     for (const { outline, color } of tints) {
       const shown = this.tints.get(outline) || { outline, color, strength: 0 };

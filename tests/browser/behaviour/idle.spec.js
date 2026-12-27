@@ -59,6 +59,29 @@ test('near black at night with a high dim, only the clock stays', async ({ dashb
   await expect(dashboard.$('time')).toBeVisible();
 });
 
+test('arrange mode ends by itself, but much later than everything else', async ({ dashboard }) => {
+  await dashboard.open({ config: { idle_seconds: 10 } });
+  await dashboard.click('[data-tool=arrange]');
+  await dashboard.wait(280);
+  await expect(dashboard.$('.arrange-bar')).toBeVisible();
+  await dashboard.click('[data-room=buero]');
+  await dashboard.$('.handle.is-lamp').first().press('ArrowRight');
+  await dashboard.wait(290);
+  await expect(dashboard.$('.arrange-bar')).toBeVisible();
+  await dashboard.wait(15);
+  await expect(dashboard.$('.arrange-bar')).toBeHidden();
+  expect(await dashboard.card((card) => card.idle.active)).toBe(true);
+  expect(Object.keys(await dashboard.card((card) => card.home.layout.pos))).toHaveLength(1);
+});
+
+test('after arranging, the dashboard goes idle as usual', async ({ dashboard }) => {
+  await dashboard.open({ config: { idle_seconds: 10 } });
+  await dashboard.click('[data-tool=arrange]');
+  await dashboard.click('[data-arrange=done]');
+  await dashboard.wait(11);
+  expect(await dashboard.card((card) => card.idle.active)).toBe(true);
+});
+
 test('shows its version', async ({ dashboard }) => {
   await dashboard.open();
   await expect(dashboard.$('.version')).toHaveText(version);

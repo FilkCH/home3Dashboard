@@ -34,9 +34,27 @@ export function registryChanged(previous, hass) {
     previous.entities !== hass.entities ||
     previous.devices !== hass.devices ||
     previous.areas !== hass.areas ||
-    Object.keys(previous.states).length !== Object.keys(hass.states).length
+    entityCountChanged(previous, hass)
   );
 }
 
-export const entitiesOfDomain = (hass, domain) =>
-  Object.keys(hass.states).filter((entity) => entity.startsWith(`${domain}.`));
+export const entityCountChanged = (previous, hass) =>
+  previous.states !== hass.states && entityIndex(previous.states).count !== entityIndex(hass.states).count;
+
+/** @returns {readonly string[]} entities like light.kitchen for the domain "light" */
+export const entitiesOfDomain = (hass, domain) => entityIndex(hass.states).domains[domain] || [];
+
+/** states -> { count, domains }. Several features ask after every change, so it is only counted once. */
+const indexes = new WeakMap();
+
+/** Home Assistant never changes a states object, it always sends a new one. */
+function entityIndex(states) {
+  let index = indexes.get(states);
+  if (!index) {
+    const entities = Object.keys(states);
+    index = { count: entities.length, domains: Object.create(null) };
+    for (const entity of entities) (index.domains[entity.slice(0, entity.indexOf('.'))] ||= []).push(entity);
+    indexes.set(states, index);
+  }
+  return index;
+}

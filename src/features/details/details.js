@@ -114,8 +114,8 @@ export class Details extends Feature {
     this.handle.onclick = () => this.open();
     onSwipe(this.element, {
       width,
-      // on a curve of the last days, the finger reads values
-      accepts: (event) => !event.target.closest('.plot'),
+      // on a curve of the last days, the finger reads values, and on a slider it changes them
+      accepts: (event) => !event.target.closest('.plot, .now-playing input'),
       onStart: () => {
         this.swipedWeek = !!this.week.content;
         if (!this.swipedWeek) this.#prepare();
@@ -152,7 +152,6 @@ export class Details extends Feature {
     }
     if (!wasHidden) return;
     this.#place(0);
-    this.cards.forEach((card) => card.sync?.(true));
     this.render();
     this.#load();
     this.element.getBoundingClientRect(); // so that the first movement is animated from here
@@ -192,7 +191,6 @@ export class Details extends Feature {
       return;
     }
     this.week.close();
-    this.cards.forEach((card) => card.sync?.(false));
     this.scene.requestFrame();
   }
 
@@ -225,7 +223,6 @@ export class Details extends Feature {
     this.element.querySelector('.details-time').textContent = this.format.time(now);
     this.element.querySelector('.details-date').textContent = this.format.date(now);
     for (const card of this.cards) {
-      card.sync?.(true);
       const element = this.element.querySelector(`[data-card="${card.name}"]`);
       const html = card.render();
       element.hidden = !html;

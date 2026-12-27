@@ -1,5 +1,20 @@
 # Changelog
 
+## 22.10.0
+
+- New: the media box shows how far a track is and has a volume slider, also on the details page. Drag the line to jump, if the player allows it. If a player cannot do it, another one of the same TV does, and a remote control gets buttons for louder and quieter.
+- New: a rain warning like "Rain from 16:00" takes the place of the weather condition up to 12 hours before it rains or snows. It needs a weather service with an hourly forecast.
+- New: undo in arrange mode, step by step. Changes from other devices stay.
+- New: an arrangement saved on one device appears on the others at once, without a reload.
+- Changed: arrange mode ends by itself after five minutes without a touch, so that the screen can go idle and dim at night.
+- Changed: less work while nothing happens. New temperatures no longer draw the home again, the sound system rests between the beeps of the alarm, and changes in Home Assistant are searched only once.
+- Fixed: automatic updates stopped for good when GitHub refused a single request. **This part does not update itself:** copy `custom_components/wohnung_3d` once more and restart Home Assistant, see [automatic updates](https://github.com/FilkCH/home3Dashboard/blob/main/docs/automatic-updates.md), steps 2 and 3.
+- Fixed: a slider in the room panel that was dragged back to where it began no longer followed the lights.
+- Fixed: users who may not save for everybody lost their arrangement with the next load.
+- Fixed: a gradient lamp with fewer than five color segments stopped the 3D view.
+- Fixed: a room name with a special character like "(" stopped the whole card. A mistake in one part no longer stops the others.
+- Fixed: a cover that did not load once stayed missing on the TV until the next track.
+
 ## 22.9.0
 
 - New: two cats live in the 3D view, a small black one and a big gray and white tabby. They wander, sleep on sofas, beds and the floor, eat, drink, wash, look out of the window, and play with a ball or with each other. From 00:00 to 06:00 they sleep. A touch on the screen wakes them for a few seconds of nonsense, whatever else it does. `cats: false` switches them off.

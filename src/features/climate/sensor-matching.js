@@ -62,8 +62,11 @@ function describe(hass, entity) {
   };
 }
 
+/** Names can contain characters with a meaning in patterns, like "Room (left)". */
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 function bestMatch(hass, place, sensors) {
-  const pattern = place.matches || new RegExp(`${place.name}|${place.slug}`, 'i');
+  const pattern = place.matches || new RegExp([place.name, place.slug].map(escapeRegExp).join('|'), 'i');
   const area = areaOfPlace(hass, place);
   let best = { score: 0, entity: null };
   for (const sensor of sensors) {

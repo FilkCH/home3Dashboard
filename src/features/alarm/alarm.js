@@ -27,11 +27,17 @@ export class Alarm extends Feature {
     corner.querySelector('[data-mute]')?.setAttribute('aria-pressed', muted);
     if (!ringing || muted) return;
 
-    const { beep_minutes: interval = DEFAULT_INTERVAL, beep_night: beepAtNight } = detailsOf(
-      this.config.server,
-    );
-    if (!(+interval > 0) || (this.card.night.isNightTime && !beepAtNight)) return;
-    if (Date.now() - this.lastBeepAt >= interval * MINUTE && this.beep()) this.lastBeepAt = Date.now();
+    const { minutesBetweenBeeps: minutes } = this;
+    const quietNow = this.card.night.isNightTime && !detailsOf(this.config.server).beep_night;
+    if (!minutes || quietNow) return;
+    if (Date.now() - this.lastBeepAt >= minutes * MINUTE && this.beep()) this.lastBeepAt = Date.now();
+  }
+
+  /** 0 = never */
+  get minutesBetweenBeeps() {
+    if (this.config.server === false) return 0;
+    const minutes = +(detailsOf(this.config.server).beep_minutes ?? DEFAULT_INTERVAL);
+    return minutes > 0 ? minutes : 0;
   }
 
   /** @param {string} kind what is wrong, empty = everything is fine */
@@ -64,15 +70,23 @@ export class Alarm extends Feature {
     writeLocal(MUTE_KEY, kind || null);
   }
 
-  /** Browsers only allow sound after the page was touched, so this runs on every touch. */
+  /**
+   * Browsers only allow sound after the page was touched, so this runs on every touch until it worked.
+   * The sound system costs power while it runs, so it rests between the beeps.
+   */
   unlockAudio() {
+    if (this.unlocked || !this.minutesBetweenBeeps) return;
     try {
       this.audio ||= new (window.AudioContext || window.webkitAudioContext)();
-      if (this.audio.state !== 'running')
-        this.audio
-          .resume()
-          .then(() => this.tick())
-          .catch(() => {});
+      this.audio
+        .resume()
+        .then(() => {
+          if (this.unlocked) return;
+          this.unlocked = true;
+          this.tick();
+          if (!this.beeping) this.audio.suspend();
+        })
+        .catch(() => {});
     } catch {
       // no sound on this device
     }
@@ -80,11 +94,24 @@ export class Alarm extends Feature {
 
   /** @returns {boolean} false while the browser does not allow sound yet */
   beep() {
-    const { audio } = this;
-    if (audio?.state !== 'running') {
+    if (!this.unlocked) {
       this.unlockAudio();
       return false;
     }
+    this.beeping = true;
+    this.audio
+      .resume()
+      .then(() => this.#playTone())
+      .catch(() => {
+        // the next touch or alarm tries again
+        this.beeping = false;
+        this.unlocked = false;
+      });
+    return true;
+  }
+
+  #playTone() {
+    const { audio } = this;
     const start = audio.currentTime;
     const tone = audio.createOscillator();
     const volume = audio.createGain();
@@ -94,8 +121,11 @@ export class Alarm extends Feature {
     volume.gain.setValueAtTime(0.3, start + 0.16);
     volume.gain.linearRampToValueAtTime(0, start + 0.2);
     tone.connect(volume).connect(audio.destination);
+    tone.onended = () => {
+      this.beeping = false;
+      audio.suspend();
+    };
     tone.start(start);
     tone.stop(start + 0.22);
-    return true;
   }
 }

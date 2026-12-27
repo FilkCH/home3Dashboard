@@ -197,3 +197,10 @@
   padding: 0 10px;
   max-width: 210px;
 }
+
+.arrange-bar .actions [data-arrange='undo'] {
+  width: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}

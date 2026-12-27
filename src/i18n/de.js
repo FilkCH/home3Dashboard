@@ -32,6 +32,7 @@ export default {
   arrange: {
     hint: 'Leuchten und Möbel an ihren Platz ziehen. Möbel oder Lichtstreifen antippen, um sie zu ändern oder zu drehen.',
     swap: (a, b) => `${a} und ${b} tauschen`,
+    undo: 'Rückgängig',
     reset: 'Zurücksetzen',
     done: 'Fertig',
     add: 'Hinzufügen',
@@ -65,6 +66,10 @@ export default {
     play: 'Wiedergabe',
     pause: 'Pause',
     nextPlayer: 'Nächstes Gerät',
+    position: 'Position',
+    volume: 'Lautstärke',
+    louder: 'Lauter',
+    quieter: 'Leiser',
   },
 
   adguard: {
@@ -154,6 +159,13 @@ export default {
     average: 'Durchschnitt',
     loading: 'Lädt …',
     noHistory: 'Home Assistant hat dazu noch keinen Verlauf.',
+  },
+
+  rain: {
+    rain: 'Regen',
+    snow: 'Schnee',
+    from: (what, time) => `${what} ab ${time}`,
+    soon: (what) => `Bald ${what}`,
   },
 
   weather: {

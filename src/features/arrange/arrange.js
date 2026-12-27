@@ -1,17 +1,25 @@
 import { SWAPPABLE_ROOMS } from '#apartment';
 import { Feature } from '../../core/feature.js';
-import { escapeHtml } from '../../core/html.js';
+import { escapeHtml, icon } from '../../core/html.js';
 import { shortName } from '../../core/home-model.js';
 import { mergeLayouts, sameLayout } from '../../core/merge-layouts.js';
 import { clamp } from '../../core/math.js';
 import { FURNITURE_CATALOG } from '../../engine/models/furniture.js';
-import { loadLocalLayout, loadSharedLayout, saveLayout } from '../../ha/layout-storage.js';
+import {
+  loadLocalLayout,
+  loadSharedLayouts,
+  saveLayout,
+  watchSharedLayouts,
+} from '../../ha/layout-storage.js';
 import { createHandle } from './handle.js';
 import { inspectorHtml, wireRotationSlider } from './inspector.js';
 
 const SIZE_STEP = 0.1;
 const SIZE_LIMITS = [0.2, 4];
 const SAVE_DELAY = 500;
+/** Another device saved while a finger moves something here: look again after this time. */
+const RETRY_DELAY = 1000;
+const MAX_UNDO = 50;
 const TOP_VIEW = { pitch: 1.32, yaw: 0 };
 
 /** Arrange mode: move lamps and furniture, add and change furniture, choose climate sensors. */
@@ -25,11 +33,15 @@ export class Arrange extends Feature {
     this.handles = [];
     /** loading and saving wait for each other */
     this.queue = Promise.resolve();
+    /** changes since arrange mode was opened: [{ before, after }], complete snapshots */
+    this.history = [];
   }
 
   init() {
     /** The saved arrangement as last seen. What differs from it was changed on this device. */
     this.base = this.home.snapshot();
+    /** the arrangement after the last finished change */
+    this.latest = this.base;
     this.$('.arrange-bar').onclick = (event) => {
       const data = event.target.closest('button')?.dataset;
       if (data?.room) this.selectRoom(data.room);
@@ -43,34 +55,88 @@ export class Arrange extends Feature {
     this.#enqueue(() => this.#load({ orLocal: true }));
   }
 
+  connect() {
+    this.stopWatching = watchSharedLayouts(this.hass, () => this.#loadSoon());
+  }
+
+  disconnect() {
+    this.stopWatching?.();
+    clearTimeout(this.loadTimer);
+  }
+
+  /** Several reports at once lead to one look. */
+  #loadSoon(delay = 0) {
+    clearTimeout(this.loadTimer);
+    this.loadTimer = setTimeout(() => this.#enqueue(() => this.#load()), delay);
+  }
+
   #enqueue(task) {
     this.queue = this.queue.then(task, task);
   }
 
   /** Takes over what other devices saved. Changes made here and not saved yet stay. */
   async #load({ orLocal = false } = {}) {
-    const saved = (await loadSharedLayout(this.hass))?.layout || (orLocal && loadLocalLayout());
-    if (saved?.pos && !this.#dragging) this.#mergeWith(saved);
+    const saved = this.#combine(await loadSharedLayouts(this.hass)) || (orLocal && loadLocalLayout());
+    if (!saved?.pos) return;
+    if (this.#dragging) this.#loadSoon(RETRY_DELAY);
+    else this.#mergeWith(saved);
+  }
+
+  /** The arrangement for all users with the own changes of this user, if there are any. */
+  #combine({ system, user }) {
+    if (!system?.pos || !user?.pos) return system || user;
+    // saved by an earlier version, so nobody knows what is newer
+    if (!user.base) return system;
+    return mergeLayouts(this.home.snapshot(user.base), this.home.snapshot(user), system);
+  }
+
+  /** Call after every finished change on this device. */
+  changed() {
+    const after = this.home.snapshot();
+    if (!sameLayout(this.latest, after)) {
+      this.history.push({ before: this.latest, after });
+      if (this.history.length > MAX_UNDO) this.history.shift();
+      this.latest = after;
+      this.#showUndo();
+    }
+    this.#save();
+  }
+
+  /** Takes back only the last change made here. What other devices changed since then stays. */
+  #undo() {
+    const last = this.history.pop();
+    if (!last) return;
+    const current = this.home.snapshot();
+    this.home.layout = mergeLayouts(last.after, last.before, this.home.layout);
+    this.latest = this.home.snapshot();
+    this.#layoutReplaced(current);
+    this.#showUndo();
+    this.#save();
+  }
+
+  #showUndo() {
+    const button = this.$('[data-arrange=undo]');
+    if (button) button.disabled = !this.history.length;
   }
 
   /** Collects quick changes and saves them together. */
-  save() {
+  #save() {
     clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.#enqueue(() => this.#store()), SAVE_DELAY);
   }
 
   /** Other devices may have saved since the last time, so their changes are read and kept. */
   async #store() {
-    const shared = await loadSharedLayout(this.hass);
+    const shared = await loadSharedLayouts(this.hass);
     if (this.#dragging) {
-      this.save();
+      this.#save();
       return;
     }
-    if (shared?.layout.pos) this.#mergeWith(shared.layout);
+    const saved = this.#combine(shared);
+    if (saved?.pos) this.#mergeWith(saved);
     const saving = this.home.snapshot();
-    const place = await saveLayout(this.hass, this.home.layout);
-    // Without the right to save for all users, the next load still returns the version for all users
-    if (place === 'system' || (place === 'user' && shared?.scope !== 'system')) this.base = saving;
+    const place = await saveLayout(this.hass, this.home.layout, shared);
+    if (place !== 'local') this.base = saving;
     const status = this.$('.save-status');
     if (status) status.textContent = this.text.arrange.saved[place];
   }
@@ -78,14 +144,19 @@ export class Arrange extends Feature {
   #mergeWith(saved) {
     const current = this.home.snapshot();
     const merged = mergeLayouts(this.base, current, saved);
+    this.latest = this.home.snapshot(mergeLayouts(this.base, this.latest, saved));
     this.base = this.home.snapshot(saved);
     this.home.layout = merged;
-    if (sameLayout(this.home.snapshot(), current)) return;
+    if (!sameLayout(this.home.snapshot(), current)) this.#layoutReplaced(current);
+  }
+
+  /** @param {object} before snapshot of what is still shown */
+  #layoutReplaced(before) {
     this.home.loadFurniture();
     this.card.climate.layoutChanged();
     if (this.card.viewport.measured) this.scene.rebuild();
     if (!this.active) return;
-    if (merged.swap !== current.swap) this.scene.focusRoom(this.roomId);
+    if (!!this.home.layout.swap !== before.swap) this.scene.focusRoom(this.roomId);
     this.#refresh();
   }
 
@@ -104,10 +175,18 @@ export class Arrange extends Feature {
     return !!this.$('.handle.is-dragged');
   }
 
+  /** After one item changed. Its own light was already calculated while it moved. */
   #commit() {
+    this.scene.updateFurniture();
+    this.scene.requestFrame();
+    this.changed();
+  }
+
+  /** After many things changed at once. */
+  #commitAll() {
     this.scene.rebuild();
     this.card.airView.render(); // rooms may have swapped their floors
-    this.save();
+    this.changed();
   }
 
   /* ---- Mode and room ---- */
@@ -116,6 +195,7 @@ export class Arrange extends Feature {
     this.card.roomPanel.close();
     this.active = active;
     this.selectedId = null;
+    this.history = [];
     this.$('.stage').classList.toggle('arranging', active);
     this.$('.arrange-bar').hidden = !active;
     this.card.media.render();
@@ -133,6 +213,7 @@ export class Arrange extends Feature {
       this.scene.resetCamera();
       this.card.viewport.resize();
     }
+    this.card.idle.wake(); // arranging may take longer than other things
   }
 
   selectRoom(roomId) {
@@ -153,6 +234,7 @@ export class Arrange extends Feature {
       <p>${text.hint}</p>
       <div class="sensor-picker"></div>
       <div class="actions">
+        <button data-arrange="undo" aria-label="${text.undo}" disabled>${icon('undo')}</button>
         <button data-arrange="swap">${text.swap(a, b)}</button>
         <button data-arrange="reset">${text.reset}</button>
         <button data-arrange="done" class="primary">${text.done}</button>
@@ -165,9 +247,13 @@ export class Arrange extends Feature {
       this.setActive(false);
       return;
     }
+    if (action === 'undo') {
+      this.#undo();
+      return;
+    }
     if (action === 'swap') this.home.layout.swap = !this.home.layout.swap;
     if (action === 'reset') this.home.resetRoom(this.roomId);
-    this.#commit();
+    this.#commitAll();
     this.selectRoom(this.roomId);
   }
 

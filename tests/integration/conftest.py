@@ -1,6 +1,7 @@
 """A simulated GitHub and a Home Assistant with the dashboard in it."""
 
 from copy import deepcopy
+from datetime import timedelta
 import hashlib
 from io import BytesIO
 import json
@@ -9,10 +10,19 @@ import zipfile
 from homeassistant.components.lovelace.const import LOVELACE_DATA
 from homeassistant.setup import async_setup_component
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 import yaml
 
-from custom_components.wohnung_3d.const import CARD_FILE, CARD_URL, DOMAIN, THEME_FILE
+from custom_components.wohnung_3d.const import (
+    CARD_FILE,
+    CARD_URL,
+    CHECK_INTERVAL,
+    DOMAIN,
+    THEME_FILE,
+)
 from custom_components.wohnung_3d.github import API
 
 DASHBOARD = {
@@ -99,6 +109,12 @@ class Home:
 
     async def check(self):
         await self.entry.runtime_data.async_refresh()
+        await self.settle()
+
+    async def wait(self, freezer):
+        """Let time pass until the next check by itself."""
+        freezer.tick(CHECK_INTERVAL + timedelta(minutes=1))
+        async_fire_time_changed(self.hass)
         await self.settle()
 
     async def press_back(self):

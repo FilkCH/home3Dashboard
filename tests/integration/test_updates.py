@@ -161,6 +161,21 @@ async def test_an_expired_token_asks_for_a_new_one(home, github):
     assert home.entry.data["token"] == "new"
 
 
+@pytest.mark.parametrize("status", [401, 403, 404, 500])
+async def test_it_keeps_looking_after_a_refusal(home, github, freezer, status):
+    github.publish("1.0.0")
+    await home.start()
+    github.publish("1.1.0")
+    github.serve(status=status)
+    await home.wait(freezer)
+    assert home.update.attributes["installed_version"] == "1.0.0"
+
+    github.serve()
+    await home.wait(freezer)
+    assert home.update.attributes["installed_version"] == "1.1.0"
+    assert not home.hass.config_entries.flow.async_progress()  # no longer asks for a token
+
+
 @pytest.mark.parametrize(
     ("status", "error"),
     [(401, "invalid_auth"), (404, "no_access"), (403, "no_access"), (500, "cannot_connect")],

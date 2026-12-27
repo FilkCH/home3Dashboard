@@ -1,5 +1,4 @@
 import { escapeHtml } from '../../../core/html.js';
-import { ForecastSubscription } from '../../../ha/forecast-subscription.js';
 import { sunTimes } from '../../sun-path/sun-path.js';
 import { groupByDay } from '../../weather/forecast.js';
 import { weatherIcon } from '../../weather/weather-icon.js';
@@ -15,17 +14,6 @@ const HEAVY_RAIN = 4;
 /** Weather now, the next 24 hours and the next days. */
 export class WeatherCard extends DetailCard {
   name = 'weather';
-  hourly = [];
-  subscription = new ForecastSubscription(['hourly'], (forecast) => {
-    this.hourly = forecast;
-    this.details.renderSoon();
-  });
-
-  /** Follows the forecast only while the page is open. */
-  sync(open) {
-    if (open) this.subscription.sync(this.hass, this.card.weather.entity);
-    else this.subscription.stop();
-  }
 
   render() {
     const { weather } = this.card;
@@ -68,9 +56,11 @@ export class WeatherCard extends DetailCard {
   #hoursHtml() {
     const { text, format } = this;
     const from = Date.now() - HOUR;
-    const hours = this.hourly.filter(({ datetime }) => +new Date(datetime) > from).slice(0, HOURS + 1);
+    const hours = this.card.weather.hourly
+      .filter(({ datetime }) => +new Date(datetime) > from)
+      .slice(0, HOURS + 1);
     if (hours.length < 2) {
-      const possible = this.subscription.typeFor(this.hass, this.card.weather.entity);
+      const possible = this.card.weather.hourlySubscription.typeFor(this.hass, this.card.weather.entity);
       return `<p class="empty">${possible ? text.loading : text.noHourly}</p>`;
     }
     const temperatures = hours.map((hour) => hour.temperature ?? null);

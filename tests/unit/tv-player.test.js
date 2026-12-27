@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { trackOf } from '../../src/ha/media-player.js';
-import { findTvPlayers, isLit, tapAction } from '../../src/features/tv/tv-player.js';
+import { playTime, progressOf, trackOf } from '../../src/ha/media-player.js';
+import { findTvPlayers, isLit, tapAction, volumeOf } from '../../src/features/tv/tv-player.js';
 
 const findTvPlayer = (...options) => findTvPlayers(...options)[0] ?? null;
 
@@ -227,4 +227,52 @@ test('with an unknown name, a second device that plays leaves the TV with the ap
   const [shown] = findTvPlayers(hass, PLACES, ROOM);
   assert.equal(shown, 'media_player.wohnzimmer_2');
   assert.equal(trackOf(hass.states[shown]).title, 'Plezy');
+});
+
+test('the position moves on while playing, and never past the end', () => {
+  const now = Date.parse('2026-12-26T12:01:00Z');
+  const at = (state, more) =>
+    progressOf(
+      {
+        state,
+        attributes: {
+          media_position: 100,
+          media_duration: 200,
+          media_position_updated_at: '2026-12-26T12:00:00Z',
+          ...more,
+        },
+      },
+      now,
+    )?.position;
+  assert.equal(at('playing'), 160);
+  assert.equal(at('paused'), 100);
+  assert.equal(at('playing', { media_duration: 150 }), 150);
+  assert.equal(at('playing', { media_position_updated_at: '2026-12-26T12:05:00Z' }), 100);
+  assert.equal(at('playing', { media_position_updated_at: undefined }), 100);
+  assert.equal(at('playing', { media_duration: 0 }), undefined);
+  assert.equal(at('playing', { media_position: undefined }), undefined);
+  assert.deepEqual([playTime(65), playTime(3785)], ['1:05', '1:03:05']);
+});
+
+test('the volume of the TV can be set by any of its players', () => {
+  const [SET, STEP] = [4, 1024];
+  const hass = home({
+    'media_player.emby': ['playing', { supported_features: 0 }],
+    'media_player.remote': ['on', { supported_features: STEP, volume_level: 0.2 }],
+    'media_player.chromecast': ['idle', { supported_features: SET, volume_level: 0.5 }],
+    'media_player.other': ['playing', { supported_features: 0 }],
+  });
+  const players = ['media_player.emby', 'media_player.remote', 'media_player.chromecast'];
+  assert.deepEqual(volumeOf(hass, players, players[0]), {
+    entity: 'media_player.chromecast',
+    level: 0.5,
+    muted: false,
+  });
+  hass.states['media_player.chromecast'].state = 'off';
+  assert.deepEqual(volumeOf(hass, players, players[0]), {
+    entity: 'media_player.remote',
+    level: null,
+    muted: false,
+  });
+  assert.equal(volumeOf(hass, players, 'media_player.other'), null);
 });

@@ -1,6 +1,17 @@
 import { SCENES } from './scenes.js';
 
-const WEATHER = ['sunny', 'partlycloudy', 'cloudy', 'rainy', 'snowy', 'fog', 'clear-night'];
+const WEATHER = [
+  'sunny',
+  'partlycloudy',
+  'cloudy',
+  'rainy',
+  'pouring',
+  'snowy',
+  'fog',
+  'windy',
+  'lightning-rainy',
+  'clear-night',
+];
 /** [label, month from 0, day] */
 const DATES = [['Today'], ['20 March', 2, 20], ['21 June', 5, 21], ['21 December', 11, 21]];
 const LANGUAGES = { en: 'English', de: 'Deutsch' };

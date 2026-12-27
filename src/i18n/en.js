@@ -82,6 +82,19 @@ export default {
     preview: 'Preview',
   },
 
+  sunMoon: {
+    sun: 'Sun',
+    moon: (phase, percent) => `${phase}, ${percent} % lit`,
+    new: 'New moon',
+    waxingCrescent: 'Waxing crescent',
+    firstQuarter: 'First quarter',
+    waxingGibbous: 'Waxing gibbous',
+    full: 'Full moon',
+    waningGibbous: 'Waning gibbous',
+    lastQuarter: 'Last quarter',
+    waningCrescent: 'Waning crescent',
+  },
+
   server: {
     title: 'Server',
     allGood: 'All good',

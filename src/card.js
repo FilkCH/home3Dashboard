@@ -129,6 +129,8 @@ export class HomeCard extends HTMLElement {
         <div class="sky"></div>
         <div class="sun"></div>
         <i class="stars"></i>
+        <div class="sun-moon" role="img" hidden></div>
+        <div class="weather-effects" aria-hidden="true"></div>
         <canvas></canvas>
         <div class="labels"></div>
         <div class="handles"></div>

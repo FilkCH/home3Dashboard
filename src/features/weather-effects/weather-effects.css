@@ -1,0 +1,237 @@
+/*
+ * Lies behind the 3D picture. Only finished pictures are moved, which the graphics chip does alone.
+ * Every picture moves by exactly its own size, so the loop has no visible jump.
+ */
+.weather-effects,
+.effect {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* fainter on the dark sky */
+.weather-effects {
+  opacity: 0.4;
+  transition: opacity 2s;
+}
+
+.day .weather-effects {
+  opacity: 1;
+}
+
+.effect {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 3s,
+    visibility 0s 3s;
+}
+
+.effect.is-on {
+  opacity: calc(var(--strength) * var(--most));
+  visibility: visible;
+  transition: opacity 3s;
+}
+
+.effect i {
+  position: absolute;
+  inset: calc(-1 * var(--tile-height)) 0 0 calc(-1 * var(--tile-width));
+  background-size: var(--tile-width) var(--tile-height);
+  animation: effect-move var(--duration) linear infinite paused;
+}
+
+.effect.is-on i {
+  animation-play-state: running;
+}
+
+@keyframes effect-move {
+  to {
+    transform: translate3d(var(--move-x, 0), var(--move-y, 0), 0);
+  }
+}
+
+/* Clouds and fog: one strip that moves sideways */
+
+.effect.haze,
+.effect.clouds,
+.effect.fog,
+.effect.wind {
+  --move-x: var(--tile-width);
+}
+
+.effect.haze i,
+.effect.clouds i,
+.effect.fog i {
+  inset: var(--top) 0 auto calc(-1 * var(--tile-width));
+  height: var(--tile-height);
+  background-repeat: repeat-x;
+}
+
+.effect.haze {
+  --most: 0.6;
+  --tile-width: 1800px;
+  --tile-height: 420px;
+  --top: -40px;
+  --duration: 420s;
+}
+
+.effect.clouds {
+  --most: 0.38;
+  --tile-width: 1600px;
+  --tile-height: 260px;
+  --top: 40px;
+  --duration: 300s;
+}
+
+.effect.clouds.is-near {
+  --most: 0.3;
+  --tile-width: 2300px;
+  --tile-height: 374px;
+  --top: 34%;
+  --duration: 260s;
+}
+
+.effect.fog {
+  --most: 0.62;
+  --tile-width: 1700px;
+  --tile-height: 100%;
+  --top: 0;
+  --duration: 240s;
+}
+
+.effect.fog.is-near {
+  --most: 0.55;
+  --tile-width: 2600px;
+  --tile-height: 75%;
+  --top: 30%;
+  --duration: 190s;
+}
+
+.effect.fog.is-near i {
+  animation-direction: reverse;
+}
+
+.effect.fog i {
+  background-size: var(--tile-width) 100%;
+}
+
+/* Rain, snow and hail: the whole area moves down, tilted with the wind. Larger, so that the corners stay filled. */
+
+.effect.rain,
+.effect.snow,
+.effect.hail {
+  --move-y: var(--tile-height);
+  inset: -30%;
+  transform: rotate(var(--tilt, -6deg));
+}
+
+.is-windy .effect.rain,
+.is-windy .effect.snow,
+.is-windy .effect.hail {
+  --tilt: -16deg;
+}
+
+.effect.rain {
+  --most: 0.26;
+  --tile-width: 320px;
+  --tile-height: 396px;
+  --duration: 1.1s;
+}
+
+.effect.rain.is-near {
+  --most: 0.34;
+  --tile-width: 520px;
+  --tile-height: 644px;
+  --duration: 1.2s;
+}
+
+.effect.snow {
+  --most: 0.4;
+  --tile-width: 360px;
+  --tile-height: 407px;
+  --duration: 17s;
+}
+
+.effect.snow.is-near {
+  --most: 0.55;
+  --tile-width: 560px;
+  --tile-height: 633px;
+  --duration: 15s;
+}
+
+.effect.hail {
+  --most: 0.4;
+  --tile-width: 420px;
+  --tile-height: 520px;
+  --duration: 1s;
+}
+
+/* Gusts */
+
+.effect.wind {
+  --most: 0.34;
+  --tile-width: 1500px;
+  --tile-height: 620px;
+  --duration: 9s;
+}
+
+.is-windy .effect.haze {
+  --duration: 170s;
+}
+
+.is-windy .effect.clouds,
+.is-windy .effect.clouds.is-near {
+  --duration: 110s;
+}
+
+/* A faint glow in the clouds, about every 17 seconds. Never a hard flash. */
+
+.effect.lightning {
+  --most: 0.3;
+  --duration: 17s;
+}
+
+.effect.lightning i {
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(50% 60% at 68% 12%, #e4e9ff, transparent);
+  animation-name: effect-glow;
+}
+
+@keyframes effect-glow {
+  0%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  92% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 0.45;
+  }
+  95.5% {
+    opacity: 0.8;
+  }
+}
+
+/* Nothing to see: no work for the graphics chip */
+.night.idle .weather-effects {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.night.idle .effect.is-on {
+  visibility: hidden;
+}
+
+.night.idle .effect i {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effect i {
+    animation: none;
+  }
+}

@@ -45,10 +45,14 @@ float sunVisibility(vec3 normal) {
   vec3 p = (uSunMatrix * vec4(vPosition + normal * 0.035, 1.0)).xyz * 0.5 + 0.5;
   if (min(p.x, p.y) < 0.0 || max(p.x, p.y) > 1.0) return 1.0;
   p.z = clamp(p.z - 0.0006, 0.0, 1.0);
-  float sum = 0.0;
-  for (int i = -1; i < 2; i++)
-    for (int j = -1; j < 2; j++)
-      sum += texture(uShadowMap, vec3(p.xy + vec2(i, j) * 0.0008, p.z));
+  const vec2 d = vec2(0.0008, -0.0008);
+  float sum = texture(uShadowMap, p) + texture(uShadowMap, vec3(p.xy + d.xx, p.z)) +
+    texture(uShadowMap, vec3(p.xy + d.xy, p.z)) + texture(uShadowMap, vec3(p.xy + d.yx, p.z)) +
+    texture(uShadowMap, vec3(p.xy + d.yy, p.z));
+  // most places are fully in the sun or fully in shadow, only edges need all nine samples
+  if (sum < 0.001 || sum > 4.999) return sum / 5.0;
+  sum += texture(uShadowMap, vec3(p.x + d.x, p.yz)) + texture(uShadowMap, vec3(p.x + d.y, p.yz)) +
+    texture(uShadowMap, vec3(p.x, p.y + d.x, p.z)) + texture(uShadowMap, vec3(p.x, p.y + d.y, p.z));
   return sum / 9.0;
 }
 

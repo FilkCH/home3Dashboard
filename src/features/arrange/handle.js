@@ -13,7 +13,7 @@ const FIVE_DEGREES = 5 / 90;
  * @param {boolean} options.selected
  * @param {boolean} options.canSelect tapping opens the inspector
  * @param {() => number[]} options.positionOf current [x, z, quarter turns]
- * @param {(event: PointerEvent) => number[] | null} options.floorAt
+ * @param {(clientX: number, clientY: number) => number[] | null} options.floorAt
  * @param {(x: number, z: number, rotation?: number) => void} options.onMove
  * @param {() => void} options.onTap
  * @param {() => void} options.onDone the movement is finished
@@ -39,7 +39,7 @@ export function createHandle({
 
   element.onpointerdown = (event) => {
     element.setPointerCapture(event.pointerId);
-    const point = floorAt(event);
+    const point = floorAt(event.clientX, event.clientY);
     if (!point) return;
     const [x, z] = positionOf();
     drag = {
@@ -56,7 +56,7 @@ export function createHandle({
     if (!drag) return;
     drag.travel = Math.max(drag.travel, Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY));
     if (drag.travel < TAP_TOLERANCE) return;
-    const point = floorAt(event);
+    const point = floorAt(event.clientX, event.clientY);
     if (point) onMove(point[0] - drag.offsetX, point[1] - drag.offsetZ);
   };
 

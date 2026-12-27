@@ -1,5 +1,5 @@
-import vertexSource from './shaders/shadow.vert.glsl?raw';
-import fragmentSource from './shaders/shadow.frag.glsl?raw';
+import vertexSource from './shaders/depth.vert.glsl?raw';
+import fragmentSource from './shaders/depth.frag.glsl?raw';
 import { SHADOW_BOUNDS } from '#apartment';
 import { createProgram, setTextureParameters } from './webgl.js';
 
@@ -42,7 +42,7 @@ export class ShadowMap {
     gl.disable(gl.BLEND);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.program);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.program, 'uSunMatrix'), false, this.matrix);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.program, 'uMatrix'), false, this.matrix);
     drawCasters();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }

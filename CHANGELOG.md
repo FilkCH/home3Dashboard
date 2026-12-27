@@ -1,11 +1,8 @@
 # Changelog
 
-## 22.9.0
+## 22.8.1
 
-- New: large touch screens show everything larger, so a 2400 × 1600 wall tablet looks the same at every display scaling. Computers with a mouse and upright phones keep their sizes.
-- New: on a slow device the home turns at a lower resolution to stay smooth, and is sharp again as soon as it stands still.
-- Changed: larger texts and touch areas in the server, sun path and music boxes. The buttons at the top right show their names where there is room.
-- Fixed: on landscape screens less than 1000 pixels wide the home was tiny and room signs lay on top of each other.
+- Changed: the home turns more smoothly, with the same picture. Light and shadows are no longer calculated for surfaces hidden behind others.
 
 ## 22.7.0
 

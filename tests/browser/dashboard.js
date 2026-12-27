@@ -83,10 +83,7 @@ export class Dashboard {
 
   /** Screen position of a point on the floor plan. */
   pointOn(x, z) {
-    return this.card(
-      (card, p) => card.scene.renderer.camera.project(p[0], 0, p[1]).map((v) => v * card.viewport.scale),
-      [x, z],
-    );
+    return this.card((card, p) => card.scene.renderer.camera.project(p[0], 0, p[1]), [x, z]);
   }
 }
 

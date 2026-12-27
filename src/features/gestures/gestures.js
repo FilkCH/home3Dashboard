@@ -28,10 +28,15 @@ export class Gestures extends Feature {
     clearTimeout(this.holdTimer);
   }
 
+  #positionOf(event) {
+    const box = this.canvas.getBoundingClientRect();
+    return [event.clientX - box.left, event.clientY - box.top];
+  }
+
   #down(event) {
     if (!this.scene.renderer) return;
     this.canvas.setPointerCapture(event.pointerId);
-    const position = this.card.viewport.positionOf(event);
+    const position = this.#positionOf(event);
     this.pointers.set(event.pointerId, position);
     this.pinchDistance = null;
     clearTimeout(this.holdTimer);
@@ -55,7 +60,7 @@ export class Gestures extends Feature {
   #move(event) {
     const last = this.pointers.get(event.pointerId);
     if (!last) return;
-    const position = this.card.viewport.positionOf(event);
+    const position = this.#positionOf(event);
     const [dx, dy] = [position[0] - last[0], position[1] - last[1]];
     this.pointers.set(event.pointerId, position);
     this.travel += Math.abs(dx) + Math.abs(dy);
@@ -86,7 +91,7 @@ export class Gestures extends Feature {
     clearTimeout(this.holdTimer);
     this.pinchDistance = null;
     if (event.type === 'pointerup' && this.travel < TAP_TOLERANCE && !this.pointers.size)
-      this.#tap(this.card.viewport.positionOf(event));
+      this.#tap(this.#positionOf(event));
   }
 
   #tap(position) {

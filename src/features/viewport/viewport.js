@@ -1,11 +1,9 @@
 import { Feature } from '../../core/feature.js';
-import { isLandscape, stageScale } from './stage-scale.js';
 
 /** Card widths in pixels below which the layout changes. */
 const NARROW = 760;
 const MEDIUM = 1000;
-/** Space between the forecast and the buttons at the top. */
-const TOOLS_GAP = 24;
+const WIDE = 1240;
 
 /** Reacts to the size of the card and finds the free area for the 3D picture. */
 export class Viewport extends Feature {
@@ -14,14 +12,6 @@ export class Viewport extends Feature {
     /** areas that would cover room labels */
     this.obstacles = [];
     this.measured = false;
-    /** screen pixels per pixel inside the stage */
-    this.scale = 1;
-  }
-
-  /** Position of a pointer inside the stage. */
-  positionOf({ clientX, clientY }) {
-    const box = this.$('.stage').getBoundingClientRect();
-    return [(clientX - box.left) / this.scale, (clientY - box.top) / this.scale];
   }
 
   connect() {
@@ -29,7 +19,6 @@ export class Viewport extends Feature {
     this.observer = new ResizeObserver(this.onResize);
     this.observer.observe(this.card);
     this.observer.observe(this.$('.hud'));
-    this.observer.observe(this.$('.tools'));
     addEventListener('resize', this.onResize);
     this.resize();
   }
@@ -42,19 +31,17 @@ export class Viewport extends Feature {
   /** Call after something changed its size or visibility. */
   resize() {
     const stage = this.$('.stage');
-    this.#applyHeight();
-    const { clientWidth: outerWidth, clientHeight: outerHeight } = this.card;
-    if (!outerWidth || !outerHeight) return;
-
-    const narrow = outerWidth < NARROW;
-    const medium = !narrow && outerWidth < MEDIUM && !isLandscape(outerWidth, outerHeight);
-    this.#applyScale(stage, outerWidth, outerHeight, narrow);
+    this.#applyHeight(stage);
     const { clientWidth: width, clientHeight: height } = stage;
+    if (!width || !height) return;
+
+    const narrow = width < NARROW;
+    const medium = !narrow && width < MEDIUM;
     const panelOpen = !!this.card.roomPanel.roomId && !this.card.arrange.active;
     stage.classList.toggle('narrow', narrow);
     stage.classList.toggle('medium', medium);
+    stage.classList.toggle('compact-tools', !narrow && width < WIDE);
     stage.classList.toggle('panel-open', panelOpen);
-    this.#fitTools(stage, narrow);
 
     this.obstacles = this.#findObstacles(stage);
     const area = this.#freeArea(width, height, { narrow, medium, panelOpen });
@@ -76,32 +63,12 @@ export class Viewport extends Feature {
     this.scene.requestFrame();
   }
 
-  #applyHeight() {
+  #applyHeight(stage) {
     const top = Math.max(0, this.card.getBoundingClientRect().top);
     const height = this.config.height || `${Math.max(460, innerHeight - top)}px`;
     if (this.appliedHeight === height) return;
     this.appliedHeight = height;
-    this.card.style.height = height;
-  }
-
-  /** The stage gets the size it is made for, and is then enlarged or reduced to fill the card. */
-  #applyScale(stage, width, height, narrow) {
-    const touch = matchMedia('(pointer: coarse)').matches;
-    this.scale = stageScale(width, height, { narrow, touch });
-    if (this.scene.renderer) this.scene.renderer.scale = this.scale;
-    stage.style.width = `${width / this.scale}px`;
-    stage.style.height = `${height / this.scale}px`;
-    stage.style.setProperty('--stage-height', stage.style.height);
-    stage.style.transform = this.scale === 1 ? '' : `scale(${this.scale})`;
-  }
-
-  /** Buttons show their names where there is room beside the forecast. */
-  #fitTools(stage, narrow) {
-    stage.classList.remove('compact-tools');
-    if (narrow) return;
-    const top = this.$('.hud-top');
-    const end = this.$('.hud').offsetLeft + top.offsetWidth;
-    stage.classList.toggle('compact-tools', end + TOOLS_GAP > this.$('.tools').offsetLeft);
+    stage.style.height = height;
   }
 
   #findObstacles(stage) {
@@ -112,10 +79,10 @@ export class Viewport extends Feature {
       .map((element) => {
         const box = element.getBoundingClientRect();
         return {
-          left: (box.left - origin.left) / this.scale,
-          top: (box.top - origin.top) / this.scale,
-          right: (box.right - origin.left) / this.scale,
-          bottom: (box.bottom - origin.top) / this.scale,
+          left: box.left - origin.left,
+          top: box.top - origin.top,
+          right: box.right - origin.left,
+          bottom: box.bottom - origin.top,
         };
       });
   }

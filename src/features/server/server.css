@@ -42,7 +42,7 @@
 
 .server-status span {
   color: var(--dim);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -58,9 +58,9 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  min-height: 32px;
+  min-height: 23px;
   padding: 0;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.2;
 }
 
@@ -70,7 +70,7 @@
 }
 
 .server-rows small {
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .server-rows b {
@@ -171,15 +171,15 @@
 
 .server-rows {
   display: grid;
-  gap: 3px;
+  gap: 5px;
 }
 
 .server-rows .missing {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 32px;
-  font-size: 14px;
+  min-height: 23px;
+  font-size: 13px;
 }
 
 .server-rows .missing b {

@@ -193,7 +193,7 @@ export class Arrange extends Feature {
         isFurniture: !!item.parts,
         selected: item.id === this.selectedId,
         positionOf: () => this.home.positionOf(item),
-        floorAt: (event) => this.#floorAt(event),
+        floorAt: (x, y) => this.#floorAt(x, y),
         onMove: (x, z, rotation) => this.#moveItem(item, x, z, rotation),
         onTap: () => this.#select(this.selectedId === item.id ? null : item.id),
         canSelect: !!(item.parts || item.length),
@@ -204,8 +204,9 @@ export class Arrange extends Feature {
     this.scene.requestFrame();
   }
 
-  #floorAt(event) {
-    return this.scene.renderer.camera.floorAt(...this.card.viewport.positionOf(event), 0.3);
+  #floorAt(clientX, clientY) {
+    const box = this.$('canvas').getBoundingClientRect();
+    return this.scene.renderer.camera.floorAt(clientX - box.left, clientY - box.top, 0.3);
   }
 
   updateHandlePositions() {

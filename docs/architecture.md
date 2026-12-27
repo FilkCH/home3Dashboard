@@ -50,18 +50,11 @@ Inside a feature, `this.hass`, `this.config`, `this.text`, `this.home`, `this.sc
 
 **… add a preview scene?** One entry in `preview/scenes.js`.
 
-## Screen sizes
-
-The wide layout is made for 1200 × 800 pixels. Larger touch screens and small landscape screens show the whole `.stage` enlarged or reduced with one CSS `transform` (`viewport/stage-scale.js`), so CSS sizes never need to know the device. Two things follow:
-
-- `clientX`, `clientY` and `getBoundingClientRect()` count pixels of the screen. Use `this.card.viewport.positionOf(event)`, or divide by `this.card.viewport.scale`.
-- `vh` and `vw` ignore the scale. Use percentages or `var(--stage-height)`.
-
 ## Drawing
 
 Nothing is drawn while nothing changes, which saves power on a screen that is always on. After a change, call `this.scene.requestFrame()`. The weather in the background is the exception: it moves ready-made pictures with CSS, without drawing the 3D scene again.
 
-While the camera moves, `scene/motion-quality.js` watches the time between frames and lowers the resolution on slow devices. The last picture is always drawn sharply.
+Every picture starts with a quick pass that only stores depth. After that, light and shadows are calculated once per pixel, not also for floors and ground hidden behind walls.
 
 Light is calculated on a grid of 8 cm cells on the floor. For every lamp the engine works out once which cells it reaches without a wall in between (`light-grid.js`). Switching or dimming then only mixes colors. Moving a lamp recalculates that one lamp. Sunlight through the windows works the same way; the hard sun shadows come from a shadow map.
 

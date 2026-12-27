@@ -1,6 +1,8 @@
 import { SLABS, MODEL_HEIGHT } from '#apartment';
 import surfaceVertex from './shaders/surface.vert.glsl?raw';
 import surfaceFragment from './shaders/surface.frag.glsl?raw';
+import depthVertex from './shaders/depth.vert.glsl?raw';
+import depthFragment from './shaders/depth.frag.glsl?raw';
 import screenVertex from './shaders/screen.vert.glsl?raw';
 import screenFragment from './shaders/screen.frag.glsl?raw';
 import glowVertex from './shaders/glow.vert.glsl?raw';
@@ -40,16 +42,15 @@ const SCREEN_LAYOUT = {
 /** These never change, so they are rebuilt from the floor plan after a lost WebGL context. */
 const FIXED_MODELS = { house: buildHouse, glass: buildGlass, sunBlockers: buildSunBlockers };
 
+/** Everything that hides what is behind it. */
+const SOLID_MODELS = ['house', 'furniture', 'lamps'];
+
 /** Draws the home with WebGL 2. Knows nothing about Home Assistant. */
 export class Renderer {
   /** @param {HTMLCanvasElement} canvas @param {number} maxPixelRatio */
   constructor(canvas, maxPixelRatio) {
     this.canvas = canvas;
     this.maxPixelRatio = maxPixelRatio;
-    /** how much the page enlarges the canvas */
-    this.scale = 1;
-    /** share of the full resolution, lower while the view moves on a slow device */
-    this.quality = 1;
     this.gl = canvas.getContext('webgl2', {
       antialias: true,
       alpha: true,
@@ -84,6 +85,7 @@ export class Renderer {
     const { gl } = this;
     this.buffers = {};
     this.surfaceProgram = createProgram(gl, surfaceVertex, surfaceFragment);
+    this.depthProgram = createProgram(gl, depthVertex, depthFragment);
     this.screenProgram = createProgram(gl, screenVertex, screenFragment);
     this.glowProgram = createProgram(gl, glowVertex, glowFragment);
     this.shadowMap = new ShadowMap(gl);
@@ -180,7 +182,7 @@ export class Renderer {
   draw() {
     const { gl, canvas, camera, sun } = this;
     if (gl.isContextLost()) return;
-    const ratio = Math.min(this.maxPixelRatio, window.devicePixelRatio || 1) * this.scale * this.quality;
+    const ratio = Math.min(this.maxPixelRatio, window.devicePixelRatio || 1);
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
     if (!width || !height) return;
@@ -203,11 +205,10 @@ export class Renderer {
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.#drawDepth();
     if (this.screenPicture) this.#drawScreen();
     this.#useSurfaceProgram(sunny);
-    this.#drawModel('house');
-    this.#drawModel('furniture');
-    this.#drawModel('lamps');
+    for (const name of SOLID_MODELS) this.#drawModel(name);
     gl.depthMask(false);
     this.#drawModel('tints');
     this.#drawModel('glass');
@@ -215,6 +216,23 @@ export class Renderer {
     this.#drawModel('glow');
     gl.depthMask(true);
     gl.bindVertexArray(null);
+  }
+
+  /**
+   * Only finds out which surface is in front. Light and shadows are then calculated once per pixel,
+   * not also for everything hidden behind walls.
+   */
+  #drawDepth() {
+    const { gl, camera } = this;
+    gl.useProgram(this.depthProgram);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.depthProgram, 'uMatrix'), false, camera.matrix);
+    gl.colorMask(false, false, false, false);
+    // slightly further away, so that the surfaces themselves still pass when they are drawn
+    gl.enable(gl.POLYGON_OFFSET_FILL);
+    gl.polygonOffset(1, 2);
+    for (const name of SOLID_MODELS) this.#drawModel(name);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.colorMask(true, true, true, true);
   }
 
   #useSurfaceProgram(sunny) {

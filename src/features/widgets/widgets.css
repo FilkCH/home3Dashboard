@@ -7,7 +7,7 @@
   display: grid;
   gap: 12px;
   margin-top: 22px;
-  max-height: calc(var(--stage-height) - 290px);
+  max-height: calc(100vh - 290px);
   overflow: auto;
 }
 

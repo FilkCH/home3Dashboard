@@ -29,22 +29,22 @@ const blendColor = (a, b, amount) => [
  */
 export const FUR = {
   black: (() => {
-    const fur = [0.03, 0.03, 0.037];
+    const fur = [0.017, 0.017, 0.021];
     const same = () => fur;
     return {
       body: same,
       head: same,
       leg: same,
       tail: same,
-      muzzle: [0.036, 0.036, 0.043],
-      nose: [0.015, 0.015, 0.018],
-      ear: [0.05, 0.04, 0.045],
+      muzzle: [0.022, 0.022, 0.027],
+      nose: [0.008, 0.008, 0.01],
+      ear: [0.032, 0.025, 0.028],
       eyes: [0.75, 0.62, 0.08],
     };
   })(),
   tabby: (() => {
-    const gray = [0.135, 0.128, 0.122];
-    const dark = [0.05, 0.046, 0.044];
+    const gray = [0.1, 0.095, 0.091];
+    const dark = [0.034, 0.031, 0.03];
     const white = [0.85, 0.83, 0.8];
     const stripes = (position) => blendColor(gray, dark, soft(-0.1, 0.5, sin(position)));
     return {
@@ -57,8 +57,8 @@ export const FUR = {
         blendColor(stripes(front * 9 + 1), white, soft(0.05, 0.35, -up) * soft(-0.3, 0.3, front)),
       leg: (isFront, along) =>
         isFront
-          ? blendColor(dark, white, soft(0.12, 0.35, along))
-          : blendColor(gray, white, soft(0.45, 0.7, along)),
+          ? blendColor(dark, white, soft(0.1, 0.3, along))
+          : blendColor(gray, white, soft(0.35, 0.55, along)),
       tail: (along) => blendColor(stripes(along * 30), dark, soft(0.55, 0.85, along)),
       muzzle: white,
       nose: [0.5, 0.2, 0.19],
@@ -434,13 +434,14 @@ export class CatMesh {
       at(0.74, isFront ? 0 : -bend * 0.6),
       { ...foot, yaw: root.yaw },
       { ...foot, x: foot.x + fx * 0.034, z: foot.z + fz * 0.034, yaw: root.yaw },
+      { ...foot, x: foot.x + fx * 0.04, z: foot.z + fz * 0.04, yaw: root.yaw },
     ];
-    const radii = isFront ? [0.03, 0.026, 0.019, 0.021, 0.013] : [0.05, 0.04, 0.02, 0.021, 0.013];
+    const radii = isFront ? [0.03, 0.026, 0.019, 0.021, 0.014, 0] : [0.05, 0.04, 0.02, 0.021, 0.014, 0];
     this.#tube(
       points,
       6,
       (i) => [radii[i] * slim * (i === 0 ? 0.7 : 1), radii[i]],
-      (i) => fur.leg(isFront, i / 4),
+      (i) => fur.leg(isFront, i / 5),
     );
   }
 

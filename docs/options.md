@@ -53,6 +53,11 @@ tv:
   - media_player.apple_tv
 ```
 
+**Apps on the TV itself:** Google Cast only reports what is cast from a phone. For films and series that run in an app on the TV or Chromecast, add these integrations in Home Assistant:
+
+- **Plex, Jellyfin or Emby**, whichever server the film comes from: poster, title, playing or paused. The card recognizes the player when its name contains the name of the Chromecast, for example "Plex (Plezy - Living room)".
+- **Android TV Remote:** lets a tap pause and resume when the player above cannot. It does not know what is playing, so apps like YouTube appear with their name. On the home screen the TV stays dark.
+
 A tap does not control the TV while it is off or if its player cannot be paused. With several TVs in the plan, the first one shows the picture.
 
 ## Daylight

@@ -2,31 +2,71 @@ import { areaOf, areaOfPlace, deviceOf, entitiesOfDomain, platformOf } from '../
 import { CAN } from '../../ha/media-player.js';
 
 /** States in which the screen is lit, the most interesting first. */
-const LIT_STATES = ['playing', 'buffering', 'paused', 'on', 'idle'];
+const LIT_STATES = ['playing', 'buffering', 'paused', 'on'];
 const TV_NAMES = /\b(tv|television|fernseher)\b/i;
 /** Smart displays also take casts, but are no TV. */
 const SMART_DISPLAYS = /\bhub\b|display/i;
+/** They know what apps on the TV play, with title and poster, one player for each device. */
+const MEDIA_SERVERS = ['plex', 'jellyfin', 'emby'];
+/** What apps call a TV box that has no name of its own. */
+const TV_BOX_NAMES = /chromecast|google tv/i;
 
-/** "idle" can mean that an app is open which does not report what it plays. Without an app the screen is dark. */
+/** Home screen and screen saver of Google TV: the box is on, but nobody watches anything. */
+const HOME_SCREENS = [
+  'com.google.android.apps.tv.launcherx',
+  'com.google.android.tvlauncher',
+  'com.google.android.apps.tv.dreamx',
+  'com.google.android.backdrop',
+];
+
+/** Not "idle": a Chromecast then still names the last app that was cast to it, even while another one plays. */
 export const isLit = (state) =>
-  LIT_STATES.includes(state?.state) && (state.state !== 'idle' || !!state.attributes.app_name);
+  LIT_STATES.includes(state?.state) &&
+  !(state.state === 'on' && HOME_SCREENS.includes(state.attributes.app_id || state.attributes.app_name));
 
 /**
- * Finds the media player that belongs to the TV in the plan.
- * With several, for example a TV and the box connected to it, the one that is playing wins.
+ * Finds the media players that belong to the TV in the plan, the one to show first.
+ * With several, for example a TV and the box connected to it, the one that is playing comes first.
  * @param {object[]} places all rooms of the plan
  * @param {string} roomId where the TV stands
- * @param {string | string[] | boolean} [configured] from the YAML, otherwise it is recognised by type or name
- * @returns {string | null} entity
+ * @param {string | string[] | boolean} [configured] from the YAML, otherwise they are recognised by type or name
+ * @returns {string[]} entities
  */
-export function findTvPlayer(hass, places, roomId, configured) {
+export function findTvPlayers(hass, places, roomId, configured) {
   const { states } = hass;
-  const rank = (entity) => (isLit(states[entity]) ? LIT_STATES.indexOf(states[entity].state) : Infinity);
-  const candidates =
+  const rank = (entity) =>
+    isLit(states[entity]) ? LIT_STATES.indexOf(states[entity].state) : LIT_STATES.length;
+  const players =
     configured && configured !== true
       ? [configured].flat().filter((entity) => states[entity])
       : detect(hass, places, roomId);
-  return candidates.reduce((best, entity) => (best && rank(best) <= rank(entity) ? best : entity), null);
+  return players.sort((a, b) => rank(a) - rank(b));
+}
+
+/**
+ * What a tap on the TV does. Some players only report what is playing, and another one of the same TV
+ * can pause it, for example the remote control of a Chromecast.
+ * @param {string[]} players from findTvPlayers
+ * @returns {{ entity: string, service: string } | null}
+ */
+export function tapAction(hass, players) {
+  const shown = hass.states[players[0]];
+  if (!isLit(shown)) return null;
+  for (const entity of players) {
+    const player = hass.states[entity];
+    // pause and play follow from what the TV shows, a remote control only knows that it is "on"
+    const service = isLit(player) && tapService(shown.state, player.attributes.supported_features);
+    if (service) return { entity, service };
+  }
+  return null;
+}
+
+/** The media_player service for a tap, or null if the player does not support it. */
+function tapService(state, features) {
+  if (state === 'paused') return features & CAN.PLAY ? 'media_play' : null;
+  if (state === 'playing' || state === 'buffering') return features & CAN.PAUSE ? 'media_pause' : null;
+  // many TVs only report "on" and know themselves whether something is playing
+  return features & CAN.PAUSE && features & CAN.PLAY ? 'media_play_pause' : null;
 }
 
 /** A Chromecast is plugged into a TV. Home Assistant marks casting speakers as such. */
@@ -35,14 +75,42 @@ const isChromecast = (hass, entity) =>
   hass.states[entity].attributes.device_class !== 'speaker' &&
   !SMART_DISPLAYS.test(deviceOf(hass, entity)?.model || '');
 
+const isMediaServer = (hass, entity) => MEDIA_SERVERS.includes(platformOf(hass, entity));
+
+/** The TVs in the room, and what media servers play on them. */
+function detect(hass, places, roomId) {
+  const tvs = detectTvs(hass, places, roomId);
+  const tvNames = tvs.flatMap((entity) => {
+    const device = deviceOf(hass, entity);
+    return [hass.states[entity].attributes.friendly_name, device?.name_by_user, device?.name].filter(Boolean);
+  });
+  const sessions = entitiesOfDomain(hass, 'media_player').filter((entity) => {
+    if (!isMediaServer(hass, entity) || hass.entities[entity].hidden) return false;
+    // "Plex (Plezy - Living room)" plays on the Chromecast "Living room"
+    const name = hass.states[entity].attributes.friendly_name || '';
+    return TV_BOX_NAMES.test(name) || TV_NAMES.test(name) || tvNames.some((tv) => containsName(name, tv));
+  });
+  return [...tvs, ...sessions];
+}
+
+/** Is a name part of a text, as whole words? */
+function containsName(text, name) {
+  const words = (value) =>
+    ` ${value
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .join(' ')} `;
+  return words(text).includes(words(name.trim()));
+}
+
 /**
  * TVs and Chromecasts in the same room, and those without a room. If none is in the same room,
  * the rooms in Home Assistant may have other names, so only those in another room of the plan are left out.
  */
-function detect(hass, places, roomId) {
+function detectTvs(hass, places, roomId) {
   const tvs = entitiesOfDomain(hass, 'media_player').filter((entity) => {
     const { device_class, friendly_name } = hass.states[entity].attributes;
-    if (hass.entities?.[entity]?.hidden) return false;
+    if (hass.entities?.[entity]?.hidden || isMediaServer(hass, entity)) return false;
     return (
       device_class === 'tv' ||
       isChromecast(hass, entity) ||
@@ -59,13 +127,4 @@ function detect(hass, places, roomId) {
     (entity) => areaOf(hass, entity) && !otherAreas.includes(areaOf(hass, entity)),
   );
   return [...withoutRoom, ...inUnknownRoom];
-}
-
-/** The media_player service for a tap on the TV, or null if the player cannot be controlled. */
-export function tapService({ state, attributes }) {
-  const can = (feature) => !!(attributes.supported_features & feature);
-  if (state === 'paused') return can(CAN.PLAY) ? 'media_play' : null;
-  if (state === 'playing' || state === 'buffering') return can(CAN.PAUSE) ? 'media_pause' : null;
-  // many TVs only report "on" and know themselves whether something is playing
-  return state === 'on' && can(CAN.PAUSE) && can(CAN.PLAY) ? 'media_play_pause' : null;
 }

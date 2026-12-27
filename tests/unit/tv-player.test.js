@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findTvPlayer, isLit, tapService } from '../../src/features/tv/tv-player.js';
+import { trackOf } from '../../src/ha/media-player.js';
+import { findTvPlayers, isLit, tapAction } from '../../src/features/tv/tv-player.js';
+
+const findTvPlayer = (...options) => findTvPlayers(...options)[0] ?? null;
 
 const PLACES = [
   { id: 'wohnzimmer', name: 'Wohnzimmer', group: 'light.wohnzimmer_wohnzimmer' },
@@ -65,13 +68,16 @@ test('the setting wins, and of several players the one that is playing', () => {
 });
 
 test('a tap only does what the player can do', () => {
-  const tap = (state, supported_features) => tapService({ state, attributes: { supported_features } });
+  const tap = (state, supported_features) =>
+    tapAction(home({ 'media_player.tv': [state, { supported_features }] }), ['media_player.tv'])?.service ??
+    null;
   assert.equal(tap('playing', PAUSE), 'media_pause');
   assert.equal(tap('paused', PLAY), 'media_play');
   assert.equal(tap('on', PAUSE | PLAY), 'media_play_pause');
   assert.equal(tap('playing', 0), null);
   assert.equal(tap('on', undefined), null);
   assert.equal(tap('off', PAUSE | PLAY), null);
+  assert.equal(tapAction(home({}), []), null);
 });
 
 test('recognises a Chromecast, but no casting speaker or smart display', () => {
@@ -109,9 +115,62 @@ test('rooms with other names in Home Assistant do not hide the TV', () => {
   assert.equal(find(both), 'media_player.tv_2');
 });
 
-test('an idle player is lit only while an app is open', () => {
-  assert.equal(isLit({ state: 'idle', attributes: { app_name: 'Sample app' } }), true);
-  assert.equal(isLit({ state: 'idle', attributes: {} }), false);
-  assert.equal(isLit({ state: 'off', attributes: { app_name: 'Sample app' } }), false);
+test('an idle Chromecast stays dark, its app name can be left over from the last cast', () => {
+  assert.equal(isLit({ state: 'idle', attributes: { app_name: 'Sample app' } }), false);
+  assert.equal(isLit({ state: 'on', attributes: {} }), true);
+  assert.equal(isLit({ state: 'on', attributes: { app_id: 'com.google.android.apps.tv.launcherx' } }), false);
   assert.equal(isLit(undefined), false);
+});
+
+/** An app on the Chromecast: the cast knows nothing, the media server knows the film, the remote can pause. */
+const appOnChromecast = (platform, name, film = 'playing') => {
+  const hass = home({
+    'media_player.wohnzimmer': [
+      'idle',
+      { friendly_name: 'Wohnzimmer', app_name: 'Sample app', supported_features: PAUSE | PLAY },
+    ],
+    'media_player.wohnzimmer_2': ['on', { device_class: 'tv', supported_features: PAUSE | PLAY }],
+    'media_player.session': [film, { friendly_name: name, supported_features: 0 }],
+    'media_player.phone': ['playing', { friendly_name: 'Plex (Sample app - Phone)' }],
+  });
+  hass.entities['media_player.wohnzimmer'] = { platform: 'cast' };
+  hass.entities['media_player.wohnzimmer_2'] = { platform: 'androidtv_remote' };
+  hass.entities['media_player.session'] = { platform };
+  hass.entities['media_player.phone'] = { platform: 'plex' };
+  return hass;
+};
+
+test('a film from a media server is shown, and paused through the remote', () => {
+  for (const [platform, name] of [
+    ['plex', 'Plex (Sample app - Wohnzimmer)'],
+    ['emby', 'Emby Wohnzimmer'],
+    ['jellyfin', 'google Chromecast'],
+  ]) {
+    const hass = appOnChromecast(platform, name);
+    const players = findTvPlayers(hass, PLACES, ROOM);
+    assert.equal(players[0], 'media_player.session', name);
+    assert.ok(!players.includes('media_player.phone'));
+    assert.deepEqual(tapAction(hass, players), {
+      entity: 'media_player.wohnzimmer_2',
+      service: 'media_pause',
+    });
+  }
+  const paused = appOnChromecast('plex', 'Plex (Sample app - Wohnzimmer)', 'paused');
+  assert.equal(tapAction(paused, findTvPlayers(paused, PLACES, ROOM)).service, 'media_play');
+});
+
+test('apps on other devices never appear on the TV', () => {
+  for (const name of ['Plex (Sample app - Phone)', 'Plex (Sample app - Wohnzimmerlampe)']) {
+    const players = findTvPlayers(appOnChromecast('plex', name), PLACES, ROOM);
+    assert.equal(players[0], 'media_player.wohnzimmer_2');
+    assert.ok(!players.includes('media_player.session'));
+  }
+});
+
+test('an app that is only known by its package has no title', () => {
+  const title = (app_name) => trackOf({ attributes: { app_name } }).title;
+  assert.equal(title('com.sample.app'), '');
+  assert.equal(title('com.google.android.youtube.tvmusic'), 'YouTube Music');
+  assert.equal(title('Sample app'), 'Sample app');
+  assert.equal(title('Netflix'), 'Netflix');
 });

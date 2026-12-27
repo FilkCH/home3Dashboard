@@ -53,7 +53,7 @@ export class MockHomeAssistant {
         this.states[entity] = {
           ...before,
           ...state,
-          attributes: { ...before.attributes, ...state.attributes },
+          attributes: { ...before?.attributes, ...state.attributes },
         };
       else this.states[entity] = { ...before, state };
     }

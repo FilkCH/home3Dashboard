@@ -107,3 +107,31 @@ test('a home without a TV still works', async ({ dashboard }) => {
   await dashboard.wait(0.5);
   expect((await dashboard.lastCall())[0]).toBe('light');
 });
+
+test('a film in an app on the TV shows its poster, and a tap pauses it through the remote', async ({
+  dashboard,
+}) => {
+  const [session, remote] = ['media_player.plex_session', 'media_player.tv_remote'];
+  await dashboard.open({ states: { [TV]: 'off' } });
+  await dashboard.page.evaluate((s) => {
+    const { homeAssistant } = window.preview;
+    homeAssistant.entities = { ...homeAssistant.entities, [s]: { platform: 'plex' } };
+  }, session);
+  await dashboard.setStates({
+    [remote]: {
+      state: 'on',
+      attributes: { device_class: 'tv', app_name: 'com.sample.app', supported_features: 16385 },
+    },
+    [session]: {
+      state: 'playing',
+      attributes: {
+        friendly_name: 'Plex (Sample app - TV)',
+        entity_picture: picture('#0f0'),
+        supported_features: 0,
+      },
+    },
+  });
+  await expect.poll(() => shownColor(dashboard)).toEqual([0, 255, 0]);
+  await tapTv(dashboard);
+  expect(await dashboard.lastCall()).toEqual(['media_player', 'media_pause', { entity_id: remote }]);
+});

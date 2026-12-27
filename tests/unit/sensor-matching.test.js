@@ -60,3 +60,12 @@ test('choices in arrange mode win over the YAML, and the YAML over the search', 
   assert.equal(find({ clim: { wohnzimmer: { t: 'sensor.chosen' } } }, yaml), 'sensor.chosen');
   assert.equal(find({ clim: { wohnzimmer: { t: '-' } } }, yaml), undefined);
 });
+
+test('a room name may contain any character', () => {
+  const room = { ...ROOM, name: 'Room (left', group: null };
+  const hass = hassWith({ name: 'Room (left' });
+  assert.equal(
+    findSensors(hass, { places: [room], layout: {} }).wohnzimmer.temperature,
+    'sensor.module_temperature',
+  );
+});

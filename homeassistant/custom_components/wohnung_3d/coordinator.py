@@ -11,10 +11,10 @@ from typing import Any
 
 from awesomeversion import AwesomeVersion
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntry
 from homeassistant.const import CONF_TOKEN
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
@@ -68,10 +68,19 @@ class VersionCoordinator(DataUpdateCoordinator[Release | None]):
                 if release and self._is_wanted(release.version):
                     await self._install(release)
         except (TokenRejected, NoAccess) as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
+            # Not ConfigEntryAuthFailed: Home Assistant would then never look again by itself,
+            # but GitHub also answers like this during an outage
+            self.config_entry.async_start_reauth(self.hass)
+            raise UpdateFailed(str(err)) from err
         except (GitHubError, InvalidPackage, HomeAssistantError, OSError) as err:
             raise UpdateFailed(str(err)) from err
+        self._stop_asking_for_token()
         return release
+
+    def _stop_asking_for_token(self) -> None:
+        """The token works after all."""
+        for flow in list(self.config_entry.async_get_active_flows(self.hass, {SOURCE_REAUTH})):
+            self.hass.config_entries.flow.async_abort(flow["flow_id"])
 
     def _is_wanted(self, version: str) -> bool:
         if version == self.rejected:

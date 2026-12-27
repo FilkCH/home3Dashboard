@@ -16,6 +16,7 @@ export class MockHomeAssistant {
     /** all service calls as [domain, service, data], for tests */
     this.calls = [];
     this.storage = {};
+    this.userStorage = {};
     /** entities that do not exist right now, see setStates */
     this.removed = {};
     this.forecastSubscriptions = new Set();
@@ -98,8 +99,10 @@ export class MockHomeAssistant {
   #answer({ type, key, value, ...request }) {
     if (type === 'history/history_during_period') return recordedHistory(this.states, request);
     if (type === 'recorder/statistics_during_period') return recordedStatistics(this.states, request);
-    if (type === 'frontend/get_system_data') return { value: this.storage[key] ?? null };
-    if (type === 'frontend/set_system_data') this.storage[key] = value;
+    const [, action, scope] = type.match(/^frontend\/(get|set)_(system|user)_data$/) || [];
+    const storage = scope === 'user' ? this.userStorage : this.storage;
+    if (action === 'get') return { value: storage[key] ?? null };
+    if (action === 'set') storage[key] = value;
     return { value: null };
   }
 

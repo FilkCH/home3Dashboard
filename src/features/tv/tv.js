@@ -10,6 +10,8 @@ import { controllerOf, findTvPlayers, isLit, tapAction } from './tv-player.js';
 /** The TV lights up the room in the colors of its picture. */
 const LIGHT_REACH = 3.4;
 const LIGHT_POWER = 1.1;
+/** Pauses before a cover that did not load is tried again, in milliseconds. */
+const RETRY_PAUSES = [5000, 20000, 60000, 300000];
 /** A finger needs at least this much space, in pixels. */
 const TOUCH_SIZE = 60;
 
@@ -25,6 +27,8 @@ export class Tv extends Feature {
     this.screen = null;
     /** last loaded cover: { url, image }, image is null if it could not be loaded */
     this.cover = {};
+    /** how often the cover at this address did not load */
+    this.failures = { url: null, count: 0 };
   }
 
   init() {
@@ -32,11 +36,17 @@ export class Tv extends Feature {
   }
 
   connect() {
+    this.failures.count = 0;
+    if (this.cover.image === null) this.cover = {};
     // titles are painted once, so paint them again when the font is there
     document.fonts?.load('700 16px "Wohnung Grotesk"').then(() => {
       this.lastKey = null;
       this.render();
     });
+  }
+
+  disconnect() {
+    clearTimeout(this.retryTimer);
   }
 
   update(previous) {
@@ -107,12 +117,25 @@ export class Tv extends Feature {
       if (url !== this.loadingUrl) return; // something else is playing by now
       this.loadingUrl = null;
       this.cover = { url, image: loaded };
+      if (!loaded) this.#retryLater(url);
       this.render();
     };
     image.crossOrigin = 'anonymous';
     image.onload = () => done(image);
     image.onerror = () => done(null);
     image.src = url;
+  }
+
+  /** The server may only have been busy. Until then the TV shows the title. */
+  #retryLater(url) {
+    if (this.failures.url !== url) this.failures = { url, count: 0 };
+    const pause = RETRY_PAUSES[this.failures.count++];
+    clearTimeout(this.retryTimer);
+    if (!pause || !this.card.isConnected) return;
+    this.retryTimer = setTimeout(() => {
+      if (this.cover.url === url && !this.cover.image) this.cover = {};
+      this.render();
+    }, pause);
   }
 
   /**

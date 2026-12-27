@@ -9,6 +9,11 @@ export class Dashboard {
     this.page = page;
     this.errors = [];
     page.on('pageerror', (error) => this.errors.push(error.message));
+    // the card catches mistakes of its features and only reports them
+    page.on('console', (message) => {
+      if (message.type() === 'error' && message.text().startsWith('wohnung-3d:'))
+        this.errors.push(message.text());
+    });
   }
 
   /**

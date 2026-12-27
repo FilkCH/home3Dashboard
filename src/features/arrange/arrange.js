@@ -5,7 +5,7 @@ import { shortName } from '../../core/home-model.js';
 import { mergeLayouts, sameLayout } from '../../core/merge-layouts.js';
 import { clamp } from '../../core/math.js';
 import { FURNITURE_CATALOG } from '../../engine/models/furniture.js';
-import { loadLocalLayout, loadSharedLayout, saveLayout } from '../../ha/layout-storage.js';
+import { loadLocalLayout, loadSharedLayouts, saveLayout } from '../../ha/layout-storage.js';
 import { createHandle } from './handle.js';
 import { inspectorHtml, wireRotationSlider } from './inspector.js';
 
@@ -49,8 +49,16 @@ export class Arrange extends Feature {
 
   /** Takes over what other devices saved. Changes made here and not saved yet stay. */
   async #load({ orLocal = false } = {}) {
-    const saved = (await loadSharedLayout(this.hass))?.layout || (orLocal && loadLocalLayout());
+    const saved = this.#combine(await loadSharedLayouts(this.hass)) || (orLocal && loadLocalLayout());
     if (saved?.pos && !this.#dragging) this.#mergeWith(saved);
+  }
+
+  /** The arrangement for all users with the own changes of this user, if there are any. */
+  #combine({ system, user }) {
+    if (!system?.pos || !user?.pos) return system || user;
+    // saved by an earlier version, so nobody knows what is newer
+    if (!user.base) return system;
+    return mergeLayouts(this.home.snapshot(user.base), this.home.snapshot(user), system);
   }
 
   /** Collects quick changes and saves them together. */
@@ -61,16 +69,16 @@ export class Arrange extends Feature {
 
   /** Other devices may have saved since the last time, so their changes are read and kept. */
   async #store() {
-    const shared = await loadSharedLayout(this.hass);
+    const shared = await loadSharedLayouts(this.hass);
     if (this.#dragging) {
       this.save();
       return;
     }
-    if (shared?.layout.pos) this.#mergeWith(shared.layout);
+    const saved = this.#combine(shared);
+    if (saved?.pos) this.#mergeWith(saved);
     const saving = this.home.snapshot();
-    const place = await saveLayout(this.hass, this.home.layout);
-    // Without the right to save for all users, the next load still returns the version for all users
-    if (place === 'system' || (place === 'user' && shared?.scope !== 'system')) this.base = saving;
+    const place = await saveLayout(this.hass, this.home.layout, shared);
+    if (place !== 'local') this.base = saving;
     const status = this.$('.save-status');
     if (status) status.textContent = this.text.arrange.saved[place];
   }
@@ -104,7 +112,15 @@ export class Arrange extends Feature {
     return !!this.$('.handle.is-dragged');
   }
 
+  /** After one item changed. Its own light was already calculated while it moved. */
   #commit() {
+    this.scene.updateFurniture();
+    this.scene.requestFrame();
+    this.save();
+  }
+
+  /** After many things changed at once. */
+  #commitAll() {
     this.scene.rebuild();
     this.card.airView.render(); // rooms may have swapped their floors
     this.save();
@@ -133,6 +149,7 @@ export class Arrange extends Feature {
       this.scene.resetCamera();
       this.card.viewport.resize();
     }
+    this.card.idle.wake(); // arranging may take longer than other things
   }
 
   selectRoom(roomId) {
@@ -167,7 +184,7 @@ export class Arrange extends Feature {
     }
     if (action === 'swap') this.home.layout.swap = !this.home.layout.swap;
     if (action === 'reset') this.home.resetRoom(this.roomId);
-    this.#commit();
+    this.#commitAll();
     this.selectRoom(this.roomId);
   }
 

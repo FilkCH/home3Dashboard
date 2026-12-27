@@ -3,6 +3,8 @@ import { Feature } from '../../core/feature.js';
 /** A finger that is down longer than this without moving is treated as lost. */
 const LOST_POINTER_TIME = 60000;
 const CLICK_AFTER_TOUCH = 700;
+/** Arranging needs time to think, so arrange mode ends later than everything else. */
+const ARRANGE_SECONDS = 300;
 
 /** Calms the dashboard down after a while. The first touch only wakes it, except on the handle of the details page. */
 export class Idle extends Feature {
@@ -43,17 +45,20 @@ export class Idle extends Feature {
       this.card.labels.followResize();
     }
     clearTimeout(this.timer);
-    const { details } = this.card;
-    const seconds = details.isOpen ? details.returnSeconds : +this.config.idle_seconds;
+    const { details, arrange } = this.card;
+    let seconds = details.isOpen ? details.returnSeconds : +this.config.idle_seconds;
+    if (arrange.active && seconds > 0) seconds = Math.max(seconds, ARRANGE_SECONDS);
     if (seconds > 0) this.timer = setTimeout(() => this.rest(), seconds * 1000);
   }
 
   /** Goes idle now, unless somebody is using the dashboard. */
   rest() {
-    if (this.card.arrange.active || this.isTouched) {
+    if (this.isTouched) {
       this.wake();
       return;
     }
+    if (this.card.arrange.active) this.card.arrange.setActive(false);
+    clearTimeout(this.timer);
     this.card.details.close();
     if (!(+this.config.idle_seconds > 0)) return;
     this.card.roomPanel.close();

@@ -2,6 +2,7 @@ import { kelvinToRgb, toCss } from '../../core/color.js';
 import { Feature } from '../../core/feature.js';
 import { escapeHtml, icon } from '../../core/html.js';
 import { shortName } from '../../core/home-model.js';
+import { onSlide } from '../../core/slider.js';
 import { entitiesOfDomain } from '../../ha/entities.js';
 import { toPercent } from '../lights/lights.js';
 
@@ -36,10 +37,16 @@ export class RoomPanel extends Feature {
   }
 
   disconnect() {
+    this.#stopDragging();
+  }
+
+  #stopDragging() {
     clearTimeout(this.settleTimer);
+    this.dragging = false;
   }
 
   open(roomId) {
+    this.#stopDragging();
     this.roomId = roomId;
     this.lampId = null;
     this.structure = null;
@@ -199,19 +206,22 @@ export class RoomPanel extends Feature {
       };
     });
     panel.querySelectorAll('input').forEach((input) => {
-      input.oninput = () => {
-        this.dragging = true;
-        this.#paintSlider(input);
-        this.#send(input);
-      };
-      input.onchange = () => {
-        this.#send(input, true);
-        clearTimeout(this.settleTimer);
-        this.settleTimer = setTimeout(() => {
-          this.dragging = false;
-          this.refresh();
-        }, SETTLE_TIME);
-      };
+      onSlide(input, {
+        onMove: () => {
+          clearTimeout(this.settleTimer);
+          this.dragging = true;
+          this.#paintSlider(input);
+          this.#send(input);
+        },
+        onDone: () => {
+          this.#send(input, true);
+          clearTimeout(this.settleTimer);
+          this.settleTimer = setTimeout(() => {
+            this.dragging = false;
+            this.refresh();
+          }, SETTLE_TIME);
+        },
+      });
     });
   }
 

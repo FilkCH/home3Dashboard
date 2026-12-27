@@ -38,6 +38,25 @@ test('load must be high for a minute before the alarm starts', async ({ dashboar
   await expect(dashboard.$('.corner')).not.toHaveClass(/alarm/);
 });
 
+test('the sound system rests between the beeps', async ({ dashboard }) => {
+  const sound = () => dashboard.card((card) => card.alarm.audio?.state);
+  await dashboard.open({ time: '2026-12-26T14:00:00' });
+  expect(await sound()).toBeUndefined();
+  await dashboard.page.mouse.click(700, 60);
+  await expect.poll(() => dashboard.card((card) => card.alarm.unlocked)).toBe(true);
+  await expect.poll(sound).toBe('suspended');
+  await dashboard.setStates({ [FREE]: '40' });
+  expect(await dashboard.card((card) => card.alarm.lastBeepAt)).toBeGreaterThan(0);
+  await expect.poll(() => dashboard.card((card) => card.alarm.beeping)).toBe(false);
+  await expect.poll(sound).toBe('suspended');
+});
+
+test('without an alarm there is no sound system', async ({ dashboard }) => {
+  await dashboard.open({ config: { server: false } });
+  await dashboard.page.mouse.click(700, 60);
+  expect(await dashboard.card((card) => !!card.alarm.audio)).toBe(false);
+});
+
 test.describe('beep', () => {
   let beeps;
   test.beforeEach(async ({ dashboard }) => {

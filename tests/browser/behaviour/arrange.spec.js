@@ -139,6 +139,48 @@ test.describe('two devices', () => {
     expect(Object.keys((await stored(page)).pos)).toHaveLength(2);
   });
 
+  test('without the right to save for all users, own moves survive a reload and others are added', async ({
+    dashboard,
+    page,
+  }) => {
+    await page.locator('#first .handle.is-lamp').nth(0).press('ArrowRight');
+    await dashboard.wait(1);
+    // the second card belongs to a user who may not save for all
+    await page.evaluate(() => {
+      const second = document.querySelector('#second');
+      const { hass } = second;
+      window.guest = {
+        ...hass,
+        callWS: (message) => {
+          if (message.type === 'frontend/set_system_data') throw new Error('unauthorized');
+          return hass.callWS(message);
+        },
+      };
+      second.hass = window.guest;
+    });
+    await page.locator('#second .handle.is-lamp').nth(1).press('ArrowRight');
+    await dashboard.wait(1);
+    await expect(page.locator('#second .save-status')).toHaveText('Saved for this user');
+    expect(Object.keys((await stored(page)).pos)).toHaveLength(1);
+
+    // someone else changes the version for all users
+    await page.evaluate(() => {
+      const { storage } = window.preview.homeAssistant;
+      storage.wohnung3d_layout = { ...storage.wohnung3d_layout, swap: true };
+    });
+    await page.evaluate(() => {
+      const second = document.querySelector('#second');
+      const again = document.createElement('wohnung-3d-card');
+      again.setConfig(window.previewConfig);
+      again.hass = window.guest;
+      second.replaceWith(again);
+      again.id = 'second';
+    });
+    await dashboard.wait(1);
+    expect(Object.keys(await positions(page, '#second'))).toHaveLength(2);
+    expect(await page.evaluate(() => document.querySelector('#second').home.layout.swap)).toBe(true);
+  });
+
   test('without the right to save for all users, moves stay on the screen', async ({ dashboard, page }) => {
     await page.locator('#first .handle.is-lamp').nth(0).press('ArrowRight');
     await dashboard.wait(1);

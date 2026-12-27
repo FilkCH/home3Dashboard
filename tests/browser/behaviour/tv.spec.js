@@ -55,6 +55,30 @@ test('without a cover, or with a broken one, the TV shows the title', async ({ d
   await expect.poll(() => shownColor(dashboard)).toEqual(titleColor);
 });
 
+test('a cover that did not load is tried again', async ({ dashboard, page }) => {
+  let requests = 0;
+  await page.route('http://home.test/cover.svg', (route) =>
+    ++requests < 3
+      ? route.fulfill({ status: 503 })
+      : route.fulfill({
+          contentType: 'image/svg+xml',
+          headers: { 'Access-Control-Allow-Origin': '*' },
+          body: decodeURIComponent(picture('#0f0').split(',').slice(1).join(',')),
+        }),
+  );
+  await dashboard.open({ states: { [TV]: 'off' } });
+  await dashboard.setStates(playing({ entity_picture: 'http://home.test/cover.svg' }));
+  await expect.poll(() => requests).toBe(1);
+  await expect.poll(() => shownColor(dashboard)).not.toBeNull(); // the title
+  await dashboard.wait(6);
+  await expect.poll(() => requests).toBe(2);
+  await expect.poll(() => dashboard.card((card) => card.tv.failures.count)).toBe(2);
+  await dashboard.wait(21);
+  await expect.poll(() => shownColor(dashboard)).toEqual([0, 255, 0]);
+  await dashboard.wait(600);
+  expect(requests).toBe(3);
+});
+
 test('a TV that is off or cannot pause is not controlled', async ({ dashboard }) => {
   await dashboard.open({ states: { [TV]: 'off' } });
   await tapTv(dashboard);

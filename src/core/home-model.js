@@ -80,6 +80,7 @@ export class HomeModel {
         v: 0.5,
         ...item,
         parts: FURNITURE_CATALOG[item.type].parts,
+        screen: FURNITURE_CATALOG[item.type].screen,
         name: FURNITURE_CATALOG[item.type].names[this.language],
       }));
   }

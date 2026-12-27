@@ -128,6 +128,7 @@ export class Scene {
         color: [0, 1, 2].map((i) => this.currentColors[lamp.id].reduce((sum, s) => sum + s[i], 0) / 5),
       })),
       ...this.card.daylight.lights,
+      ...this.card.tv.lights,
     ]);
     this.lightsChanged = false;
   }
@@ -140,6 +141,7 @@ export class Scene {
 
   updateFurniture() {
     this.renderer?.setModel('furniture', buildFurniture(this.home));
+    this.card.tv.furnitureChanged();
   }
 
   /** Redraws after one item moved. */

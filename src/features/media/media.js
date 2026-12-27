@@ -1,9 +1,8 @@
 import { Feature } from '../../core/feature.js';
 import { escapeHtml, icon } from '../../core/html.js';
 import { entitiesOfDomain, registryChanged } from '../../ha/entities.js';
+import { CAN, pictureUrl, trackOf } from '../../ha/media-player.js';
 
-/** Home Assistant's feature flags. */
-const CAN = { PAUSE: 1, PREVIOUS: 16, NEXT: 32, STOP: 4096, PLAY: 16384 };
 /** States worth showing, most important first. */
 const ACTIVE_STATES = ['playing', 'buffering', 'paused'];
 
@@ -75,16 +74,10 @@ export class Media extends Feature {
     const features = attributes.supported_features || 0;
     const playing = state !== 'paused';
     const name = escapeHtml(attributes.friendly_name || player);
-    const title = escapeHtml(attributes.media_title || attributes.app_name || attributes.source || name);
-    const subtitle = escapeHtml(
-      attributes.media_artist ||
-        attributes.media_series_title ||
-        attributes.media_channel ||
-        attributes.media_album_name ||
-        '',
-    );
-    const picture = attributes.entity_picture;
-    const pictureUrl = picture && escapeHtml(this.hass.hassUrl ? this.hass.hassUrl(picture) : picture);
+    const track = trackOf(this.hass.states[player]);
+    const title = escapeHtml(track.title) || name;
+    const subtitle = escapeHtml(track.subtitle);
+    const cover = escapeHtml(pictureUrl(this.hass, attributes.entity_picture) || '');
 
     let device = '';
     if (players.length > 1)
@@ -97,7 +90,7 @@ export class Media extends Feature {
       `<button data-media="${action}" aria-label="${label}"${enabled ? '' : ' disabled'}>${icon(iconName)}</button>`;
     const html = `
       <div class="track">
-        ${pictureUrl ? `<img alt="" src="${pictureUrl}">` : ''}
+        ${cover ? `<img alt="" src="${cover}">` : ''}
         <div><b>${title}</b>${subtitle ? `<span>${subtitle}</span>` : ''}${device}</div>
       </div>
       <div class="media-buttons">

@@ -1,5 +1,6 @@
 import {
   BUILT_INS,
+  CAT_BOWLS,
   DEFAULT_FURNITURE,
   EXTRA_PLACES,
   FLOORS,
@@ -23,6 +24,7 @@ export class HomeModel {
    */
   constructor(states, config, language) {
     this.language = language;
+    this.hasCats = config.cats !== false;
     /**
      * What the user arranged, exactly as it is saved.
      * pos: item id -> [u, v, quarter turns], furn: own furniture list, clim: chosen sensors
@@ -72,7 +74,10 @@ export class HomeModel {
   }
 
   #furnitureOf(layout) {
-    return (layout.furn || DEFAULT_FURNITURE)
+    const list = layout.furn || DEFAULT_FURNITURE;
+    // saved arrangements can be older than the cats, and cats need their bowls
+    const bowls = this.hasCats && !list.some(({ type }) => type === CAT_BOWLS.type) ? [CAT_BOWLS] : [];
+    return [...list, ...bowls]
       .filter((item) => FURNITURE_CATALOG[item.type])
       .map((item) => ({
         rot: 0,
@@ -81,6 +86,7 @@ export class HomeModel {
         ...item,
         parts: FURNITURE_CATALOG[item.type].parts,
         screen: FURNITURE_CATALOG[item.type].screen,
+        perches: FURNITURE_CATALOG[item.type].perches,
         name: FURNITURE_CATALOG[item.type].names[this.language],
       }));
   }

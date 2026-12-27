@@ -16,6 +16,7 @@ const RUG = [0.42, 0.4, 0.46];
  * parts   boxes: [x0, z0, x1, z1, bottom, top, color]
  *         x and z from 0 to 1 across the piece, so it can be resized; heights in metres
  * screen  where a TV shows its picture: [x, z0, z1, bottom, top], facing towards x = 1
+ * perches where a cat likes to lie: [x, z, height]
  */
 export const FURNITURE_CATALOG = {
   sofa: {
@@ -28,6 +29,10 @@ export const FURNITURE_CATALOG = {
       [0, 0, 0.74, 0.09, 0.38, 0.55, FABRIC],
       [0, 0.91, 0.74, 1, 0.38, 0.55, FABRIC],
     ],
+    perches: [
+      [0.36, 0.3, 0.38],
+      [0.36, 0.7, 0.38],
+    ],
   },
   cornerR: {
     names: { de: 'Ecksofa rechts', en: 'Corner sofa right' },
@@ -38,6 +43,11 @@ export const FURNITURE_CATALOG = {
       [0, 0, 0.45, 0.34, 0.06, 0.38, FABRIC],
       [0.85, 0, 1, 1, 0.38, 0.72, FABRIC],
       [0, 0, 0.85, 0.09, 0.38, 0.72, FABRIC],
+    ],
+    perches: [
+      [0.64, 0.82, 0.38],
+      [0.64, 0.5, 0.38],
+      [0.25, 0.21, 0.38],
     ],
   },
   corner: {
@@ -50,6 +60,11 @@ export const FURNITURE_CATALOG = {
       [0.85, 0, 1, 1, 0.38, 0.72, FABRIC],
       [0, 0.91, 0.85, 1, 0.38, 0.72, FABRIC],
     ],
+    perches: [
+      [0.64, 0.18, 0.38],
+      [0.64, 0.5, 0.38],
+      [0.25, 0.79, 0.38],
+    ],
   },
   chair: {
     names: { de: 'Sessel', en: 'Armchair' },
@@ -61,6 +76,7 @@ export const FURNITURE_CATALOG = {
       [0, 0, 0.75, 0.17, 0.36, 0.52, FABRIC],
       [0, 0.83, 0.75, 1, 0.36, 0.52, FABRIC],
     ],
+    perches: [[0.37, 0.5, 0.36]],
   },
   stool: {
     names: { de: 'Stuhl', en: 'Chair' },
@@ -122,6 +138,11 @@ export const FURNITURE_CATALOG = {
       [0.53, 0.74, 0.93, 0.93, 0.5, 0.6, CERAMIC],
       [0, 0.96, 1, 1, 0.3, 0.9, WOOD],
     ],
+    perches: [
+      [0.28, 0.2, 0.5],
+      [0.7, 0.3, 0.5],
+      [0.5, 0.55, 0.5],
+    ],
   },
   night: {
     names: { de: 'Nachttisch', en: 'Nightstand' },
@@ -169,7 +190,28 @@ export const FURNITURE_CATALOG = {
       [0.25, 0.05, 0.75, 0.95, 0.36, 0.88, GREEN],
     ],
   },
-  rug: { names: { de: 'Teppich', en: 'Rug' }, w: 2.4, d: 1.7, parts: [[0, 0, 1, 1, 0.004, 0.016, RUG]] },
+  rug: {
+    names: { de: 'Teppich', en: 'Rug' },
+    w: 2.4,
+    d: 1.7,
+    parts: [[0, 0, 1, 1, 0.004, 0.016, RUG]],
+    perches: [
+      [0.3, 0.4, 0.016],
+      [0.7, 0.6, 0.016],
+    ],
+  },
+  bowls: {
+    names: { de: 'Katzennäpfe', en: 'Cat bowls' },
+    w: 0.62,
+    d: 0.26,
+    parts: [
+      [0, 0, 1, 1, 0.004, 0.014, DARK],
+      [0.08, 0.14, 0.4, 0.86, 0.014, 0.065, CERAMIC],
+      [0.12, 0.23, 0.36, 0.77, 0.065, 0.075, [0.2, 0.1, 0.05]],
+      [0.6, 0.14, 0.92, 0.86, 0.014, 0.065, CERAMIC],
+      [0.64, 0.23, 0.88, 0.77, 0.065, 0.069, [0.12, 0.34, 0.5]],
+    ],
+  },
 };
 
 /** @param {import('../../core/home-model.js').HomeModel} home */

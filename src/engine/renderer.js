@@ -7,6 +7,7 @@ import screenVertex from './shaders/screen.vert.glsl?raw';
 import screenFragment from './shaders/screen.frag.glsl?raw';
 import glowVertex from './shaders/glow.vert.glsl?raw';
 import glowFragment from './shaders/glow.frag.glsl?raw';
+import { around, joinOverlapping } from './areas.js';
 import { Camera } from './camera.js';
 import { GRID, WALL_DARKNESS } from './light-grid.js';
 import { buildGlass, buildHouse, buildSunBlockers } from './models/house.js';
@@ -43,7 +44,9 @@ const SCREEN_LAYOUT = {
 const FIXED_MODELS = { house: buildHouse, glass: buildGlass, sunBlockers: buildSunBlockers };
 
 /** Everything that hides what is behind it. */
-const SOLID_MODELS = ['house', 'furniture', 'lamps'];
+const SOLID_MODELS = ['house', 'furniture', 'lamps', 'cats'];
+/** Space around moving things in pixels, for smooth edges. */
+const AREA_MARGIN = 3;
 
 /** Draws the home with WebGL 2. Knows nothing about Home Assistant. */
 export class Renderer {
@@ -55,6 +58,8 @@ export class Renderer {
       antialias: true,
       alpha: true,
       premultipliedAlpha: true,
+      // drawMoving() only draws small areas again, everything else has to stay
+      preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
     if (!this.gl) throw new Error('WebGL 2 is not available');
@@ -77,6 +82,10 @@ export class Renderer {
     this.models = {};
     /** what the TV shows, null = switched off */
     this.screenPicture = null;
+    /** boxes around things that move by themselves: [x0, y0, z0, x1, y1, z1] in metres */
+    this.movingBounds = [];
+    /** where they are in the picture now: [x0, y0, x1, y1] in pixels, null = nothing drawn yet */
+    this.drawnAreas = null;
     this.init();
   }
 
@@ -84,6 +93,7 @@ export class Renderer {
   init() {
     const { gl } = this;
     this.buffers = {};
+    this.drawnAreas = null;
     this.surfaceProgram = createProgram(gl, surfaceVertex, surfaceFragment);
     this.depthProgram = createProgram(gl, depthVertex, depthFragment);
     this.screenProgram = createProgram(gl, screenVertex, screenFragment);
@@ -99,7 +109,7 @@ export class Renderer {
     this.setLights();
   }
 
-  /** @param {'furniture' | 'lamps' | 'tints'} name @param {number[]} vertices */
+  /** @param {'furniture' | 'lamps' | 'tints' | 'cats' | 'catShadows'} name @param {ArrayLike<number>} vertices */
   setModel(name, vertices) {
     this.models[name] = { vertices, layout: SURFACE_LAYOUT };
     this.#upload(name, vertices, SURFACE_LAYOUT);
@@ -180,7 +190,7 @@ export class Renderer {
   }
 
   draw() {
-    const { gl, canvas, camera, sun } = this;
+    const { gl, canvas, camera } = this;
     if (gl.isContextLost()) return;
     const ratio = Math.min(this.maxPixelRatio, window.devicePixelRatio || 1);
     const width = Math.round(canvas.clientWidth * ratio);
@@ -192,14 +202,77 @@ export class Renderer {
     }
     camera.update(canvas.clientWidth, canvas.clientHeight);
 
-    const sunny = sun.color[0] > 0.002;
-    if (sunny)
-      this.shadowMap.update(sun.direction, () => {
+    this.#updateShadows();
+    gl.viewport(0, 0, width, height);
+    this.#paint();
+    this.drawnAreas = this.movingBounds.map((bounds) => this.#areaOf(bounds));
+  }
+
+  /**
+   * Draws only where something moved by itself, exactly like draw() but for a fraction of the work.
+   * Camera, light and home must be the same as in the last full picture.
+   */
+  drawMoving() {
+    const { gl, canvas } = this;
+    if (gl.isContextLost()) return;
+    if (!this.drawnAreas) {
+      this.draw();
+      return;
+    }
+    const before = this.drawnAreas;
+    this.drawnAreas = this.movingBounds.map((bounds) => this.#areaOf(bounds));
+    const count = Math.max(before.length, this.drawnAreas.length);
+    const changed = Array.from({ length: count }, (_, i) => [before[i], this.drawnAreas[i]]).map(([a, b]) =>
+      a && b ? around(a, b) : a || b,
+    );
+    this.#updateShadows();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.enable(gl.SCISSOR_TEST);
+    for (const [x0, y0, x1, y1] of joinOverlapping(changed)) {
+      gl.scissor(x0, y0, x1 - x0, y1 - y0);
+      this.#paint();
+    }
+    gl.disable(gl.SCISSOR_TEST);
+  }
+
+  /** The part of the picture that a box covers, with y going up as WebGL counts. */
+  #areaOf([x0, y0, z0, x1, y1, z1]) {
+    const { canvas, camera } = this;
+    const ratio = canvas.width / camera.width;
+    const area = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const x of [x0, x1])
+      for (const y of [y0, y1])
+        for (const z of [z0, z1]) {
+          const [left, top] = camera.project(x, y, z).map((v) => v * ratio);
+          area[0] = Math.min(area[0], left);
+          area[1] = Math.min(area[1], canvas.height - top);
+          area[2] = Math.max(area[2], left);
+          area[3] = Math.max(area[3], canvas.height - top);
+        }
+    const inside = (v, size) => Math.max(0, Math.min(size, v));
+    return [
+      inside(Math.floor(area[0]) - AREA_MARGIN, canvas.width),
+      inside(Math.floor(area[1]) - AREA_MARGIN, canvas.height),
+      inside(Math.ceil(area[2]) + AREA_MARGIN, canvas.width),
+      inside(Math.ceil(area[3]) + AREA_MARGIN, canvas.height),
+    ];
+  }
+
+  get #sunny() {
+    return this.sun.color[0] > 0.002;
+  }
+
+  #updateShadows() {
+    if (this.#sunny)
+      this.shadowMap.update(this.sun.direction, () => {
         this.#drawModel('sunBlockers');
         this.#drawModel('furniture');
       });
+  }
 
-    gl.viewport(0, 0, width, height);
+  /** Draws everything, inside the scissor area if there is one. */
+  #paint() {
+    const { gl } = this;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
@@ -207,10 +280,11 @@ export class Renderer {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.#drawDepth();
     if (this.screenPicture) this.#drawScreen();
-    this.#useSurfaceProgram(sunny);
+    this.#useSurfaceProgram();
     for (const name of SOLID_MODELS) this.#drawModel(name);
     gl.depthMask(false);
     this.#drawModel('tints');
+    this.#drawModel('catShadows');
     this.#drawModel('glass');
     this.#useGlowProgram();
     this.#drawModel('glow');
@@ -235,7 +309,7 @@ export class Renderer {
     gl.colorMask(true, true, true, true);
   }
 
-  #useSurfaceProgram(sunny) {
+  #useSurfaceProgram() {
     const { gl, camera, sun } = this;
     const uniform = (name) => gl.getUniformLocation(this.surfaceProgram, name);
     gl.useProgram(this.surfaceProgram);
@@ -245,7 +319,7 @@ export class Renderer {
     gl.uniform3fv(uniform('uSunDirection'), sun.direction);
     gl.uniform3fv(uniform('uSunColor'), sun.color);
     gl.uniform3fv(uniform('uAmbient'), sun.ambient);
-    if (sunny) gl.uniformMatrix4fv(uniform('uSunMatrix'), false, this.shadowMap.matrix);
+    if (this.#sunny) gl.uniformMatrix4fv(uniform('uSunMatrix'), false, this.shadowMap.matrix);
     gl.uniform1i(uniform('uLightMap'), 0);
     gl.uniform1i(uniform('uShadowMap'), 1);
     gl.activeTexture(gl.TEXTURE1);

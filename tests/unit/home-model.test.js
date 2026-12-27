@@ -53,8 +53,23 @@ test('reset brings back the default furniture of one room only', () => {
   home.furniture = [];
   home.resetRoom('buero');
   const expected = DEFAULT_FURNITURE.filter((item) => item.room === 'buero').map((item) => item.id);
+  expected.push('bowls'); // the cats always have theirs
   assert.deepEqual(
     home.furniture.map((item) => item.id),
     expected,
+  );
+});
+
+test('cat bowls are there without being in the saved list, and only with cats', () => {
+  const home = create();
+  home.layout.furn = [];
+  home.loadFurniture();
+  assert.deepEqual(
+    home.furniture.map((item) => item.id),
+    ['bowls'],
+  );
+  assert.equal(
+    new HomeModel({}, { cats: false }, 'en').furniture.some((item) => item.id === 'bowls'),
+    false,
   );
 });

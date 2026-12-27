@@ -14,3 +14,6 @@ export const DEFAULT_FURNITURE = [
   { id: 'desk2', type: 'desk', room: 'buero', u: 0.715, v: 0.085, w: 1.5, d: 0.72, rot: 0 },
   { id: 'bett', type: 'bed', room: 'schlafzimmer', u: 0.5, v: 0.68, w: 1.7, d: 2.05, rot: 0 },
 ];
+
+/** Always there while the home has cats, also with an own list of furniture. Food is left, water right. */
+export const CAT_BOWLS = { id: 'bowls', type: 'bowls', room: 'wohnzimmer', u: 0.67, v: 0.035, w: 0.62, d: 0.26, rot: 0 };

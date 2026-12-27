@@ -30,6 +30,8 @@ export class Scene {
     this.tints = new Map();
     this.cameraTarget = null;
     this.frameRequest = 0;
+    /** false = only something small moved, see requestSmallFrame */
+    this.fullFrame = false;
     this.lastFrameTime = 0;
     /** true while the details page covers the picture, nothing is drawn then */
     this.paused = false;
@@ -53,14 +55,22 @@ export class Scene {
 
   /** Draws only when something changed. That saves power on a screen that is always on. */
   requestFrame() {
+    this.fullFrame = true;
+    this.requestSmallFrame();
+  }
+
+  /** Draws only the surroundings of what moves by itself, unless a full picture is due anyway. */
+  requestSmallFrame() {
     if (this.paused || this.frameRequest || !this.card.isConnected || !this.renderer) return;
     this.frameRequest = requestAnimationFrame(() => {
       this.frameRequest = 0;
-      this.#renderFrame();
+      if (this.fullFrame) this.#renderFrame();
+      else this.renderer.drawMoving();
     });
   }
 
   #renderFrame() {
+    this.fullFrame = false;
     const now = performance.now();
     const elapsed = Math.min(60, now - (this.lastFrameTime || now - 16));
     this.lastFrameTime = now;
@@ -182,12 +192,16 @@ export class Scene {
   updateFurniture() {
     this.renderer?.setModel('furniture', buildFurniture(this.home));
     this.card.tv.furnitureChanged();
+    this.card.cats.layoutChanged();
   }
 
   /** Redraws after one item moved. */
   itemMoved(item) {
     if (item.parts) this.updateFurniture();
-    else this.#bakeLamp(item);
+    else {
+      this.#bakeLamp(item);
+      this.card.cats.layoutChanged();
+    }
     this.lightsChanged = true;
     this.requestFrame();
   }

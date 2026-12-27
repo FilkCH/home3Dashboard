@@ -1,6 +1,6 @@
 {
   "name": "home3dashboard",
-  "version": "22.8.0",
+  "version": "22.9.0",
   "private": true,
   "description": "3D map of our apartment as a Home Assistant dashboard card",
   "type": "module",

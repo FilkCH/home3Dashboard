@@ -8,6 +8,13 @@ const TV_NAMES = /\b(tv|television|fernseher)\b/i;
 const SMART_DISPLAYS = /\bhub\b|display/i;
 /** They know what apps on the TV play, with title and poster, one player for each device. */
 const MEDIA_SERVERS = ['plex', 'jellyfin', 'emby'];
+/** Apps that play from these servers, as Android TV Remote reports them. */
+const MEDIA_SERVER_APPS = [
+  'com.edde746.plezy',
+  'com.plexapp.android',
+  'org.jellyfin.androidtv',
+  'tv.emby.embyatv',
+];
 /** What apps call a TV box that has no name of its own. */
 const TV_BOX_NAMES = /chromecast|google tv/i;
 
@@ -84,13 +91,22 @@ function detect(hass, places, roomId) {
     const device = deviceOf(hass, entity);
     return [hass.states[entity].attributes.friendly_name, device?.name_by_user, device?.name].filter(Boolean);
   });
-  const sessions = entitiesOfDomain(hass, 'media_player').filter((entity) => {
-    if (!isMediaServer(hass, entity) || hass.entities[entity].hidden) return false;
+  const sessions = entitiesOfDomain(hass, 'media_player').filter(
+    (entity) => isMediaServer(hass, entity) && !hass.entities[entity].hidden,
+  );
+  const named = sessions.filter((entity) => {
     // "Plex (Plezy - Living room)" plays on the Chromecast "Living room"
     const name = hass.states[entity].attributes.friendly_name || '';
     return TV_BOX_NAMES.test(name) || TV_NAMES.test(name) || tvNames.some((tv) => containsName(name, tv));
   });
-  return [...tvs, ...sessions];
+  if (named.length) return [...tvs, ...named];
+  // the app is open on the TV and only one device is playing, so it is this one, whatever its name
+  const active = sessions.filter((entity) => isLit(hass.states[entity]));
+  const appIsOpen = tvs.some((entity) => {
+    const { state, attributes } = hass.states[entity];
+    return state === 'on' && MEDIA_SERVER_APPS.includes(attributes.app_id || attributes.app_name);
+  });
+  return appIsOpen && active.length === 1 ? [...tvs, ...active] : tvs;
 }
 
 /** Is a name part of a text, as whole words? */

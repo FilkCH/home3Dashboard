@@ -174,3 +174,57 @@ test('an app that is only known by its package has no title', () => {
   assert.equal(title('Sample app'), 'Sample app');
   assert.equal(title('Netflix'), 'Netflix');
 });
+
+/** Plezy plays from Emby, Google Cast is idle, Android TV Remote names the app. */
+const plezyFromEmby = (embyName) => {
+  const hass = home({
+    'media_player.wohnzimmer': [
+      'idle',
+      { friendly_name: 'Wohnzimmer', app_name: 'Spotify', supported_features: 152449 },
+    ],
+    'media_player.wohnzimmer_2': [
+      'on',
+      {
+        friendly_name: 'Wohnzimmer',
+        device_class: 'tv',
+        app_id: 'com.edde746.plezy',
+        app_name: 'com.edde746.plezy',
+        supported_features: PAUSE | PLAY,
+      },
+    ],
+    'media_player.emby': [
+      'playing',
+      { friendly_name: embyName, media_title: 'Sample film', supported_features: 0 },
+    ],
+    'media_player.emby_phone': ['idle', { friendly_name: 'Emby Phone', supported_features: 0 }],
+  });
+  const platforms = {
+    wohnzimmer: 'cast',
+    wohnzimmer_2: 'androidtv_remote',
+    emby: 'emby',
+    emby_phone: 'emby',
+  };
+  for (const [id, platform] of Object.entries(platforms)) hass.entities[`media_player.${id}`] = { platform };
+  return hass;
+};
+
+test('Plezy with Emby: the film wins over the app name, whatever Emby calls the Chromecast', () => {
+  for (const name of ['Emby Wohnzimmer', 'Emby Google Chromecast HD', 'Emby Sample box']) {
+    const hass = plezyFromEmby(name);
+    const players = findTvPlayers(hass, PLACES, ROOM);
+    assert.equal(players[0], 'media_player.emby', name);
+    assert.equal(trackOf(hass.states[players[0]]).title, 'Sample film');
+    assert.deepEqual(tapAction(hass, players), {
+      entity: 'media_player.wohnzimmer_2',
+      service: 'media_pause',
+    });
+  }
+});
+
+test('with an unknown name, a second device that plays leaves the TV with the app name', () => {
+  const hass = plezyFromEmby('Emby Sample box');
+  hass.states['media_player.emby_phone'].state = 'playing';
+  const [shown] = findTvPlayers(hass, PLACES, ROOM);
+  assert.equal(shown, 'media_player.wohnzimmer_2');
+  assert.equal(trackOf(hass.states[shown]).title, 'Plezy');
+});

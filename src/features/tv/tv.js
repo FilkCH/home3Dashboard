@@ -11,7 +11,7 @@ import { findTvPlayer, isLit, tapService } from './tv-player.js';
 const LIGHT_REACH = 3.4;
 const LIGHT_POWER = 1.1;
 /** A finger needs at least this much space, in pixels. */
-const TOUCH_SIZE = 44;
+const TOUCH_SIZE = 60;
 
 /** The TV in the plan shows what is playing. A tap pauses or resumes it. */
 export class Tv extends Feature {

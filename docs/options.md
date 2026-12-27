@@ -36,7 +36,7 @@ All four need their Home Assistant integration. The card finds the entities by i
 
 The TV shows the cover of what is playing and lights up the room in its colors. Tap it to pause or resume. Without a cover it shows the title, and without a title just a colored picture. While paused the picture is darker, with a play sign.
 
-The card looks for a player of the type TV, or with "TV" or "Fernseher" in its name, in the room where the TV stands. If it picks the wrong one, set it yourself. With several, for example the TV and the box connected to it, the one that is playing is shown:
+The card looks for a Chromecast, a player of the type TV, or one with "TV" or "Fernseher" in its name. Players that belong to another room in Home Assistant are left out, and so are speakers. If it picks the wrong one, set it yourself. With several, for example the TV and the box connected to it, the one that is playing is shown:
 
 ```yaml
 tv:

@@ -61,3 +61,23 @@ test('a tap only does what the player can do', () => {
   assert.equal(tap('on', undefined), null);
   assert.equal(tap('off', PAUSE | PLAY), null);
 });
+
+test('recognises a Chromecast, but no casting speaker or smart display', () => {
+  const cast = (id, state, attributes = {}, model = 'Chromecast') => {
+    const hass = home({ [id]: [state, attributes] });
+    hass.entities[id] = { platform: 'cast', device_id: 'd' };
+    hass.devices = { d: { model } };
+    return findTvPlayer(hass, ROOM);
+  };
+  assert.equal(cast('media_player.anything', 'playing'), 'media_player.anything');
+  assert.equal(cast('media_player.anything', 'playing', { device_class: 'speaker' }), null);
+  assert.equal(cast('media_player.anything', 'playing', {}, 'Google Nest Hub'), null);
+});
+
+test('a playing Chromecast without a room wins over the TV that is just on', () => {
+  const hass = home({ 'media_player.tv': ['on', {}, 'living'], 'media_player.stick': ['playing'] });
+  hass.entities['media_player.stick'] = { platform: 'cast' };
+  assert.equal(findTvPlayer(hass, ROOM), 'media_player.stick');
+  hass.states['media_player.stick'].state = 'off';
+  assert.equal(findTvPlayer(hass, ROOM), 'media_player.tv');
+});

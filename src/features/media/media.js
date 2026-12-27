@@ -12,12 +12,14 @@ export class Media extends Feature {
     super(card);
     /** player the user switched to */
     this.selected = null;
+    /** element -> what it shows */
+    this.lastHtml = new WeakMap();
   }
 
   init() {
     this.$('.media').onclick = (event) => {
       const action = event.target.closest('button')?.dataset.media;
-      if (action) this.#run(action);
+      if (action) this.run(action);
     };
     this.render();
   }
@@ -37,9 +39,16 @@ export class Media extends Feature {
       .sort((a, b) => rank(a) - rank(b) || changedAt(b) - changedAt(a));
   }
 
-  #run(action) {
+  /** The player to show, undefined when nothing is playing. */
+  get player() {
     const { players } = this;
-    const player = this.selected || players[0];
+    if (!players.includes(this.selected)) this.selected = null;
+    return this.selected || players[0];
+  }
+
+  /** @param {'previous' | 'play-pause' | 'next' | 'next-player'} action */
+  run(action) {
+    const { players, player } = this;
     if (!player) return;
     if (action === 'next-player') {
       this.selected = players[(players.indexOf(player) + 1) % players.length];
@@ -69,16 +78,16 @@ export class Media extends Feature {
 
   render() {
     const element = this.$('.media');
-    const { players } = this;
-    if (!players.includes(this.selected)) this.selected = null;
-    const player = this.selected || players[0];
+    const { player } = this;
     const wasHidden = element.hidden;
     element.hidden = !player || this.card.arrange.active;
-    if (player) this.#renderPlayer(element, player, players);
+    if (player) this.renderPlayer(element);
     if (wasHidden !== element.hidden) this.card.viewport.resize();
   }
 
-  #renderPlayer(element, player, players) {
+  /** Shows the player inside an element, on both pages the same way. */
+  renderPlayer(element) {
+    const { players, player } = this;
     const { media: text } = this.text;
     const { state, attributes } = this.hass.states[player];
     const commands = this.#commands(player);
@@ -108,9 +117,10 @@ export class Media extends Feature {
         ${playing ? button('play-pause', 'pause', text.pause) : button('play-pause', 'play', text.play)}
         ${button('next', 'next', text.next)}
       </div>`;
-    if (this.lastHtml === html) return;
-    this.lastHtml = html;
-    const focused = this.card.shadowRoot.activeElement?.dataset?.media;
+    if (this.lastHtml.get(element) === html) return;
+    this.lastHtml.set(element, html);
+    const { activeElement } = this.card.shadowRoot;
+    const focused = element.contains(activeElement) && activeElement.dataset.media;
     element.innerHTML = html;
     if (focused) element.querySelector(`[data-media="${focused}"]`)?.focus();
     const image = element.querySelector('img');

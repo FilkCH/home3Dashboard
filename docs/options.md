@@ -18,6 +18,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 | `media_players`   | all                        | List of players to show                                                                                                                      |
 | `tv`              | automatic                  | Player shown on the TV in the plan, for example `media_player.tv`, a list, or `false` to keep it dark                                        |
 | `adguard`         | automatic                  | Protection switch, or `false` to hide it                                                                                                     |
+| `details`         | `return_seconds: 60`       | Second page with details, see below, or `false` to hide it                                                                                   |
 | `cards`           | none                       | Your own widgets below the clock                                                                                                             |
 | `max_dpr`         | `2`                        | Use `1` on a slow tablet                                                                                                                     |
 | `height`          | fills the screen           | For example `700px`                                                                                                                          |
@@ -31,6 +32,25 @@ All four need their Home Assistant integration. The card finds the entities by i
 - **Kitchen, Bathroom, Bathroom 2** appear only when they have a sensor.
 - **Media:** shows what is playing or paused. With several players, tap the player name to switch.
 - **AdGuard:** 5, 30 or 60 minutes, or until you turn it back on. Timed pauses are ended by AdGuard Home itself. If only the open-ended choice appears, your Home Assistant has no `adguard.pause_protection` action yet.
+
+## Details page
+
+Pull the handle at the right edge to the left, or tap it. A swipe on the 3D view itself turns the home, therefore the handle. Swipe right or tap **3D view** to go back.
+
+- **Air and climate:** every room with a temperature or CO₂ sensor, with the last 24 hours.
+- **Weather:** the next 24 hours, if your weather service has an hourly forecast, and the next days.
+- **Lights:** lamps on and hours on today for each room.
+- **Media:** what is playing and what was played today. Songs in a row become one entry.
+- **Server:** all values that were found, also those the 3D view leaves out.
+
+Tap a room, or **7 days** on a card, for the last seven days. Touch a curve to read its values.
+
+The curves come from Home Assistant's own history, which it keeps for 10 days unless you changed that. Entities that you excluded from the recorder have none. After 60 seconds without a touch the 3D view returns, also with `idle_seconds: 0`:
+
+```yaml
+details:
+  return_seconds: 120 # 0 = stay until you go back
+```
 
 ## Room colors
 

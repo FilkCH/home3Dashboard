@@ -1,22 +1,23 @@
 import { Feature } from '../../core/feature.js';
 import { escapeHtml } from '../../core/html.js';
 import { entitiesOfDomain, registryChanged } from '../../ha/entities.js';
+import { ForecastSubscription } from '../../ha/forecast-subscription.js';
 import { groupByDay } from './forecast.js';
 import { weatherIcon } from './weather-icon.js';
 
 const FORECAST_DAYS = 5;
-/** Home Assistant's feature flags, best first. */
-const FORECAST_TYPES = [
-  [1, 'daily'],
-  [4, 'twice_daily'],
-  [2, 'hourly'],
-];
+/** Best first. */
+const FORECAST_TYPES = ['daily', 'twice_daily', 'hourly'];
 
 /** Weather now, today's range and the next days. */
 export class Weather extends Feature {
   constructor(card) {
     super(card);
     this.forecast = [];
+    this.subscription = new ForecastSubscription(FORECAST_TYPES, (forecast) => {
+      this.forecast = forecast;
+      this.render();
+    });
     this.#findEntity();
   }
 
@@ -31,7 +32,7 @@ export class Weather extends Feature {
   }
 
   disconnect() {
-    this.#unsubscribe();
+    this.subscription.stop();
   }
 
   update(previous) {
@@ -59,56 +60,8 @@ export class Weather extends Feature {
     this.entity ||= this.config.weather || entitiesOfDomain(this.hass, 'weather')[0];
   }
 
-  /** The forecast that can be subscribed to right now, undefined while the weather is unavailable. */
-  get #forecastType() {
-    const state = this.hass.states[this.entity];
-    if (!state || state.state === 'unavailable') return undefined;
-    const features = state.attributes.supported_features || 0;
-    return FORECAST_TYPES.find(([flag]) => features & flag)?.[1];
-  }
-
-  /**
-   * Home Assistant forgets the subscription when the weather goes away and refuses a new one
-   * until it is back. So subscribe again every time it returns.
-   */
   #syncSubscription() {
-    const type = this.card.isConnected ? this.#forecastType : undefined;
-    if (type === this.subscription?.type) return;
-    this.#unsubscribe();
-    if (type) this.#subscribe(type);
-  }
-
-  async #subscribe(type) {
-    const { connection } = this.hass;
-    if (!connection?.subscribeMessage) return;
-    const subscription = (this.subscription = { type });
-    try {
-      const stop = await connection.subscribeMessage(
-        (message) => {
-          if (this.subscription !== subscription) return;
-          this.forecast = message.forecast || [];
-          this.render();
-        },
-        { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: this.entity },
-      );
-      // the card may have left the page while waiting
-      if (this.subscription === subscription) subscription.stop = stop;
-      else await stop();
-    } catch (error) {
-      console.warn('wohnung-3d: forecast', error);
-      // the next change of the weather tries again
-      if (this.subscription === subscription) this.subscription = null;
-    }
-  }
-
-  async #unsubscribe() {
-    const { subscription } = this;
-    this.subscription = null;
-    try {
-      await subscription?.stop?.();
-    } catch {
-      // the connection was already closed
-    }
+    if (this.card.isConnected) this.subscription.sync(this.hass, this.entity);
   }
 
   render() {

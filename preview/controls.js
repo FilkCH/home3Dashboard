@@ -53,6 +53,7 @@ export function createControls({ card, homeAssistant, frame }) {
   function showScene(name) {
     const scene = SCENES[name];
     homeAssistant.reset();
+    card.details.close();
     card.idle.wake();
     if (card.arrange.active) card.arrange.setActive(false);
     card.roomPanel.close();

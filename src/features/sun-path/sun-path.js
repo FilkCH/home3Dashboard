@@ -213,3 +213,12 @@ export function tracePath(elevationAt) {
   }
   return { points, sunrise, sunset };
 }
+
+/** Sunrise and sunset of a day, null where the sun stays up or down. */
+export function sunTimes(date, location) {
+  const { sunrise, sunset } = tracePath(
+    (minute) => sunPosition(+atMinute(date, minute), ...location).elevation,
+  );
+  const timeOf = (minute) => (minute === null ? null : atMinute(date, minute));
+  return { sunrise: timeOf(sunrise), sunset: timeOf(sunset) };
+}

@@ -4,7 +4,7 @@ import { Feature } from '../../core/feature.js';
 const LOST_POINTER_TIME = 60000;
 const CLICK_AFTER_TOUCH = 700;
 
-/** Calms the dashboard down after a while. The first touch only wakes it. */
+/** Calms the dashboard down after a while. The first touch only wakes it, except on the handle of the details page. */
 export class Idle extends Feature {
   init() {
     this.stage = this.$('.stage');
@@ -43,7 +43,8 @@ export class Idle extends Feature {
       this.card.labels.followResize();
     }
     clearTimeout(this.timer);
-    const seconds = +this.config.idle_seconds;
+    const { details } = this.card;
+    const seconds = details.isOpen ? details.returnSeconds : +this.config.idle_seconds;
     if (seconds > 0) this.timer = setTimeout(() => this.rest(), seconds * 1000);
   }
 
@@ -53,6 +54,8 @@ export class Idle extends Feature {
       this.wake();
       return;
     }
+    this.card.details.close();
+    if (!(+this.config.idle_seconds > 0)) return;
     this.card.roomPanel.close();
     this.card.adguard.toggleMenu(false);
     this.card.sunPath.returnToNow();
@@ -70,7 +73,8 @@ export class Idle extends Feature {
       .composedPath()
       .some((node) => node.classList?.contains('adguard-menu') || node.dataset?.tool === 'adguard');
     if (!onMenu) this.card.adguard.toggleMenu(false);
-    if (!wasIdle) return;
+    const onHandle = event.composedPath().some((node) => node.classList?.contains('details-handle'));
+    if (!wasIdle || onHandle) return;
     event.stopPropagation();
     event.preventDefault();
     this.swallowedTouchAt = Date.now();
@@ -101,7 +105,8 @@ export class Idle extends Feature {
   #keyDown(event) {
     this.wake();
     if (event.key !== 'Escape') return;
-    if (!this.$('.adguard-menu').hidden) this.card.adguard.toggleMenu(false);
+    if (this.card.details.isOpen) this.card.details.back();
+    else if (!this.$('.adguard-menu').hidden) this.card.adguard.toggleMenu(false);
     else if (this.card.arrange.active) this.card.arrange.setActive(false);
     else this.card.roomPanel.close();
   }

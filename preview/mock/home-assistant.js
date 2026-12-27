@@ -1,3 +1,4 @@
+import { recordedHistory, recordedStatistics } from './history.js';
 import { applyLightService, applyScene, createLights } from './lights.js';
 import { applyMediaService, createMediaPlayers } from './media.js';
 import { createSensors } from './sensors.js';
@@ -84,17 +85,19 @@ export class MockHomeAssistant {
     return !!this.states[entity] && this.states[entity].state !== 'unavailable';
   }
 
-  async #subscribeForecast(callback, { entity_id: entity }) {
+  async #subscribeForecast(callback, { entity_id: entity, forecast_type: type }) {
     if (!this.#isAvailable(entity)) throw { code: 'invalid_entity_id', message: 'Weather entity not found' };
     const subscription = { entity };
     this.forecastSubscriptions.add(subscription);
     setTimeout(() => {
-      if (this.forecastSubscriptions.has(subscription)) callback({ forecast: createForecast() });
+      if (this.forecastSubscriptions.has(subscription)) callback({ forecast: createForecast(type) });
     }, 50);
     return () => this.forecastSubscriptions.delete(subscription);
   }
 
-  #answer({ type, key, value }) {
+  #answer({ type, key, value, ...request }) {
+    if (type === 'history/history_during_period') return recordedHistory(this.states, request);
+    if (type === 'recorder/statistics_during_period') return recordedStatistics(this.states, request);
     if (type === 'frontend/get_system_data') return { value: this.storage[key] ?? null };
     if (type === 'frontend/set_system_data') this.storage[key] = value;
     return { value: null };

@@ -43,7 +43,7 @@ export class Viewport extends Feature {
     stage.classList.toggle('compact-tools', !narrow && width < WIDE);
     stage.classList.toggle('panel-open', panelOpen);
 
-    this.obstacles = this.#findObstacles(stage);
+    this.obstacles = this.#findObstacles();
     const area = this.#freeArea(width, height, { narrow, medium, panelOpen });
     const rect = [
       area.left / width,
@@ -71,8 +71,9 @@ export class Viewport extends Feature {
     stage.style.height = height;
   }
 
-  #findObstacles(stage) {
-    const origin = stage.getBoundingClientRect();
+  #findObstacles() {
+    // not the stage, because the 3D view moves away for the details page
+    const origin = this.$('.overview').getBoundingClientRect();
     return ['.media', '.hud-top', '.air-legend', '.panel', '.corner']
       .map((selector) => this.$(selector))
       .filter((element) => element.offsetWidth)

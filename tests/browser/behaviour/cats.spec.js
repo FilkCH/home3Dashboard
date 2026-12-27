@@ -10,7 +10,6 @@ const layDown = (dashboard) =>
   dashboard.card((card) => {
     for (const cat of card.cats.cats) cat.start(cat.rest('curl', 1000));
   });
-const picture = (dashboard) => dashboard.card((card) => card.shadowRoot.querySelector('canvas').toDataURL());
 
 test('a touch wakes the cats and still does what it is meant for', async ({ dashboard }) => {
   await dashboard.open();
@@ -40,13 +39,16 @@ test('drawing only around the cats gives the same picture as drawing everything'
   await dashboard.card((card) => card.cats.playTogether('chase'));
   for (let i = 0; i < 4; i++) {
     await dashboard.wait(1.7);
-    await dashboard.card((card) => {
+    // in one go, because the clock keeps running and the sun must not move between the two pictures
+    const same = await dashboard.card((card) => {
+      const { renderer } = card.scene;
       clearTimeout(card.cats.timer);
-      card.scene.renderer.drawMoving();
+      renderer.drawMoving();
+      const small = renderer.canvas.toDataURL();
+      renderer.draw();
+      return renderer.canvas.toDataURL() === small;
     });
-    const small = await picture(dashboard);
-    await dashboard.card((card) => card.scene.renderer.draw());
-    expect((await picture(dashboard)) === small).toBe(true);
+    expect(same).toBe(true);
     await dashboard.card((card) => card.cats.connect());
   }
 });

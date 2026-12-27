@@ -5,7 +5,7 @@ import { buildScreen, findScreen } from '../../engine/models/screen.js';
 import { entitiesOfDomain, registryChanged } from '../../ha/entities.js';
 import { pictureUrl, trackOf } from '../../ha/media-player.js';
 import { paintTvPicture } from './tv-picture.js';
-import { findTvPlayers, isLit, tapAction } from './tv-player.js';
+import { controllerOf, findTvPlayers, isLit, tapAction } from './tv-player.js';
 
 /** The TV lights up the room in the colors of its picture. */
 const LIGHT_REACH = 3.4;
@@ -58,9 +58,7 @@ export class Tv extends Feature {
 
   render() {
     if (!this.scene.renderer) return;
-    this.players = this.screen
-      ? findTvPlayers(this.hass, this.home.places, this.screen.roomId, this.config.tv)
-      : [];
+    this.players = this.screen ? this.#findPlayers() : [];
     const state = this.hass.states[this.players[0]];
     const lit = isLit(state);
     const { title, subtitle } = lit ? trackOf(state) : {};
@@ -76,6 +74,17 @@ export class Tv extends Feature {
     if (key === this.lastKey) return;
     this.lastKey = key;
     this.#show(lit && paintTvPicture({ cover, title, subtitle, paused }, this.screen.aspect));
+  }
+
+  /** Works without a screen too, because the media card needs it as well. */
+  #findPlayers() {
+    const room = this.home.furniture.find((item) => item.screen)?.room;
+    return room ? findTvPlayers(this.hass, this.home.places, room, this.config.tv) : [];
+  }
+
+  /** Which player takes a command, if this one cannot do it itself: see controllerOf in tv-player.js */
+  controllerOf(player, feature) {
+    return controllerOf(this.hass, this.#findPlayers(), player, feature);
   }
 
   #show(picture) {

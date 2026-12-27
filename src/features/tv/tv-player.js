@@ -51,29 +51,36 @@ export function findTvPlayers(hass, places, roomId, configured) {
 }
 
 /**
- * What a tap on the TV does. Some players only report what is playing, and another one of the same TV
- * can pause it, for example the remote control of a Chromecast.
+ * Some players only report what is playing. Another one of the same TV can then control it,
+ * for example the remote control of a Chromecast.
+ * @param {string[]} players all players of the TV
+ * @param {string} player the one to control
+ * @param {number} feature from CAN
+ * @returns {string | null} the player that takes the command
+ */
+export function controllerOf(hass, players, player, feature) {
+  const can = (entity) => !!(hass.states[entity]?.attributes.supported_features & feature);
+  if (can(player)) return player;
+  if (!players.includes(player)) return null;
+  return players.find((entity) => isLit(hass.states[entity]) && can(entity)) || null;
+}
+
+/**
+ * What a tap on the TV does.
  * @param {string[]} players from findTvPlayers
  * @returns {{ entity: string, service: string } | null}
  */
 export function tapAction(hass, players) {
-  const shown = hass.states[players[0]];
-  if (!isLit(shown)) return null;
-  for (const entity of players) {
-    const player = hass.states[entity];
-    // pause and play follow from what the TV shows, a remote control only knows that it is "on"
-    const service = isLit(player) && tapService(shown.state, player.attributes.supported_features);
-    if (service) return { entity, service };
-  }
-  return null;
-}
-
-/** The media_player service for a tap, or null if the player does not support it. */
-function tapService(state, features) {
-  if (state === 'paused') return features & CAN.PLAY ? 'media_play' : null;
-  if (state === 'playing' || state === 'buffering') return features & CAN.PAUSE ? 'media_pause' : null;
-  // many TVs only report "on" and know themselves whether something is playing
-  return features & CAN.PAUSE && features & CAN.PLAY ? 'media_play_pause' : null;
+  const [shown] = players;
+  if (!isLit(hass.states[shown])) return null;
+  const { state } = hass.states[shown];
+  const [service, feature] = {
+    paused: ['media_play', CAN.PLAY],
+    // many TVs only report "on" and know themselves whether something is playing
+    on: ['media_play_pause', CAN.PAUSE],
+  }[state] || ['media_pause', CAN.PAUSE];
+  const entity = controllerOf(hass, players, shown, feature);
+  return entity && { entity, service };
 }
 
 /** A Chromecast is plugged into a TV. Home Assistant marks casting speakers as such. */

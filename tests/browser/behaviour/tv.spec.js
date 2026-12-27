@@ -120,7 +120,7 @@ test('a film in an app on the TV shows its poster, and a tap pauses it through t
   await dashboard.setStates({
     [remote]: {
       state: 'on',
-      attributes: { device_class: 'tv', app_name: 'com.sample.app', supported_features: 16385 },
+      attributes: { device_class: 'tv', app_name: 'com.sample.app', supported_features: 16433 },
     },
     [session]: {
       state: 'playing',
@@ -134,4 +134,28 @@ test('a film in an app on the TV shows its poster, and a tap pauses it through t
   await expect.poll(() => shownColor(dashboard)).toEqual([0, 255, 0]);
   await tapTv(dashboard);
   expect(await dashboard.lastCall()).toEqual(['media_player', 'media_pause', { entity_id: remote }]);
+
+  // the card at the bottom left uses the remote as well
+  await dashboard.setStates({ 'media_player.wohnzimmer': 'off' });
+  await expect(dashboard.$('.track b')).toHaveText('Plex (Sample app - TV)');
+  for (const [button, service] of [
+    ['play-pause', 'media_pause'],
+    ['next', 'media_next_track'],
+    ['previous', 'media_previous_track'],
+  ]) {
+    await dashboard.click(`[data-media=${button}]`);
+    expect(await dashboard.lastCall()).toEqual(['media_player', service, { entity_id: remote }]);
+  }
+  await dashboard.setStates({ [session]: 'paused' });
+  await dashboard.click('[data-media=play-pause]');
+  expect(await dashboard.lastCall()).toEqual(['media_player', 'media_play', { entity_id: remote }]);
+});
+
+test('buttons stay disabled when no player can do it', async ({ dashboard }) => {
+  await dashboard.open({ states: { [TV]: 'off' } });
+  await dashboard.setStates({
+    'media_player.wohnzimmer': { state: 'playing', attributes: { supported_features: 0 } },
+  });
+  for (const button of ['previous', 'play-pause', 'next'])
+    await expect(dashboard.$(`[data-media=${button}]`)).toBeDisabled();
 });

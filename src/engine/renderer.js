@@ -46,6 +46,10 @@ export class Renderer {
   constructor(canvas, maxPixelRatio) {
     this.canvas = canvas;
     this.maxPixelRatio = maxPixelRatio;
+    /** how much the page enlarges the canvas */
+    this.scale = 1;
+    /** share of the full resolution, lower while the view moves on a slow device */
+    this.quality = 1;
     this.gl = canvas.getContext('webgl2', {
       antialias: true,
       alpha: true,
@@ -176,7 +180,7 @@ export class Renderer {
   draw() {
     const { gl, canvas, camera, sun } = this;
     if (gl.isContextLost()) return;
-    const ratio = Math.min(this.maxPixelRatio, window.devicePixelRatio || 1);
+    const ratio = Math.min(this.maxPixelRatio, window.devicePixelRatio || 1) * this.scale * this.quality;
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
     if (!width || !height) return;

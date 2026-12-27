@@ -19,7 +19,7 @@
   align-items: baseline;
   gap: 6px;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.1;
   white-space: nowrap;
   font-feature-settings: 'tnum';
@@ -48,7 +48,7 @@
 }
 
 .sun-path p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--dim);
 }
 

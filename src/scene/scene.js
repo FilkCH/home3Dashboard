@@ -7,9 +7,12 @@ import { buildLamps } from '../engine/models/lamps.js';
 import { buildTints } from '../engine/models/house.js';
 import { insidePolygon } from '../engine/polygon.js';
 import { Renderer } from '../engine/renderer.js';
+import { MotionQuality } from './motion-quality.js';
 
 const DEFAULT_LIGHT = [255, 190, 120];
 const LIGHT_POWER = { spot: 1.5, tower: 1.5, strip: 1.5, chain: 1.5, floor: 1.5, ring: 1.6, drop: 1.5 };
+/** Waits this long after a movement before drawing sharply again, fingers often only pause. */
+const SHARPEN_DELAY = 150;
 const prefersCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Connects the home model with the renderer: lamp colors, camera movement, drawing on demand. */
@@ -29,6 +32,7 @@ export class Scene {
     /** outline of a floor -> its color and strength, shown now and aimed at */
     this.tints = new Map();
     this.cameraTarget = null;
+    this.motionQuality = new MotionQuality();
     this.frameRequest = 0;
     this.lastFrameTime = 0;
   }
@@ -44,6 +48,7 @@ export class Scene {
 
   destroy() {
     cancelAnimationFrame(this.frameRequest);
+    clearTimeout(this.sharpenTimer);
     this.frameRequest = 0;
   }
 
@@ -65,11 +70,23 @@ export class Scene {
     const lampsMoving = this.#animateLamps(elapsed);
     const tintsMoving = this.#animateTints(elapsed);
     const cameraMoving = this.#animateCamera(elapsed);
+    if (cameraMoving) this.#adaptResolution(now);
     this.renderer.draw();
     this.card.daylight.positionSun();
     this.card.labels.updatePositions();
     if (lampsMoving || tintsMoving || cameraMoving) this.requestFrame();
     else this.lastFrameTime = 0;
+  }
+
+  /** A slow device turns the view at a lower resolution, and shows it sharply once it stands still. */
+  #adaptResolution(now) {
+    this.renderer.quality = this.motionQuality.nextFrame(now);
+    clearTimeout(this.sharpenTimer);
+    if (this.renderer.quality === 1) return;
+    this.sharpenTimer = setTimeout(() => {
+      this.renderer.quality = 1;
+      this.requestFrame();
+    }, SHARPEN_DELAY);
   }
 
   /* ---- Lamps ---- */

@@ -19,7 +19,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 | `tv`              | automatic                  | Player shown on the TV in the plan, for example `media_player.tv`, a list, or `false` to keep it dark                                        |
 | `adguard`         | automatic                  | Protection switch, or `false` to hide it                                                                                                     |
 | `cards`           | none                       | Your own widgets below the clock                                                                                                             |
-| `max_dpr`         | `2`                        | Use `1` on a slow tablet                                                                                                                     |
+| `max_dpr`         | `2`                        | Sharpness of the 3D view. While it turns, slow devices lower it by themselves                                                                |
 | `height`          | fills the screen           | For example `700px`                                                                                                                          |
 
 ## Weather, climate, media, AdGuard

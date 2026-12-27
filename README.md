@@ -24,6 +24,13 @@ npm run build    # dist/wohnung-3d.js, dist/preview.html and the package to inst
 
 The browser tests need a browser once: `npx playwright install chromium`.
 
+## Release a version
+
+1. Raise `version` in `package.json` and describe the version in `CHANGELOG.md`.
+2. Once that is on `main`: GitHub > Actions > Release > Run workflow.
+
+It runs the check again and publishes `wohnung-3d.js` and `wohnung-3d-package.zip` as a GitHub release. A version can only be published once.
+
 ## Where is what?
 
 ```text

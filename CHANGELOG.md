@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 22.5.0
 
 - New: the TV in the plan shows the cover of what is playing and lights up the room in its colors. A tap pauses or resumes. Without a cover it shows the title. The option `tv` sets the player, `tv: false` keeps the TV dark.
 - Changed: the TV in the plan is about a quarter larger.

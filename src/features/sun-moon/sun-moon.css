@@ -3,7 +3,7 @@
   position: absolute;
   right: 24px;
   top: 76px;
-  width: 124px;
+  width: 155px;
   pointer-events: none;
   transition: opacity 3s;
 }
@@ -25,5 +25,5 @@
 .narrow .sun-moon {
   right: 10px;
   top: 6px;
-  width: 108px;
+  width: 135px;
 }

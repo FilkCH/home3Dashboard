@@ -1,6 +1,8 @@
 import { SLABS, MODEL_HEIGHT } from '#apartment';
 import surfaceVertex from './shaders/surface.vert.glsl?raw';
 import surfaceFragment from './shaders/surface.frag.glsl?raw';
+import screenVertex from './shaders/screen.vert.glsl?raw';
+import screenFragment from './shaders/screen.frag.glsl?raw';
 import glowVertex from './shaders/glow.vert.glsl?raw';
 import glowFragment from './shaders/glow.frag.glsl?raw';
 import { Camera } from './camera.js';
@@ -26,6 +28,13 @@ const GLOW_LAYOUT = {
     [3, 0],
     [2, 12],
     [4, 20],
+  ],
+};
+const SCREEN_LAYOUT = {
+  floats: 5,
+  attributes: [
+    [3, 0],
+    [2, 12],
   ],
 };
 /** These never change, so they are rebuilt from the floor plan after a lost WebGL context. */
@@ -61,6 +70,8 @@ export class Renderer {
     this.lightData = new Float32Array(GRID.width * GRID.depth * 4);
     /** last data of changeable models, to restore them after a lost context */
     this.models = {};
+    /** what the TV shows, null = switched off */
+    this.screenPicture = null;
     this.init();
   }
 
@@ -69,11 +80,14 @@ export class Renderer {
     const { gl } = this;
     this.buffers = {};
     this.surfaceProgram = createProgram(gl, surfaceVertex, surfaceFragment);
+    this.screenProgram = createProgram(gl, screenVertex, screenFragment);
     this.glowProgram = createProgram(gl, glowVertex, glowFragment);
     this.shadowMap = new ShadowMap(gl);
     this.lightTexture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.lightTexture);
     setTextureParameters(gl);
+    this.screenTexture = gl.createTexture();
+    this.setScreenPicture(this.screenPicture);
     for (const [name, build] of Object.entries(FIXED_MODELS)) this.#upload(name, build(), SURFACE_LAYOUT);
     for (const [name, model] of Object.entries(this.models)) this.#upload(name, model.vertices, model.layout);
     this.setLights();
@@ -89,6 +103,24 @@ export class Renderer {
   setGlow(vertices) {
     this.models.glow = { vertices, layout: GLOW_LAYOUT };
     this.#upload('glow', vertices, GLOW_LAYOUT);
+  }
+
+  setScreen(vertices) {
+    this.models.screen = { vertices, layout: SCREEN_LAYOUT };
+    this.#upload('screen', vertices, SCREEN_LAYOUT);
+  }
+
+  /** @param {HTMLCanvasElement | null} picture null switches the TV off */
+  setScreenPicture(picture) {
+    const { gl } = this;
+    this.screenPicture = picture;
+    if (!picture) return;
+    gl.bindTexture(gl.TEXTURE_2D, this.screenTexture);
+    setTextureParameters(gl);
+    // the TV is small on the map; without smaller copies its picture would flicker while turning
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    gl.generateMipmap(gl.TEXTURE_2D);
   }
 
   #upload(name, vertices, layout) {
@@ -167,6 +199,7 @@ export class Renderer {
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (this.screenPicture) this.#drawScreen();
     this.#useSurfaceProgram(sunny);
     this.#drawModel('house');
     this.#drawModel('furniture');
@@ -197,6 +230,17 @@ export class Renderer {
     gl.bindTexture(gl.TEXTURE_2D, this.shadowMap.texture);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.lightTexture);
+  }
+
+  #drawScreen() {
+    const { gl, camera } = this;
+    const uniform = (name) => gl.getUniformLocation(this.screenProgram, name);
+    gl.useProgram(this.screenProgram);
+    gl.uniformMatrix4fv(uniform('uViewProjection'), false, camera.matrix);
+    gl.uniform1i(uniform('uPicture'), 0);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.screenTexture);
+    this.#drawModel('screen');
   }
 
   #useGlowProgram() {

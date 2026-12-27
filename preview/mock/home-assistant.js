@@ -38,7 +38,10 @@ export class MockHomeAssistant {
     this.onChange(this.hass);
   }
 
-  /** @param {Record<string, string | null>} changes entity -> new state, null removes the entity */
+  /**
+   * @param {Record<string, string | object | null>} changes entity -> new state, null removes the entity,
+   *   { state, attributes } also changes some of its attributes
+   */
   setStates(changes) {
     this.states = { ...this.states };
     for (const [entity, state] of Object.entries(changes)) {
@@ -46,7 +49,13 @@ export class MockHomeAssistant {
       if (state === null) {
         this.removed[entity] = before;
         delete this.states[entity];
-      } else this.states[entity] = { ...before, state };
+      } else if (typeof state === 'object')
+        this.states[entity] = {
+          ...before,
+          ...state,
+          attributes: { ...before.attributes, ...state.attributes },
+        };
+      else this.states[entity] = { ...before, state };
     }
     // like Home Assistant, which forgets subscriptions when the integration goes away
     for (const subscription of this.forecastSubscriptions)

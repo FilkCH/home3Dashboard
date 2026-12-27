@@ -11,6 +11,19 @@ const setAll = (homeAssistant, pattern, state) => {
   homeAssistant.setStates(Object.fromEntries(entities.map((entity) => [entity, state])));
 };
 
+/** A wide picture like those of films and series. */
+const FILM_COVER = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2b1b5a"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient>
+    <rect width="640" height="360" fill="url(#sky)"/>
+    <circle cx="430" cy="205" r="62" fill="#ffe2a0"/>
+    <path d="M0 290l130-130 110 100 90-70 140 110 90-60 80 60v60H0z" fill="#1b1440"/>
+  </svg>`,
+)}`;
+const playOnTv = (attributes, state = 'playing') => ({
+  apply: ({ homeAssistant }) => homeAssistant.setStates({ 'media_player.tv': { state, attributes } }),
+});
+
 export const SCENES = {
   Now: {},
   Day: { time: '12:30' },
@@ -36,6 +49,9 @@ export const SCENES = {
   'Sensors offline': { apply: ({ homeAssistant }) => setAll(homeAssistant, /netatmo/, 'unavailable') },
   'Server offline': { apply: ({ homeAssistant }) => setAll(homeAssistant, /systemmonitor/, 'unavailable') },
   'All lights off': { time: '21:30', apply: ({ homeAssistant }) => setAll(homeAssistant, /^light\./, 'off') },
+  'TV film': { time: '20:15', ...playOnTv({ entity_picture: FILM_COVER }) },
+  'TV paused': { time: '20:15', ...playOnTv({ entity_picture: FILM_COVER }, 'paused') },
+  'TV without cover': { time: '20:15', ...playOnTv({ media_series_title: 'Sample series' }) },
   Arrange: { time: '12:30', apply: ({ card }) => card.arrange.setActive(true) },
   Phone: { size: [390, 760] },
   Portrait: { size: [800, 1180] },

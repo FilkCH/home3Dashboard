@@ -1,6 +1,6 @@
 # home3Dashboard
 
-A 3D map of our apartment as a Home Assistant dashboard. Tap a room to switch its lights; sun, shadows, weather, climate, media, AdGuard and the server are live.
+A 3D map of our apartment as a Home Assistant dashboard. Tap a room to switch its lights; sun, shadows, weather, climate, media, the TV, AdGuard and the server are live.
 
 Plain JavaScript and WebGL 2, no framework and no runtime dependencies.
 

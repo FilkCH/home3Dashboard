@@ -16,6 +16,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 | `weather`         | first weather entity       | For example `weather.home`                                                                                                                   |
 | `rooms`           | automatic                  | Fixed sensors, for example `rooms: {buero: {temperature: sensor.x, co2: sensor.y}}`                                                          |
 | `media_players`   | all                        | List of players to show                                                                                                                      |
+| `tv`              | automatic                  | Player shown on the TV in the plan, for example `media_player.tv`, a list, or `false` to keep it dark                                        |
 | `adguard`         | automatic                  | Protection switch, or `false` to hide it                                                                                                     |
 | `cards`           | none                       | Your own widgets below the clock                                                                                                             |
 | `max_dpr`         | `2`                        | Use `1` on a slow tablet                                                                                                                     |
@@ -39,6 +40,20 @@ The button with the wind symbol colors the floors: first by CO₂, then by tempe
 - **Temperature:** blue at 16 °C and below, pale at 21 °C, orange from 26 °C.
 - Rooms without a sensor turn gray. The living room and the kitchen share a floor, so with a sensor in each it shows their average.
 - The colors stay when the dashboard goes idle. Each device remembers its choice.
+
+## TV in the plan
+
+The TV shows the cover of what is playing and lights up the room in its colors. Tap it to pause or resume. Without a cover it shows the title, and without a title just a colored picture. While paused the picture is darker, with a play sign.
+
+The card looks for a Chromecast, a player of the type TV, or one with "TV" or "Fernseher" in its name. Players that belong to another room in Home Assistant are left out, and so are speakers. If it picks the wrong one, set it yourself. With several, for example the TV and the box connected to it, the one that is playing is shown:
+
+```yaml
+tv:
+  - media_player.living_room_tv
+  - media_player.apple_tv
+```
+
+A tap does not control the TV while it is off or if its player cannot be paused. With several TVs in the plan, the first one shows the picture.
 
 ## Daylight
 

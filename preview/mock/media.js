@@ -38,6 +38,8 @@ export const createMediaPlayers = () => ({
 
 /** Changed state of a player after a media_player service. */
 export function applyMediaService(player, service) {
+  if (service === 'media_play_pause')
+    return { ...player, state: player.state === 'playing' ? 'paused' : 'playing' };
   if (service === 'media_pause') return { ...player, state: 'paused' };
   if (service === 'media_play') return { ...player, state: 'playing' };
   const current = TRACKS.findIndex(([title]) => title === player.attributes.media_title);

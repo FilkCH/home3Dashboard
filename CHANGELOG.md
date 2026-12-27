@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased
+## 22.6.0
 
 - New: a button at the top right colors the rooms by CO₂ or temperature, so a stuffy room can be seen from afar. Rooms without a sensor turn gray.
 - Changed: the CO₂ dot on the room signs turns red from 1500 ppm instead of 2000, like the room colors.
+
+## 22.5.0
+
+- New: the TV in the plan shows the cover of what is playing and lights up the room in its colors. A tap pauses or resumes. Without a cover it shows the title. The option `tv` sets the player, `tv: false` keeps the TV dark.
+- Changed: the TV in the plan is about a quarter larger.
 
 ## 22.4.0
 

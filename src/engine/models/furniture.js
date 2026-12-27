@@ -15,6 +15,7 @@ const RUG = [0.42, 0.4, 0.46];
  * w, d    starting width and depth in metres
  * parts   boxes: [x0, z0, x1, z1, bottom, top, color]
  *         x and z from 0 to 1 across the piece, so it can be resized; heights in metres
+ * screen  where a TV shows its picture: [x, z0, z1, bottom, top], facing towards x = 1
  */
 export const FURNITURE_CATALOG = {
   sofa: {
@@ -136,6 +137,7 @@ export const FURNITURE_CATALOG = {
       [0, 0, 1, 1, 0.1, 0.42, WOOD],
       [0.25, 0.12, 0.36, 0.88, 0.46, 1.12, [0.05, 0.06, 0.07]],
     ],
+    screen: [0.36, 0.135, 0.865, 0.48, 1.1],
   },
   low: {
     names: { de: 'Sideboard', en: 'Sideboard' },

@@ -26,6 +26,8 @@ views:
         # Show only these players (default: all):
         # media_players:
         #   - media_player.wohnzimmer
+        # The player whose cover the TV in the plan shows (default: found by itself, false = never):
+        # tv: media_player.tv
         # Your own widgets below the clock, for example:
         # cards:
         #   - type: tile

@@ -16,6 +16,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 | `weather`         | first weather entity       | For example `weather.home`                                                                                                                   |
 | `rooms`           | automatic                  | Fixed sensors, for example `rooms: {buero: {temperature: sensor.x, co2: sensor.y}}`                                                          |
 | `media_players`   | all                        | List of players to show                                                                                                                      |
+| `tv`              | automatic                  | Player shown on the TV in the plan, for example `media_player.tv`, a list, or `false` to keep it dark                                        |
 | `adguard`         | automatic                  | Protection switch, or `false` to hide it                                                                                                     |
 | `cards`           | none                       | Your own widgets below the clock                                                                                                             |
 | `max_dpr`         | `2`                        | Use `1` on a slow tablet                                                                                                                     |
@@ -30,6 +31,20 @@ All four need their Home Assistant integration. The card finds the entities by i
 - **Kitchen, Bathroom, Bathroom 2** appear only when they have a sensor.
 - **Media:** shows what is playing or paused. With several players, tap the player name to switch.
 - **AdGuard:** 5, 30 or 60 minutes, or until you turn it back on. Timed pauses are ended by AdGuard Home itself. If only the open-ended choice appears, your Home Assistant has no `adguard.pause_protection` action yet.
+
+## TV in the plan
+
+The TV shows the cover of what is playing and lights up the room in its colors. Tap it to pause or resume. Without a cover it shows the title, and without a title just a colored picture. While paused the picture is darker, with a play sign.
+
+The card looks for a player of the type TV, or with "TV" or "Fernseher" in its name, in the room where the TV stands. If it picks the wrong one, set it yourself. With several, for example the TV and the box connected to it, the one that is playing is shown:
+
+```yaml
+tv:
+  - media_player.living_room_tv
+  - media_player.apple_tv
+```
+
+A tap does not control the TV while it is off or if its player cannot be paused. With several TVs in the plan, the first one shows the picture.
 
 ## Daylight
 

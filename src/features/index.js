@@ -17,6 +17,7 @@ import { Server } from './server/server.js';
 import { SunMoon } from './sun-moon/sun-moon.js';
 import { SunPath } from './sun-path/sun-path.js';
 import { Toolbar } from './toolbar/toolbar.js';
+import { Tv } from './tv/tv.js';
 import { Viewport } from './viewport/viewport.js';
 import { Weather } from './weather/weather.js';
 import { WeatherEffects } from './weather-effects/weather-effects.js';
@@ -43,6 +44,7 @@ export const FEATURES = {
   server: Server,
   alarm: Alarm,
   media: Media,
+  tv: Tv,
   adguard: AdGuard,
   lights: Lights,
   clock: Clock,

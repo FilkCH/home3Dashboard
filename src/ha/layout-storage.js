@@ -3,17 +3,22 @@ import { readLocal, writeLocal } from '../core/local-store.js';
 const KEY = 'wohnung3d_layout';
 
 /**
- * Loads the arrangement: for all users, for this user, or from this browser, in that order.
- * @returns {Promise<object | null>}
+ * Loads the arrangement from Home Assistant: for all users or for this user, in that order.
+ * @returns {Promise<{ scope: 'system' | 'user', layout: object } | null>}
  */
-export async function loadLayout(hass) {
+export async function loadSharedLayout(hass) {
   for (const scope of ['system', 'user'])
     try {
       const result = await hass.callWS({ type: `frontend/get_${scope}_data`, key: KEY });
-      if (result?.value) return result.value;
+      if (result?.value) return { scope, layout: result.value };
     } catch {
       // older Home Assistant versions do not know every scope
     }
+  return null;
+}
+
+/** The copy in this browser. @returns {object | null} */
+export function loadLocalLayout() {
   try {
     return JSON.parse(readLocal(KEY));
   } catch {

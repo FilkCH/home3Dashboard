@@ -3,6 +3,7 @@
 ## Unreleased
 
 - New: a button at the top right colors the rooms by CO₂ or temperature, so a stuffy room can be seen from afar. Rooms without a sensor turn gray.
+- Changed: the CO₂ dot on the room signs turns red from 1500 ppm instead of 2000, like the room colors.
 
 ## 22.4.0
 

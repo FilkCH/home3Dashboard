@@ -16,6 +16,12 @@ test('fresh air is green, stale air red', () => {
   assert.ok(staleRed > staleGreen);
 });
 
+test('CO₂ is yellow at 1000 ppm and red from 1500', () => {
+  assert.deepEqual(colorFor('co2', 1000), [255, 200, 48]);
+  assert.deepEqual(colorFor('co2', 1500), [240, 56, 48]);
+  assert.deepEqual(colorFor('co2', 1800), [240, 56, 48]);
+});
+
 test('cold is blue, warm is orange', () => {
   const [coldRed, , coldBlue] = colorFor('temperature', 17);
   const [warmRed, , warmBlue] = colorFor('temperature', 25);

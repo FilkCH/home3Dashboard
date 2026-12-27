@@ -26,7 +26,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 All four need their Home Assistant integration. The card finds the entities by itself.
 
 - **Weather:** the first `weather.*` entity, today plus five days.
-- **Temperature and CO2:** Netatmo sensors first, matched by the area in Home Assistant, then by name. The Netatmo outdoor module goes to the balcony. To correct a match, open arrange mode, choose the room and pick the sensor. CO2 dot: green up to 1000 ppm, yellow above, red above 2000.
+- **Temperature and CO2:** Netatmo sensors first, matched by the area in Home Assistant, then by name. The Netatmo outdoor module goes to the balcony. To correct a match, open arrange mode, choose the room and pick the sensor. CO2 dot: green below 1000 ppm, yellow from 1000, red from 1500.
 - **Kitchen, Bathroom, Bathroom 2** appear only when they have a sensor.
 - **Media:** shows what is playing or paused. With several players, tap the player name to switch.
 - **AdGuard:** 5, 30 or 60 minutes, or until you turn it back on. Timed pauses are ended by AdGuard Home itself. If only the open-ended choice appears, your Home Assistant has no `adguard.pause_protection` action yet.
@@ -35,7 +35,7 @@ All four need their Home Assistant integration. The card finds the entities by i
 
 The button with the wind symbol colors the floors: first by CO₂, then by temperature, then off. It needs at least one climate sensor.
 
-- **CO₂:** green up to 600 ppm, yellow around 1300, red from 2000.
+- **CO₂:** green up to 600 ppm, yellow at 1000, red from 1500.
 - **Temperature:** blue at 16 °C and below, pale at 21 °C, orange from 26 °C.
 - Rooms without a sensor turn gray. The living room and the kitchen share a floor, so with a sensor in each it shows their average.
 - The colors stay when the dashboard goes idle. Each device remembers its choice.

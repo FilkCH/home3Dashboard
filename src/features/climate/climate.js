@@ -4,7 +4,7 @@ import { numericState, registryChanged } from '../../ha/entities.js';
 import { findSensors, sensorsOfKind } from './sensor-matching.js';
 
 const CO2_WARNING = 1000;
-const CO2_BAD = 2000;
+const CO2_BAD = 1500;
 
 /** Temperature, CO₂ and humidity per room. */
 export class Climate extends Feature {
@@ -50,7 +50,7 @@ export class Climate extends Feature {
       temperature: degrees === null ? null : `${format.number(degrees, 1)}°`,
       co2: ppm === null ? null : `${format.number(ppm)} ppm`,
       humidity: percent === null ? null : `${format.number(percent)} %`,
-      air: ppm === null ? '' : +ppm > CO2_BAD ? 'bad' : +ppm > CO2_WARNING ? 'mid' : 'good',
+      air: ppm === null ? '' : +ppm >= CO2_BAD ? 'bad' : +ppm >= CO2_WARNING ? 'mid' : 'good',
     };
   }
 

@@ -38,6 +38,20 @@ test('floors follow their sensors and stay neutral without one', async ({ dashbo
   expect(isNeutral(await floorColor(dashboard, 'flur'))).toBe(true);
 });
 
+test('the dot on the sign changes at the same values as the floor', async ({ dashboard }) => {
+  await dashboard.open();
+  const dot = dashboard.label('Schlafzimmer').locator('.status');
+  for (const [ppm, level] of [
+    ['999', 'good'],
+    ['1000', 'mid'],
+    ['1499', 'mid'],
+    ['1500', 'bad'],
+  ]) {
+    await dashboard.setStates({ 'sensor.netatmo_schlafzimmer_carbon_dioxide': ppm });
+    await expect(dot).toHaveClass(new RegExp(`level-${level}`));
+  }
+});
+
 test('stays on when idle and after a reload', async ({ dashboard, page }) => {
   await dashboard.open({ config: { idle_seconds: 10 } });
   await dashboard.click(BUTTON);

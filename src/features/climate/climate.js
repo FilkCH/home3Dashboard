@@ -34,6 +34,12 @@ export class Climate extends Feature {
     this.render();
   }
 
+  /** @param {'temperature' | 'co2' | 'humidity'} kind @returns {number | null} */
+  numberOf(placeId, kind) {
+    const state = numericState(this.hass, this.sensors[placeId]?.[kind]);
+    return state && +state.state;
+  }
+
   /** Values of a place as text, null where there is no sensor or no value. */
   readingOf(placeId) {
     const { format } = this.card;
@@ -65,6 +71,7 @@ export class Climate extends Feature {
       }
       if (!place.group) label.hidden = !html;
     }
+    this.card.airView.render();
     this.scene.requestFrame();
   }
 

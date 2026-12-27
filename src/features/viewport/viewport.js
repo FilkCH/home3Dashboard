@@ -73,7 +73,7 @@ export class Viewport extends Feature {
 
   #findObstacles(stage) {
     const origin = stage.getBoundingClientRect();
-    return ['.media', '.hud-top', '.panel', '.corner']
+    return ['.media', '.hud-top', '.air-legend', '.panel', '.corner']
       .map((selector) => this.$(selector))
       .filter((element) => element.offsetWidth)
       .map((element) => {

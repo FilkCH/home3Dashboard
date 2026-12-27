@@ -1,8 +1,10 @@
 import { MODEL_HEIGHT } from '#apartment';
 import { kelvinToRgb, toLinear } from '../core/color.js';
+import { mix } from '../core/math.js';
 import { bakeLight } from '../engine/light-grid.js';
 import { buildFurniture } from '../engine/models/furniture.js';
 import { buildLamps } from '../engine/models/lamps.js';
+import { buildTints } from '../engine/models/house.js';
 import { insidePolygon } from '../engine/polygon.js';
 import { Renderer } from '../engine/renderer.js';
 
@@ -24,6 +26,8 @@ export class Scene {
     /** lamp id -> which floor cells it lights */
     this.lightMaps = {};
     this.lightsChanged = false;
+    /** outline of a floor -> its color and strength, shown now and aimed at */
+    this.tints = new Map();
     this.cameraTarget = null;
     this.frameRequest = 0;
     this.lastFrameTime = 0;
@@ -59,11 +63,12 @@ export class Scene {
     const elapsed = Math.min(60, now - (this.lastFrameTime || now - 16));
     this.lastFrameTime = now;
     const lampsMoving = this.#animateLamps(elapsed);
+    const tintsMoving = this.#animateTints(elapsed);
     const cameraMoving = this.#animateCamera(elapsed);
     this.renderer.draw();
     this.card.daylight.positionSun();
     this.card.labels.updatePositions();
-    if (lampsMoving || cameraMoving) this.requestFrame();
+    if (lampsMoving || tintsMoving || cameraMoving) this.requestFrame();
     else this.lastFrameTime = 0;
   }
 
@@ -130,6 +135,39 @@ export class Scene {
       ...this.card.daylight.lights,
     ]);
     this.lightsChanged = false;
+  }
+
+  /**
+   * Colors floors, softly fading from what is shown now. Floors that are not in the list lose their color.
+   * @param {{ outline: number[][], color: number[] }[]} tints rgb from 0 to 255
+   */
+  setTints(tints) {
+    for (const tint of this.tints.values()) tint.targetStrength = 0;
+    for (const { outline, color } of tints) {
+      const shown = this.tints.get(outline) || { outline, color, strength: 0 };
+      this.tints.set(outline, { ...shown, targetColor: color, targetStrength: 1 });
+    }
+    this.requestFrame();
+  }
+
+  #animateTints(elapsed) {
+    const pace = prefersCalm() ? 1 : 1 - Math.exp(-elapsed / 170);
+    let changed = false;
+    let moving = false;
+    for (const tint of this.tints.values()) {
+      const target = [...tint.targetColor, tint.targetStrength * 255];
+      const current = [...tint.color, tint.strength * 255];
+      if (current.every((v, i) => v === target[i])) continue;
+      changed = true;
+      const close = current.every((v, i) => Math.abs(target[i] - v) < 1);
+      const next = close ? target : mix(current, target, pace);
+      tint.color = next.slice(0, 3);
+      tint.strength = next[3] / 255;
+      if (!close) moving = true;
+      if (!tint.strength && !tint.targetStrength) this.tints.delete(tint.outline);
+    }
+    if (changed) this.renderer.setModel('tints', buildTints(this.tints.values()));
+    return moving;
   }
 
   /** Rebuilds furniture and light after a change of the arrangement. */

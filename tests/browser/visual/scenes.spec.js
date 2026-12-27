@@ -38,6 +38,14 @@ const SCENES = {
   idle: { config: { idle_seconds: 10 }, prepare: (d) => d.wait(12) },
   'idle-night': { time: '2026-12-27T01:00:00', config: { idle_seconds: 10 }, prepare: (d) => d.wait(12) },
   alarm: { prepare: (d) => d.setStates({ 'sensor.systemmonitor_disk_free_srv_storage': '40' }) },
+  'air-co2': { prepare: (d) => d.click('[data-tool=air]') },
+  'air-temperature': {
+    time: '2026-12-26T22:00:00',
+    prepare: async (d) => {
+      await d.click('[data-tool=air]');
+      await d.click('[data-tool=air]');
+    },
+  },
   german: { config: { language: 'de' } },
   phone: { viewport: phone },
   'phone-room-panel': { viewport: phone, prepare: openRoom },

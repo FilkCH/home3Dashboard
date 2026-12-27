@@ -23,6 +23,12 @@ export const SCENES = {
   Storm: { time: '19:00', weather: 'lightning-rainy' },
   Idle: { time: '12:30', apply: ({ card }) => card.idle.rest() },
   'Idle at night': { time: '01:00', weather: 'clear-night', apply: ({ card }) => card.idle.rest() },
+  'Air CO₂': { time: '12:30', apply: ({ card }) => card.airView.show('co2') },
+  'Air temperature': {
+    time: '21:30',
+    weather: 'clear-night',
+    apply: ({ card }) => card.airView.show('temperature'),
+  },
   Alarm: {
     apply: ({ homeAssistant }) =>
       homeAssistant.setStates({ 'sensor.systemmonitor_disk_free_srv_storage': '40' }),

@@ -31,6 +31,15 @@ All four need their Home Assistant integration. The card finds the entities by i
 - **Media:** shows what is playing or paused. With several players, tap the player name to switch.
 - **AdGuard:** 5, 30 or 60 minutes, or until you turn it back on. Timed pauses are ended by AdGuard Home itself. If only the open-ended choice appears, your Home Assistant has no `adguard.pause_protection` action yet.
 
+## Room colors
+
+The button with the wind symbol colors the floors: first by CO₂, then by temperature, then off. It needs at least one climate sensor.
+
+- **CO₂:** green up to 600 ppm, yellow around 1300, red from 2000.
+- **Temperature:** blue at 16 °C and below, pale at 21 °C, orange from 26 °C.
+- Rooms without a sensor turn gray. The living room and the kitchen share a floor, so with a sensor in each it shows their average.
+- The colors stay when the dashboard goes idle. Each device remembers its choice.
+
 ## Daylight
 
 The card calculates the sun from the location set in Home Assistant (Settings > System > General) and the clock of the device. The balcony faces south. The balcony above it, same shape, blocks high sun but is never drawn. Cloudy or rainy weather softens the direct sun.

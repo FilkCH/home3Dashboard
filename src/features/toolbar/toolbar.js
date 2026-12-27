@@ -5,6 +5,7 @@ export class Toolbar extends Feature {
   init() {
     const actions = {
       off: () => this.card.lights.allOff(),
+      air: () => this.card.airView.next(),
       view: () => {
         this.card.roomPanel.close();
         this.scene.resetCamera();

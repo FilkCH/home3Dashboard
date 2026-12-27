@@ -16,6 +16,7 @@ import {
   WINDOWS,
 } from '#apartment';
 import { MATERIAL, Mesh } from '../mesh.js';
+import { triangulate } from '../polygon.js';
 
 const WALL = [0.52, 0.56, 0.62];
 const FRAME = [0.2, 0.23, 0.27];
@@ -29,6 +30,7 @@ const FLOOR_COLORS = {
 };
 const SILL_HEIGHT = 0.3;
 const LINTEL_HEIGHT = 2.2;
+const TINT_HEIGHT = 0.02;
 
 const isVertical = ([x0, z0, x1, z1]) => z1 - z0 > x1 - x0;
 
@@ -88,6 +90,27 @@ export function buildHouse() {
   for (const rail of RAILING) mesh.slab(...rail, 0.05, 0.72, 0.76, METAL);
   for (const [x, z] of POSTS) boxAround(mesh, x, z, 0.05, 0, MODEL_HEIGHT, METAL);
   for (const [a, b, c, d, y0, y1, color] of BUILT_INS) mesh.box(a, b, c, d, y0, y1, color);
+  return mesh.vertices;
+}
+
+/**
+ * Colors on the floors, just above rugs and below everything else.
+ * @param {Iterable<{ outline: number[][], color: number[], strength: number }>} tints rgb from 0 to 255
+ */
+export function buildTints(tints) {
+  const mesh = new Mesh();
+  for (const { outline, color, strength } of tints)
+    for (const triangle of triangulate(outline))
+      for (const i of triangle) {
+        const [x, z] = outline[i];
+        // always flat, so the length of the normal is free to carry the strength
+        mesh.vertex(
+          [x, TINT_HEIGHT, z],
+          [0, strength, 0],
+          color.map((v) => v / 255),
+          MATERIAL.TINT,
+        );
+      }
   return mesh.vertices;
 }
 

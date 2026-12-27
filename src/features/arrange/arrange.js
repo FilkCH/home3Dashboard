@@ -106,6 +106,7 @@ export class Arrange extends Feature {
 
   #commit() {
     this.scene.rebuild();
+    this.card.airView.render(); // rooms may have swapped their floors
     this.save();
   }
 

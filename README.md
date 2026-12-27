@@ -18,7 +18,7 @@ npm run build    # dist/wohnung-3d.js, dist/preview.html and the package to inst
 | ---------------------- | --------------------------------------------------------------------------------- |
 | `npm test`             | Unit tests, less than a second                                                    |
 | `npm run test:browser` | Uses the built card like a person would, about a minute                           |
-| `npm run compare`      | Pictures of 21 situations, before and after your change (against the last commit) |
+| `npm run compare`      | Pictures of 23 situations, before and after your change (against the last commit) |
 | `npm run format`       | Formats all files                                                                 |
 | `npm run check`        | Everything GitHub checks as well                                                  |
 

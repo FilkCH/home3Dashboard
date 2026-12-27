@@ -57,6 +57,8 @@ export default {
     none: 'Keiner',
   },
 
+  airView: { label: 'Raumfarben', off: 'aus' },
+
   media: {
     previous: 'Zurück',
     next: 'Weiter',

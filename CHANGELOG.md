@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New: a button at the top right colors the rooms by CO₂ or temperature, so a stuffy room can be seen from afar. Rooms without a sensor turn gray.
+
 ## 22.4.0
 
 - Changed: at night the screen gets half as bright instead of near black. The home, the weather and its background stay visible. `dim: 0.95` under `night` brings back the near-black screen.

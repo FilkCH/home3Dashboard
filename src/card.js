@@ -144,12 +144,14 @@ export class HomeCard extends HTMLElement {
             </div>
             <div class="weather"></div>
           </div>
+          <div class="air-legend" hidden></div>
           <div class="widgets"></div>
         </div>
         <div class="media" hidden></div>
         <div class="tools">
           <button data-tool="adguard" hidden aria-haspopup="true">${icon('shield')}<span></span></button>
           <button data-tool="off" aria-label="${tools.allOff}">${icon('off')}<span>${tools.allOff}</span></button>
+          <button data-tool="air" hidden>${icon('air')}</button>
           <button data-tool="view" aria-label="${tools.resetView}">${icon('view')}</button>
           <button data-tool="arrange" aria-label="${tools.arrange}">${icon('arrange')}</button>
         </div>

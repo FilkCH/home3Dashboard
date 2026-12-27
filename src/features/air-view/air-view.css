@@ -1,0 +1,37 @@
+.air-legend {
+  width: 230px;
+  margin-top: 14px;
+  padding: 9px 12px 8px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 5px 0;
+  border-radius: 10px;
+  background: rgba(11, 23, 39, 0.62);
+  font-size: 13px;
+  line-height: 1.2;
+  font-feature-settings: 'tnum';
+}
+
+.air-legend b,
+.air-legend i {
+  grid-column: 1 / -1;
+}
+
+.air-legend b {
+  font-size: 14px;
+}
+
+.air-legend i {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.tools [data-tool='air'].is-on {
+  background: rgba(233, 238, 242, 0.92);
+  color: #132234;
+}
+
+.near-black.idle .air-legend {
+  visibility: hidden;
+}

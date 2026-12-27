@@ -79,7 +79,7 @@ export class Renderer {
     this.setLights();
   }
 
-  /** @param {'furniture' | 'lamps'} name @param {number[]} vertices */
+  /** @param {'furniture' | 'lamps' | 'tints'} name @param {number[]} vertices */
   setModel(name, vertices) {
     this.models[name] = { vertices, layout: SURFACE_LAYOUT };
     this.#upload(name, vertices, SURFACE_LAYOUT);
@@ -172,6 +172,7 @@ export class Renderer {
     this.#drawModel('furniture');
     this.#drawModel('lamps');
     gl.depthMask(false);
+    this.#drawModel('tints');
     this.#drawModel('glass');
     this.#useGlowProgram();
     this.#drawModel('glow');

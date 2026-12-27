@@ -9,6 +9,7 @@ const float DECKING = 3.0;
 const float GROUND = 4.0;
 const float GLASS = 5.0;
 const float WALL_CAP = 6.0;
+const float TINT = 8.0;
 const float GLOWING = 9.0;
 
 in vec3 vPosition;
@@ -82,8 +83,17 @@ void main() {
     return;
   }
 
-  vec3 albedo = vColor * floorPattern();
   vec4 lamps = texture(uLightMap, (vPosition.xz + normal.xz * 0.14 - uGrid.xy) / uGrid.zw);
+
+  if (is(TINT)) {
+    // only the brightness of the light counts, or a colored lamp would falsify the color
+    float light = dot(uAmbient * 1.5 + lamps.rgb, vec3(0.3, 0.6, 0.1));
+    float alpha = vNormal.y * 0.74;
+    outColor = vec4(vColor * mix(0.62, 1.0, 1.0 - exp(-light * 3.0)) * alpha, alpha);
+    return;
+  }
+
+  vec3 albedo = vColor * floorPattern();
   bool facesUp = normal.y >= 0.5;
   float occlusion = facesUp && vPosition.y < 0.06 ? 1.0 - 0.75 * lamps.a : 1.0;
   float heightFade = facesUp ? 1.0 : mix(1.15, 0.5, clamp(vPosition.y / 1.25, 0.0, 1.0));

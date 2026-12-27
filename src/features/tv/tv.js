@@ -5,7 +5,7 @@ import { buildScreen, findScreen } from '../../engine/models/screen.js';
 import { entitiesOfDomain, registryChanged } from '../../ha/entities.js';
 import { pictureUrl, trackOf } from '../../ha/media-player.js';
 import { paintTvPicture } from './tv-picture.js';
-import { findTvPlayer, isLit, tapService } from './tv-player.js';
+import { controllerOf, findTvPlayers, isLit, tapAction } from './tv-player.js';
 
 /** The TV lights up the room in the colors of its picture. */
 const LIGHT_REACH = 3.4;
@@ -19,7 +19,8 @@ export class Tv extends Feature {
     super(card);
     /** light source for the renderer: [{ map, color }] */
     this.lights = [];
-    this.player = null;
+    /** players of the TV, the shown one first */
+    this.players = [];
     /** where the screen is, null without a TV in the plan */
     this.screen = null;
     /** last loaded cover: { url, image }, image is null if it could not be loaded */
@@ -57,9 +58,8 @@ export class Tv extends Feature {
 
   render() {
     if (!this.scene.renderer) return;
-    const room = this.screen && this.home.place(this.screen.roomId);
-    this.player = this.screen && findTvPlayer(this.hass, room, this.config.tv);
-    const state = this.hass.states[this.player];
+    this.players = this.screen ? this.#findPlayers() : [];
+    const state = this.hass.states[this.players[0]];
     const lit = isLit(state);
     const { title, subtitle } = lit ? trackOf(state) : {};
     const url = lit ? this.#coverUrl(state) : null;
@@ -74,6 +74,17 @@ export class Tv extends Feature {
     if (key === this.lastKey) return;
     this.lastKey = key;
     this.#show(lit && paintTvPicture({ cover, title, subtitle, paused }, this.screen.aspect));
+  }
+
+  /** Works without a screen too, because the media card needs it as well. */
+  #findPlayers() {
+    const room = this.home.furniture.find((item) => item.screen)?.room;
+    return room ? findTvPlayers(this.hass, this.home.places, room, this.config.tv) : [];
+  }
+
+  /** Which player takes a command, if this one cannot do it itself: see controllerOf in tv-player.js */
+  controllerOf(player, feature) {
+    return controllerOf(this.hass, this.#findPlayers(), player, feature);
   }
 
   #show(picture) {
@@ -109,10 +120,9 @@ export class Tv extends Feature {
    * @returns {boolean} false if the tap was not meant for the TV
    */
   tap(x, y) {
-    const state = this.hass.states[this.player];
-    const service = isLit(state) && this.#isAt(x, y) && tapService(state);
-    if (!service) return false;
-    this.hass.callService('media_player', service, { entity_id: this.player });
+    const action = this.screen && this.#isAt(x, y) && tapAction(this.hass, this.players);
+    if (!action) return false;
+    this.hass.callService('media_player', action.service, { entity_id: action.entity });
     return true;
   }
 

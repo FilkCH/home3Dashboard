@@ -45,13 +45,18 @@ The button with the wind symbol colors the floors: first by CO₂, then by tempe
 
 The TV shows the cover of what is playing and lights up the room in its colors. Tap it to pause or resume. Without a cover it shows the title, and without a title just a colored picture. While paused the picture is darker, with a play sign.
 
-The card looks for a Chromecast, a player of the type TV, or one with "TV" or "Fernseher" in its name. Players that belong to another room in Home Assistant are left out, and so are speakers. If it picks the wrong one, set it yourself. With several, for example the TV and the box connected to it, the one that is playing is shown:
+The card looks for a Chromecast, a player of the type TV, or one with "TV" or "Fernseher" in its name. Speakers are left out, and so are players in another room of the plan. If it picks the wrong one, set it yourself. With several, for example the TV and the box connected to it, the one that is playing is shown:
 
 ```yaml
 tv:
   - media_player.living_room_tv
   - media_player.apple_tv
 ```
+
+**Apps on the TV itself:** Google Cast only reports what is cast from a phone. For films and series that run in an app on the TV or Chromecast, add these integrations in Home Assistant:
+
+- **Plex, Jellyfin or Emby**, whichever server the film comes from: poster, title, playing or paused. The card recognizes the player when its name contains the name of the Chromecast, for example "Plex (Plezy - Living room)". It also does when the app is open on the TV, according to Android TV Remote, and nothing else is playing from the server.
+- **Android TV Remote:** lets a tap and the buttons at the bottom left control the film when the player above cannot. It does not know what is playing, so apps like YouTube appear with their name. On the home screen the TV stays dark.
 
 A tap does not control the TV while it is off or if its player cannot be paused. With several TVs in the plan, the first one shows the picture.
 

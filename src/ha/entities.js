@@ -6,6 +6,16 @@ export function areaOf(hass, entity) {
   return entry?.area_id || hass.devices?.[entry?.device_id]?.area_id || null;
 }
 
+/** Area in Home Assistant that belongs to a place in the plan: that of its lights, or one with the same name. */
+export function areaOfPlace(hass, place) {
+  const sameName = (area) => area.name === place.name || place.matches?.test(area.name);
+  return (
+    (place.group && areaOf(hass, place.group)) ||
+    Object.values(hass.areas || {}).find(sameName)?.area_id ||
+    null
+  );
+}
+
 export function deviceOf(hass, entity) {
   return hass.devices?.[hass.entities?.[entity]?.device_id];
 }

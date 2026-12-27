@@ -47,14 +47,24 @@ export class Media extends Feature {
       return;
     }
     this.selected = player;
-    const { state, attributes } = this.hass.states[player];
-    const canPause = attributes.supported_features & CAN.PAUSE;
-    const service = {
-      previous: 'media_previous_track',
-      next: 'media_next_track',
-      'play-pause': state === 'paused' ? 'media_play' : canPause ? 'media_pause' : 'media_stop',
-    }[action];
-    this.hass.callService('media_player', service, { entity_id: player });
+    const { service, entity } = this.#commands(player)[action];
+    if (entity) this.hass.callService('media_player', service, { entity_id: entity });
+  }
+
+  /** What each button does. Without an entity it is disabled. */
+  #commands(player) {
+    const command = (service, feature) => ({ service, entity: this.card.tv.controllerOf(player, feature) });
+    const pause = command('media_pause', CAN.PAUSE);
+    return {
+      previous: command('media_previous_track', CAN.PREVIOUS),
+      next: command('media_next_track', CAN.NEXT),
+      'play-pause':
+        this.hass.states[player].state === 'paused'
+          ? command('media_play', CAN.PLAY)
+          : pause.entity
+            ? pause
+            : command('media_stop', CAN.STOP),
+    };
   }
 
   render() {
@@ -71,7 +81,7 @@ export class Media extends Feature {
   #renderPlayer(element, player, players) {
     const { media: text } = this.text;
     const { state, attributes } = this.hass.states[player];
-    const features = attributes.supported_features || 0;
+    const commands = this.#commands(player);
     const playing = state !== 'paused';
     const name = escapeHtml(attributes.friendly_name || player);
     const track = trackOf(this.hass.states[player]);
@@ -86,21 +96,17 @@ export class Media extends Feature {
         </button>`;
     else if (title !== name) device = `<span>${name}</span>`;
 
-    const button = (action, iconName, label, enabled) =>
-      `<button data-media="${action}" aria-label="${label}"${enabled ? '' : ' disabled'}>${icon(iconName)}</button>`;
+    const button = (action, iconName, label) =>
+      `<button data-media="${action}" aria-label="${label}"${commands[action].entity ? '' : ' disabled'}>${icon(iconName)}</button>`;
     const html = `
       <div class="track">
         ${cover ? `<img alt="" src="${cover}">` : ''}
         <div><b>${title}</b>${subtitle ? `<span>${subtitle}</span>` : ''}${device}</div>
       </div>
       <div class="media-buttons">
-        ${button('previous', 'previous', text.previous, features & CAN.PREVIOUS)}
-        ${
-          playing
-            ? button('play-pause', 'pause', text.pause, features & (CAN.PAUSE | CAN.STOP))
-            : button('play-pause', 'play', text.play, features & CAN.PLAY)
-        }
-        ${button('next', 'next', text.next, features & CAN.NEXT)}
+        ${button('previous', 'previous', text.previous)}
+        ${playing ? button('play-pause', 'pause', text.pause) : button('play-pause', 'play', text.play)}
+        ${button('next', 'next', text.next)}
       </div>`;
     if (this.lastHtml === html) return;
     this.lastHtml = html;

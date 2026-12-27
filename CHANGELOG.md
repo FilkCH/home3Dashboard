@@ -1,5 +1,10 @@
 # Changelog
 
+## 22.7.0
+
+- New: films and series that run in an app on the TV itself appear on the TV in the plan with poster and title, through the Plex, Jellyfin or Emby integration. With the Android TV Remote integration, a tap and the buttons at the bottom left control them, and other apps like YouTube appear with their name.
+- Fixed: the TV in the plan stayed dark when its room has another name in Home Assistant.
+
 ## 22.6.0
 
 - New: a button at the top right colors the rooms by CO₂ or temperature, so a stuffy room can be seen from afar. Rooms without a sensor turn gray.

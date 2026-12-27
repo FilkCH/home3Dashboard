@@ -40,6 +40,7 @@ export class RoomPanel extends Feature {
   }
 
   open(roomId) {
+    this.card.vacuum.close();
     this.roomId = roomId;
     this.lampId = null;
     this.structure = null;

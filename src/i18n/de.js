@@ -65,6 +65,36 @@ export default {
     nextPlayer: 'Nächstes Gerät',
   },
 
+  vacuum: {
+    title: 'Saugroboter',
+    status: 'Status',
+    battery: 'Akku',
+    rooms: 'Räume',
+    room: 'Raum des Saugroboters',
+    hint: 'Räume hier oder auf der Karte antippen.',
+    noRooms:
+      'Der Saugroboter meldet keine Räume, die zu dieser Wohnung passen. Im Einrichten-Modus zuordnen.',
+    notAssigned: 'Der Saugroboter kennt diesen Raum nicht. Im Einrichten-Modus zuordnen.',
+    now: 'jetzt',
+    queued: 'folgt',
+    cleanAll: 'Alles reinigen',
+    cleanRooms: (count) => (count === 1 ? '1 Raum reinigen' : `${count} Räume reinigen`),
+    pause: 'Pause',
+    resume: 'Fortsetzen',
+    dock: 'Zur Station',
+    failed: (reason) => `Das hat nicht geklappt. ${reason}`.trim(),
+    washing: 'Wäscht den Mopp',
+    states: {
+      cleaning: 'Reinigt',
+      docked: 'An der Station',
+      idle: 'Wartet',
+      paused: 'Pausiert',
+      returning: 'Fährt zurück',
+      error: 'Braucht Hilfe',
+      unavailable: 'Nicht erreichbar',
+    },
+  },
+
   adguard: {
     on: 'AdGuard aktiv',
     paused: 'AdGuard pausiert',

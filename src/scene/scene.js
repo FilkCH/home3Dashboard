@@ -63,6 +63,7 @@ export class Scene {
     this.renderer.draw();
     this.card.daylight.positionSun();
     this.card.labels.updatePositions();
+    this.card.vacuum.updateMarkerPosition();
     if (lampsMoving || cameraMoving) this.requestFrame();
     else this.lastFrameTime = 0;
   }
@@ -140,6 +141,7 @@ export class Scene {
 
   updateFurniture() {
     this.renderer?.setModel('furniture', buildFurniture(this.home));
+    this.card.vacuum.layoutChanged();
   }
 
   /** Redraws after one item moved. */

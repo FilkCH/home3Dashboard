@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New: robot vacuum. The plan shows the room it cleans, and you can tap rooms to send it there. Needs a vacuum in Home Assistant, see [options](docs/options.md#robot-vacuum); without one nothing changes.
+- New: vacuum station in the furniture catalog.
+
 ## 22.4.0
 
 - Changed: at night the screen gets half as bright instead of near black. The home, the weather and its background stay visible. `dim: 0.95` under `night` brings back the near-black screen.

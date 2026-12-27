@@ -37,7 +37,7 @@ export class Viewport extends Feature {
 
     const narrow = width < NARROW;
     const medium = !narrow && width < MEDIUM;
-    const panelOpen = !!this.card.roomPanel.roomId && !this.card.arrange.active;
+    const panelOpen = (!!this.card.roomPanel.roomId || this.card.vacuum.opened) && !this.card.arrange.active;
     stage.classList.toggle('narrow', narrow);
     stage.classList.toggle('medium', medium);
     stage.classList.toggle('compact-tools', !narrow && width < WIDE);
@@ -73,7 +73,7 @@ export class Viewport extends Feature {
 
   #findObstacles(stage) {
     const origin = stage.getBoundingClientRect();
-    return ['.media', '.hud-top', '.panel', '.corner']
+    return ['.media', '.hud-top', '.panel', '.vacuum-panel', '.corner']
       .map((selector) => this.$(selector))
       .filter((element) => element.offsetWidth)
       .map((element) => {

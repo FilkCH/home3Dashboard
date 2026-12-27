@@ -30,6 +30,17 @@ export const SCENES = {
   'Sensors offline': { apply: ({ homeAssistant }) => setAll(homeAssistant, /netatmo/, 'unavailable') },
   'Server offline': { apply: ({ homeAssistant }) => setAll(homeAssistant, /systemmonitor/, 'unavailable') },
   'All lights off': { time: '21:30', apply: ({ homeAssistant }) => setAll(homeAssistant, /^light\./, 'off') },
+  Vacuum: {
+    time: '12:30',
+    apply: ({ homeAssistant }) => homeAssistant.addVacuum().clean([3, 4, 5, 1, 2]),
+  },
+  'Choose vacuum rooms': {
+    time: '12:30',
+    apply: ({ card, homeAssistant }) => {
+      homeAssistant.addVacuum();
+      card.vacuum.open();
+    },
+  },
   Arrange: { time: '12:30', apply: ({ card }) => card.arrange.setActive(true) },
   Phone: { size: [390, 760] },
   Portrait: { size: [800, 1180] },

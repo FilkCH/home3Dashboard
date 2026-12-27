@@ -1,0 +1,147 @@
+.vacuum-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.vacuum-marker i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #4fe0c8;
+  opacity: 0;
+}
+
+.vacuum-marker.is-cleaning i {
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vacuum-marker.is-cleaning i {
+    animation: vacuum-pulse 2.4s ease-out infinite;
+  }
+}
+
+@keyframes vacuum-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.arranging .vacuum-marker {
+  visibility: hidden;
+}
+
+.narrow .tools [data-tool='vacuum'] span,
+.tools [data-tool='vacuum'] span:empty {
+  display: none;
+}
+
+/* While choosing rooms, a tap on a label chooses the room and switches no light */
+.vacuuming .room-label .rocker {
+  display: none;
+}
+
+.vacuuming .room-label .room-info {
+  margin: 0;
+  border-radius: 9px;
+}
+
+/* On a phone the panel covers half the screen, the map needs the rest */
+.narrow.vacuuming .weather {
+  display: none;
+}
+
+.vacuuming .room-label.is-chosen .room-info {
+  background: var(--ink);
+  color: #132234;
+  text-shadow: none;
+}
+
+.vacuuming .room-label.is-chosen small {
+  color: inherit;
+}
+
+.vacuum-rooms {
+  display: grid;
+  gap: 6px;
+}
+
+.vacuum-rooms button {
+  min-height: 48px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 8px;
+  background: #2a3d53;
+  font-size: 16px;
+  text-align: left;
+}
+
+.vacuum-rooms button:disabled {
+  opacity: 0.8;
+}
+
+.vacuum-rooms [aria-pressed='true'] {
+  background: var(--ink);
+  color: #132234;
+}
+
+.vacuum-rooms small {
+  font-size: 14px;
+  color: #4fe0c8;
+}
+
+.vacuum-panel .panel-content p {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+
+.vacuum-panel footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 28px 24px;
+}
+
+.vacuum-panel footer p {
+  flex-basis: 100%;
+  font-size: 14px;
+  color: #ffc04d;
+}
+
+.vacuum-panel footer p:empty {
+  display: none;
+}
+
+.vacuum-panel footer button {
+  flex: 1;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #2a3d53;
+  font-size: 16px;
+}
+
+.vacuum-panel footer .primary {
+  background: var(--ink);
+  color: #132234;
+}
+
+.narrow .vacuum-panel footer {
+  padding: 8px 20px 14px;
+}

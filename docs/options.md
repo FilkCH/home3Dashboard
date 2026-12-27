@@ -17,6 +17,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 | `rooms`           | automatic                  | Fixed sensors, for example `rooms: {buero: {temperature: sensor.x, co2: sensor.y}}`                                                          |
 | `media_players`   | all                        | List of players to show                                                                                                                      |
 | `adguard`         | automatic                  | Protection switch, or `false` to hide it                                                                                                     |
+| `vacuum`          | automatic                  | For example `vacuum.x40`, or `false` to hide it                                                                                              |
 | `cards`           | none                       | Your own widgets below the clock                                                                                                             |
 | `max_dpr`         | `2`                        | Use `1` on a slow tablet                                                                                                                     |
 | `height`          | fills the screen           | For example `700px`                                                                                                                          |
@@ -30,6 +31,20 @@ All four need their Home Assistant integration. The card finds the entities by i
 - **Kitchen, Bathroom, Bathroom 2** appear only when they have a sensor.
 - **Media:** shows what is playing or paused. With several players, tap the player name to switch.
 - **AdGuard:** 5, 30 or 60 minutes, or until you turn it back on. Timed pauses are ended by AdGuard Home itself. If only the open-ended choice appears, your Home Assistant has no `adguard.pause_protection` action yet.
+
+## Robot vacuum
+
+Appears as soon as Home Assistant has a vacuum. The room it is cleaning gets a bright outline, rooms still to do a dark one. The robot stands somewhere in the right room, not at its exact position.
+
+- **Send it:** tap the robot or its button at the top right, then tap rooms on the map or in the list, then **Clean**. While this panel is open, taps switch no lights.
+- **Station:** arrange mode > choose the room > add **Vacuum station** and drag it into place. The open side is the front.
+- **Match rooms:** done by name. To correct it, open arrange mode, choose the room and pick the **Vacuum room**. Check this again after creating a new map in the vacuum's app, because the rooms may get new numbers.
+- A room that the plan does not have is shown by name only.
+
+| Connected through                                                      | Send to rooms                                                        | Shows the current room |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------- |
+| [Dreame Vacuum](https://github.com/Tasshack/dreame-vacuum) (community) | Yes                                                                  | Yes                    |
+| Matter and others with `vacuum.clean_area`                             | Yes, after **Map vacuum segments to areas** in the entity's settings | No                     |
 
 ## Daylight
 

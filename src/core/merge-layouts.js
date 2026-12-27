@@ -1,6 +1,6 @@
 /**
  * Combines the arrangement of this device with the saved one, which another device may have changed.
- * Works per lamp, piece of furniture and sensor. If both changed the same one, this device wins.
+ * Works per lamp, piece of furniture, sensor and room of the vacuum. If both changed the same one, this device wins.
  * @param {object} base complete snapshot of what this device last loaded or saved
  * @param {object} local complete snapshot of this device now
  * @param {object} saved what is saved now, by any version of the card
@@ -23,6 +23,8 @@ export function mergeLayouts(base, local, saved) {
     merged.clim = Object.fromEntries(
       [...places].map((id) => [id, mergeEntries(base.clim[id], local.clim[id], saved.clim?.[id])]),
     );
+  const vacuumRooms = mergeEntries(base.vac, local.vac, saved.vac);
+  if (Object.keys(vacuumRooms).length) merged.vac = vacuumRooms;
   return merged;
 }
 
@@ -31,6 +33,7 @@ export function sameLayout(a, b) {
   return (
     a.swap === b.swap &&
     sameEntries(a.pos, b.pos) &&
+    sameEntries(a.vac, b.vac) &&
     sameEntries(byId(a.furn), byId(b.furn)) &&
     [...new Set([a.clim, b.clim].flatMap(Object.keys))].every((id) => sameEntries(a.clim[id], b.clim[id]))
   );

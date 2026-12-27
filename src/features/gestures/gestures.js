@@ -49,6 +49,7 @@ export class Gestures extends Feature {
   }
 
   #hold(position) {
+    if (this.card.vacuum.opened) return;
     if (this.travel >= TAP_TOLERANCE || this.pointers.size !== 1) return;
     const room = this.scene.roomAt(...position);
     if (!room) return;
@@ -91,10 +92,15 @@ export class Gestures extends Feature {
     clearTimeout(this.holdTimer);
     this.pinchDistance = null;
     if (event.type === 'pointerup' && this.travel < TAP_TOLERANCE && !this.pointers.size)
-      this.#tap(this.scene.roomAt(...this.#positionOf(event)));
+      this.#tap(this.#positionOf(event));
   }
 
-  #tap(room) {
+  #tap(position) {
+    if (this.card.vacuum.opened) {
+      this.card.vacuum.tapMap(...position);
+      return;
+    }
+    const room = this.scene.roomAt(...position);
     if (this.card.arrange.active) {
       if (room) this.card.arrange.selectRoom(room.id);
     } else if (room) this.card.lights.toggle(room);

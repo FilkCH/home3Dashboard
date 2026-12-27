@@ -83,6 +83,7 @@ export class Arrange extends Feature {
     if (sameLayout(this.home.snapshot(), current)) return;
     this.home.loadFurniture();
     this.card.climate.layoutChanged();
+    this.card.vacuum.layoutChanged();
     if (this.card.viewport.measured) this.scene.rebuild();
     if (!this.active) return;
     if (merged.swap !== current.swap) this.scene.focusRoom(this.roomId);
@@ -92,7 +93,7 @@ export class Arrange extends Feature {
   /** Shows changes from another device while arranging. */
   #refresh() {
     const focusedId = this.handles.find(({ element }) => element.matches(':focus'))?.item.id;
-    this.card.climate.renderPicker(this.$('.sensor-picker'), this.roomId);
+    this.#renderPickers();
     this.#renderHandles();
     if (!this.#selected) this.selectedId = null;
     // the rotation slider must survive while a finger is on it
@@ -113,6 +114,7 @@ export class Arrange extends Feature {
 
   setActive(active) {
     this.card.roomPanel.close();
+    this.card.vacuum.close();
     this.active = active;
     this.selectedId = null;
     this.$('.stage').classList.toggle('arranging', active);
@@ -140,7 +142,12 @@ export class Arrange extends Feature {
     for (const tab of this.$('.arrange-bar').querySelectorAll('[data-room]'))
       tab.setAttribute('aria-pressed', tab.dataset.room === roomId);
     this.#select(null);
-    this.card.climate.renderPicker(this.$('.sensor-picker'), roomId);
+    this.#renderPickers();
+  }
+
+  #renderPickers() {
+    this.card.climate.renderPicker(this.$('.sensor-picker'), this.roomId);
+    this.card.vacuum.renderPicker(this.$('.vacuum-picker'), this.roomId);
   }
 
   #renderBar() {
@@ -151,6 +158,7 @@ export class Arrange extends Feature {
       <div class="tabs">${tabs.join('')}</div>
       <p>${text.hint}</p>
       <div class="sensor-picker"></div>
+      <div class="sensor-picker vacuum-picker" hidden></div>
       <div class="actions">
         <button data-arrange="swap">${text.swap(a, b)}</button>
         <button data-arrange="reset">${text.reset}</button>

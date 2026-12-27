@@ -133,6 +133,7 @@ export class HomeCard extends HTMLElement {
         <div class="sun-moon" role="img" hidden></div>
         <div class="weather-effects" aria-hidden="true"></div>
         <canvas></canvas>
+        <button class="vacuum-marker" hidden></button>
         <div class="labels"></div>
         <div class="handles"></div>
         <div class="hud">
@@ -149,6 +150,7 @@ export class HomeCard extends HTMLElement {
         <div class="media" hidden></div>
         <div class="tools">
           <button data-tool="adguard" hidden aria-haspopup="true">${icon('shield')}<span></span></button>
+          <button data-tool="vacuum" hidden></button>
           <button data-tool="off" aria-label="${tools.allOff}">${icon('off')}<span>${tools.allOff}</span></button>
           <button data-tool="view" aria-label="${tools.resetView}">${icon('view')}</button>
           <button data-tool="arrange" aria-label="${tools.arrange}">${icon('arrange')}</button>
@@ -158,6 +160,7 @@ export class HomeCard extends HTMLElement {
         <div class="night-veil"></div>
         <div class="adguard-menu" hidden></div>
         <aside class="panel" hidden></aside>
+        <aside class="panel vacuum-panel" hidden></aside>
         <div class="arrange-bar" hidden></div>
         <div class="inspector" hidden></div>
         <p class="error" hidden></p>

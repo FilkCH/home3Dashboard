@@ -17,6 +17,26 @@ export function insidePolygon(x, z, points) {
   return inside;
 }
 
+/** Moves all edges of a polygon inwards by a distance in metres. */
+export function insetPolygon(points, distance) {
+  const area = points.reduce((sum, [ax, az], i) => {
+    const [bx, bz] = points[(i + 1) % points.length];
+    return sum + ax * bz - bx * az;
+  }, 0);
+  const side = Math.sign(area) * distance;
+  const normals = points.map(([ax, az], i) => {
+    const [bx, bz] = points[(i + 1) % points.length];
+    const length = Math.hypot(bx - ax, bz - az);
+    return [-(bz - az) / length, (bx - ax) / length];
+  });
+  return points.map(([x, z], i) => {
+    const [ax, az] = normals[(i + points.length - 1) % points.length];
+    const [bx, bz] = normals[i];
+    const scale = side / (1 + ax * bx + az * bz);
+    return [x + (ax + bx) * scale, z + (az + bz) * scale];
+  });
+}
+
 const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 
 /** Splits a polygon into triangles by cutting off one corner after another ("ear clipping"). */

@@ -25,7 +25,8 @@ export class HomeModel {
     this.language = language;
     /**
      * What the user arranged, exactly as it is saved.
-     * pos: item id -> [u, v, quarter turns], furn: own furniture list, clim: chosen sensors
+     * pos: item id -> [u, v, quarter turns], furn: own furniture list, clim: chosen sensors,
+     * vac: chosen rooms of the vacuum
      */
     this.layout = { swap: false, pos: {} };
     /** rooms with Hue lights */
@@ -92,7 +93,8 @@ export class HomeModel {
   /** A complete copy of a layout, always in the same form, so that two copies can be compared. */
   snapshot(layout = this.layout) {
     const furn = this.#furnitureOf(layout).map(savedFurniture);
-    return structuredClone({ swap: !!layout.swap, pos: layout.pos || {}, furn, clim: layout.clim || {} });
+    const { swap, pos = {}, clim = {}, vac = {} } = layout;
+    return structuredClone({ swap: !!swap, pos, furn, clim, vac });
   }
 
   /** Puts lamps and furniture of a room back to the defaults. */

@@ -1,6 +1,7 @@
 import { applyLightService, applyScene, createLights } from './lights.js';
 import { applyMediaService, createMediaPlayers } from './media.js';
 import { createSensors } from './sensors.js';
+import { MockVacuum } from './vacuum.js';
 import { createForecast, createWeather } from './weather.js';
 
 const ADGUARD = 'switch.adguard_home_schutz';
@@ -22,6 +23,8 @@ export class MockHomeAssistant {
   }
 
   reset() {
+    clearTimeout(this.vacuum?.timer);
+    this.vacuum = null;
     const { states, entities, areas } = createSensors();
     this.entities = {
       ...entities,
@@ -52,6 +55,12 @@ export class MockHomeAssistant {
     for (const subscription of this.forecastSubscriptions)
       if (!this.#isAvailable(subscription.entity)) this.forecastSubscriptions.delete(subscription);
     this.onChange(this.hass);
+  }
+
+  /** A home without a vacuum shows nothing of it, so it is added only where it is wanted. */
+  addVacuum() {
+    this.vacuum = new MockVacuum(this);
+    return this.vacuum;
   }
 
   /** The object that Home Assistant gives to cards. */
@@ -98,6 +107,8 @@ export class MockHomeAssistant {
     if (domain === 'scene') this.states = applyScene(this.states, entity);
     if (domain === 'media_player')
       this.states = { ...this.states, [entity]: applyMediaService(this.states[entity], service) };
+    if (domain === 'vacuum' || domain === 'dreame_vacuum')
+      setTimeout(() => this.vacuum?.callService(service, data), RESPONSE_TIME);
     if (domain === 'switch' || domain === 'adguard')
       this.states = {
         ...this.states,

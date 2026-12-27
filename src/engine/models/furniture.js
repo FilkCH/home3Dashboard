@@ -167,6 +167,16 @@ export const FURNITURE_CATALOG = {
       [0.25, 0.05, 0.75, 0.95, 0.36, 0.88, GREEN],
     ],
   },
+  station: {
+    names: { de: 'Saugroboter-Station', en: 'Vacuum station' },
+    w: 0.4,
+    d: 0.45,
+    parts: [
+      [0, 0, 1, 0.6, 0.02, 0.58, WHITE],
+      [0, 0.6, 1, 1, 0, 0.03, DARK],
+      [0.2, 0.6, 0.8, 0.62, 0.3, 0.5, DARK],
+    ],
+  },
   rug: { names: { de: 'Teppich', en: 'Rug' }, w: 2.4, d: 1.7, parts: [[0, 0, 1, 1, 0.004, 0.016, RUG]] },
 };
 

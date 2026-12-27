@@ -54,6 +54,7 @@ export class Idle extends Feature {
       return;
     }
     this.card.roomPanel.close();
+    this.card.vacuum.close();
     this.card.adguard.toggleMenu(false);
     this.card.sunPath.returnToNow();
     this.scene.resetCamera();
@@ -103,6 +104,7 @@ export class Idle extends Feature {
     if (event.key !== 'Escape') return;
     if (!this.$('.adguard-menu').hidden) this.card.adguard.toggleMenu(false);
     else if (this.card.arrange.active) this.card.arrange.setActive(false);
+    else if (this.card.vacuum.opened) this.card.vacuum.close();
     else this.card.roomPanel.close();
   }
 }

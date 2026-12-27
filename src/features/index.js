@@ -17,6 +17,7 @@ import { Server } from './server/server.js';
 import { SunMoon } from './sun-moon/sun-moon.js';
 import { SunPath } from './sun-path/sun-path.js';
 import { Toolbar } from './toolbar/toolbar.js';
+import { Vacuum } from './vacuum/vacuum.js';
 import { Viewport } from './viewport/viewport.js';
 import { Weather } from './weather/weather.js';
 import { WeatherEffects } from './weather-effects/weather-effects.js';
@@ -28,6 +29,7 @@ import { Widgets } from './widgets/widgets.js';
  */
 export const FEATURES = {
   labels: Labels,
+  vacuum: Vacuum,
   toolbar: Toolbar,
   gestures: Gestures,
   widgets: Widgets,

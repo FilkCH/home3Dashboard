@@ -1,0 +1,43 @@
+name: Release
+
+# Started by hand: Actions > Release > Run workflow
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/check.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # Exactly the files that were built and tested in the check
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Publish the version from package.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version package.json)
+          # The text below "## <version>" in the changelog, up to the next version
+          awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md says nothing about version $version"
+            exit 1
+          fi
+          # Fails if this version was already published
+          gh release create "v$version" dist/wohnung-3d.js dist/wohnung-3d-package.zip \
+            --target "$GITHUB_SHA" --title "$version" --notes-file notes.md

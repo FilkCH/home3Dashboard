@@ -1,0 +1,26 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit GitHub verbinden",
+        "description": "Neue Versionen werden aus dem privaten Repository kopiert. [Erstelle einen Fine-grained Token]({token_page}) **nur** für das Repository home3Dashboard mit der Berechtigung **Contents: Read-only** und füge ihn hier ein.",
+        "data": { "token": "GitHub-Token" }
+      },
+      "reauth_confirm": {
+        "title": "Neuer GitHub-Token nötig",
+        "description": "GitHub akzeptiert den Token nicht mehr, wahrscheinlich ist er abgelaufen. [Erstelle einen neuen]({token_page}) nur für das Repository home3Dashboard mit der Berechtigung Contents: Read-only.",
+        "data": { "token": "GitHub-Token" }
+      }
+    },
+    "error": {
+      "cannot_connect": "GitHub ist nicht erreichbar",
+      "invalid_auth": "GitHub hat diesen Token abgelehnt",
+      "no_access": "Dieser Token darf home3Dashboard nicht lesen. Prüfe das gewählte Repository und die Berechtigung Contents."
+    },
+    "abort": { "reauth_successful": "Der neue Token ist gespeichert" }
+  },
+  "entity": {
+    "button": { "go_back": { "name": "Zurück zur vorherigen Version" } },
+    "update": { "card": { "name": "Version" } }
+  }
+}

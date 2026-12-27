@@ -3,3 +3,6 @@ dist/
 test-results/
 test-results-baseline/
 playwright-report/
+__pycache__/
+.pytest_cache/
+.venv/

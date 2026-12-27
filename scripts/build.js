@@ -2,9 +2,9 @@
  * Builds everything into dist/:
  *   wohnung-3d.js             the card for Home Assistant
  *   preview.html              preview with sample data, opens with a double click
- *   wohnung-3d-package.zip    card, theme, dashboard and instructions
+ *   wohnung-3d-package.zip    card, theme, dashboard, automatic updates and instructions
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { strToU8, zipSync } from 'fflate';
 import { build } from 'vite';
@@ -37,13 +37,30 @@ const preview = (await read('preview/index.html')).replace(
   () => `<script>${previewScript}</script>`,
 );
 
+/** All files of the integration that installs new versions, by their path in the package. */
+async function readIntegration() {
+  const folder = 'custom_components/wohnung_3d';
+  const names = await readdir(path(`homeassistant/${folder}`), { recursive: true });
+  const files = names.filter((name) => /\.(py|js|json)$/.test(name)).sort();
+  return Object.fromEntries(
+    await Promise.all(
+      files.map(async (name) => [
+        `config/${folder}/${name.replaceAll('\\', '/')}`,
+        await read(`homeassistant/${folder}/${name}`),
+      ]),
+    ),
+  );
+}
+
 const packageFiles = {
   'config/www/wohnung-3d/wohnung-3d.js': card,
   'config/themes/wohnung-nacht.yaml': await read('homeassistant/themes/wohnung-nacht.yaml'),
+  ...(await readIntegration()),
   'dashboard.yaml': await read('homeassistant/dashboard.yaml'),
   'tablet-night.yaml': await read('homeassistant/tablet-night.yaml'),
   'check-connections.txt': await read('homeassistant/check-connections.txt'),
   'install.md': await read('docs/install.md'),
+  'automatic-updates.md': await read('docs/automatic-updates.md'),
   'options.md': await read('docs/options.md'),
 };
 const zip = zipSync(

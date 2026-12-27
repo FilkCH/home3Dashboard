@@ -13,18 +13,18 @@
   transition: opacity 4s;
 }
 
-.night.idle .hud {
+.near-black.idle .hud {
   z-index: 21;
   opacity: var(--night-clock);
   transition: opacity 4s;
 }
 
-.night.idle .weather,
-.night.idle .date,
-.night.idle .lights-summary {
+.near-black.idle .weather,
+.near-black.idle .date,
+.near-black.idle .lights-summary {
   visibility: hidden;
 }
 
-.night.idle .corner {
+.near-black.idle .corner {
   opacity: 0.5;
 }

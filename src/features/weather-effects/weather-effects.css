@@ -20,6 +20,11 @@
   opacity: 1;
 }
 
+/* makes up for the dimmed screen */
+.night.idle .weather-effects {
+  opacity: 0.65;
+}
+
 .effect {
   opacity: 0;
   visibility: hidden;
@@ -217,16 +222,16 @@
 }
 
 /* Nothing to see: no work for the graphics chip */
-.night.idle .weather-effects {
+.near-black.idle .weather-effects {
   visibility: hidden;
   opacity: 0;
 }
 
-.night.idle .effect.is-on {
+.near-black.idle .effect.is-on {
   visibility: hidden;
 }
 
-.night.idle .effect i {
+.near-black.idle .effect i {
   animation-play-state: paused;
 }
 

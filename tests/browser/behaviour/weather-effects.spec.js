@@ -16,19 +16,23 @@ test('the background follows the weather', async ({ dashboard }) => {
   expect(await shown(dashboard)).toEqual([]);
 });
 
-test('stands still in the dark night mode', async ({ dashboard, page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await dashboard.open({ time: '2026-12-27T01:00:00', config: { idle_seconds: 10 } });
-  await dashboard.setStates({ 'weather.home': 'rainy' });
-  const state = () =>
-    dashboard
-      .$('.effect.rain i')
-      .first()
-      .evaluate((layer) => getComputedStyle(layer).animationPlayState);
-  expect(await state()).toBe('running');
-  await dashboard.wait(12);
-  expect(await state()).toBe('paused');
-});
+for (const { dim, animation } of [
+  { dim: 0.1, animation: 'running' },
+  { dim: 0.95, animation: 'paused' },
+])
+  test(`idle at night with dim ${dim}: ${animation}`, async ({ dashboard, page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await dashboard.open({ time: '2026-12-27T01:00:00', config: { idle_seconds: 10, night: { dim } } });
+    await dashboard.setStates({ 'weather.home': 'rainy' });
+    const state = () =>
+      dashboard
+        .$('.effect.rain i')
+        .first()
+        .evaluate((layer) => getComputedStyle(layer).animationPlayState);
+    expect(await state()).toBe('running');
+    await dashboard.wait(12);
+    expect(await state()).toBe(animation);
+  });
 
 test('can be switched off', async ({ dashboard }) => {
   await dashboard.open({ config: { weather_effects: false } });

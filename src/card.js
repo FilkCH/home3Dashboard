@@ -1,3 +1,4 @@
+import { version } from '../package.json';
 import { readConfig } from './config.js';
 import { HomeModel } from './core/home-model.js';
 import { icon } from './core/html.js';
@@ -153,6 +154,7 @@ export class HomeCard extends HTMLElement {
           <button data-tool="arrange" aria-label="${tools.arrange}">${icon('arrange')}</button>
         </div>
         <div class="corner" hidden></div>
+        <small class="version">${version}</small>
         <div class="night-veil"></div>
         <div class="adguard-menu" hidden></div>
         <aside class="panel" hidden></aside>

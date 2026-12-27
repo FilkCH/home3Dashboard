@@ -1,5 +1,11 @@
 # Changelog
 
+## 22.4.0
+
+- Changed: at night the screen gets only a little darker. The home, the weather and its background stay visible. `dim: 0.95` under `night` brings back the near-black screen.
+- Changed: `tablet-night.yaml` lowers the tablet's backlight to 90 instead of 1. An automation made from it has to be changed by hand.
+- New: a faint version number at the bottom left.
+
 ## 22.3.0
 
 - New: Home Assistant can install new versions by itself, with a button to go back to the version before. Needs to be [set up once](https://github.com/FilkCH/home3Dashboard/blob/main/docs/automatic-updates.md).

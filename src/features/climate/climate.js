@@ -120,7 +120,7 @@ export class Climate extends Feature {
           [placeId]: { ...layout.clim?.[placeId], [select.dataset.key]: select.value || undefined },
         };
         this.#assign();
-        this.card.arrange.save();
+        this.card.arrange.changed();
       };
     });
   }

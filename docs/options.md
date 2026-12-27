@@ -28,10 +28,10 @@ All options go into the card's YAML. Everything has a default, so none is requir
 
 All four need their Home Assistant integration. The card finds the entities by itself.
 
-- **Weather:** the first `weather.*` entity, today plus five days.
+- **Weather:** the first `weather.*` entity, today plus five days. If rain or snow is likely within 12 hours, its start takes the place of the condition, for example "Rain from 16:00". This needs an hourly forecast.
 - **Temperature and CO2:** Netatmo sensors first, matched by the area in Home Assistant, then by name. The Netatmo outdoor module goes to the balcony. To correct a match, open arrange mode, choose the room and pick the sensor. CO2 dot: green below 1000 ppm, yellow from 1000, red from 1500.
 - **Kitchen, Bathroom, Bathroom 2** appear only when they have a sensor.
-- **Media:** shows what is playing or paused. With several players, tap the player name to switch.
+- **Media:** shows what is playing or paused. With several players, tap the player name to switch. Drag the line to jump within a track. The volume slider appears if the player, or another one of the same TV, can set it; a remote control gets two buttons instead. On phones the volume is on the details page.
 - **AdGuard:** 5, 30 or 60 minutes, or until you turn it back on. Timed pauses are ended by AdGuard Home itself. If only the open-ended choice appears, your Home Assistant has no `adguard.pause_protection` action yet.
 
 ## Details page

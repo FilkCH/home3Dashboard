@@ -37,6 +37,47 @@ test('furniture can be added, resized, rotated and removed', async ({ dashboard 
   expect(await chairs()).toBe(0);
 });
 
+test('undo goes back step by step, also for rooms and sensors', async ({ dashboard, page }) => {
+  const undo = dashboard.$('[data-arrange=undo]');
+  await expect(undo).toBeDisabled();
+  const steps = [await dashboard.card((card) => card.home.snapshot())];
+  const remember = async () => {
+    await dashboard.wait(1);
+    steps.push(await dashboard.card((card) => card.home.snapshot()));
+    expect(steps.at(-1)).not.toEqual(steps.at(-2));
+  };
+  const lamp = await dashboard.$('.handle.is-lamp').first().boundingBox();
+  await dashboard.drag([lamp.x + 22, lamp.y + 22], [-60, 30]);
+  await remember();
+  await dashboard.click('[data-add=chair]');
+  await remember();
+  await dashboard.click('[data-change="turn:90"]');
+  await remember();
+  await dashboard.click('[data-change=remove]');
+  await remember();
+  await dashboard.$('.sensor-picker select').first().selectOption('-');
+  await remember();
+  await dashboard.click('[data-arrange=swap]');
+  await remember();
+  await dashboard.click('[data-arrange=reset]');
+  await remember();
+
+  while (steps.length > 1) {
+    steps.pop();
+    await undo.click();
+    await dashboard.wait(1);
+    const now = await dashboard.card((card) => card.home.snapshot());
+    const byId = (a, b) => (a.id < b.id ? -1 : 1);
+    now.furn.sort(byId);
+    steps.at(-1).furn.sort(byId);
+    expect(now).toMatchObject({ swap: steps.at(-1).swap, pos: steps.at(-1).pos, furn: steps.at(-1).furn });
+    expect(now.clim.buero?.t).toBe(steps.at(-1).clim.buero?.t);
+  }
+  await expect(undo).toBeDisabled();
+  const saved = await page.evaluate(() => window.preview.homeAssistant.storage.wohnung3d_layout);
+  expect(saved.pos).toEqual({});
+});
+
 test('a climate sensor can be chosen by hand', async ({ dashboard }) => {
   await dashboard.click('[data-room=flur]');
   await dashboard.$('.sensor-picker select').first().selectOption('sensor.netatmo_balkon_temperature');
@@ -113,8 +154,46 @@ test.describe('two devices', () => {
     expect((await stored(page)).pos).toMatchObject(both.pos);
   });
 
-  test('opening arrange mode shows what the other device saved', async ({ dashboard, page }) => {
+  test('a change appears on the other device at once', async ({ dashboard, page }) => {
     await page.evaluate(() => document.querySelector('#second').arrange.setActive(false));
+    await page.locator('#first .handle.is-lamp').first().press('ArrowRight');
+    await dashboard.wait(1);
+    const saved = (await stored(page)).pos;
+    expect(Object.keys(saved)).toHaveLength(1);
+    expect(await positions(page, '#second')).toEqual(saved);
+    // and stops when the card is gone
+    const watching = () => page.evaluate(() => window.preview.homeAssistant.storageSubscriptions.size);
+    expect(await watching()).toBe(4);
+    await page.evaluate(() => document.querySelector('#second').remove());
+    await dashboard.wait(1);
+    expect(await watching()).toBe(2);
+  });
+
+  test('undo takes back the own change and keeps those of the other device', async ({ dashboard, page }) => {
+    await page.locator('#first .handle.is-lamp').nth(0).press('ArrowRight');
+    await dashboard.wait(1);
+    const own = Object.keys((await stored(page)).pos);
+    await page.locator('#second .handle.is-lamp').nth(1).press('ArrowRight');
+    await page.locator('#second .handle.is-lamp').nth(2).press('ArrowRight');
+    await dashboard.wait(1);
+    await page.locator('#first [data-arrange=undo]').click();
+    await dashboard.wait(1);
+    const left = (await stored(page)).pos;
+    expect(Object.keys(left)).toHaveLength(2);
+    expect(left).not.toHaveProperty(own[0]);
+    expect(await positions(page, '#second')).toEqual(left);
+    await expect(page.locator('#first [data-arrange=undo]')).toBeDisabled();
+  });
+
+  test('without live changes, opening arrange mode shows what the other device saved', async ({
+    dashboard,
+    page,
+  }) => {
+    await page.evaluate(() => {
+      const second = document.querySelector('#second');
+      second.arrange.setActive(false);
+      second.arrange.disconnect(); // like a Home Assistant that does not report changes
+    });
     await page.locator('#first .handle.is-lamp').first().press('ArrowRight');
     await dashboard.wait(1);
     expect(await positions(page, '#second')).toEqual({});

@@ -32,6 +32,7 @@ export default {
   arrange: {
     hint: 'Drag lights and furniture into place. Tap furniture or a light strip to change or rotate it.',
     swap: (a, b) => `Swap ${a} and ${b}`,
+    undo: 'Undo',
     reset: 'Reset',
     done: 'Done',
     add: 'Add',

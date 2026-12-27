@@ -17,6 +17,8 @@ export class MockHomeAssistant {
     this.calls = [];
     this.storage = {};
     this.userStorage = {};
+    /** cards that wait for changes of the storage: { scope, key, report } */
+    this.storageSubscriptions = new Set();
     /** entities that do not exist right now, see setStates */
     this.removed = {};
     this.forecastSubscriptions = new Set();
@@ -74,7 +76,7 @@ export class MockHomeAssistant {
       areas: this.areas,
       devices: {},
       services: { adguard: { pause_protection: {} } },
-      connection: { subscribeMessage: (...call) => this.#subscribeForecast(...call) },
+      connection: { subscribeMessage: (...call) => this.#subscribe(...call) },
       language: 'de',
       locale: { language: 'de', time_format: '24' },
       callWS: async (message) => this.#answer(message),
@@ -84,6 +86,25 @@ export class MockHomeAssistant {
 
   #isAvailable(entity) {
     return !!this.states[entity] && this.states[entity].state !== 'unavailable';
+  }
+
+  async #subscribe(callback, message) {
+    if (message.type === 'weather/subscribe_forecast') return this.#subscribeForecast(callback, message);
+    const [, scope] = message.type.match(/^frontend\/subscribe_(system|user)_data$/) || [];
+    if (!scope) throw { code: 'unknown_command', message: 'Unknown command.' };
+    const { key } = message;
+    const subscription = {
+      scope,
+      key,
+      report: () => callback({ value: this.#storageOf(scope)[key] ?? null }),
+    };
+    this.storageSubscriptions.add(subscription);
+    subscription.report();
+    return () => this.storageSubscriptions.delete(subscription);
+  }
+
+  #storageOf(scope) {
+    return scope === 'user' ? this.userStorage : this.storage;
   }
 
   async #subscribeForecast(callback, { entity_id: entity, forecast_type: type }) {
@@ -100,9 +121,12 @@ export class MockHomeAssistant {
     if (type === 'history/history_during_period') return recordedHistory(this.states, request);
     if (type === 'recorder/statistics_during_period') return recordedStatistics(this.states, request);
     const [, action, scope] = type.match(/^frontend\/(get|set)_(system|user)_data$/) || [];
-    const storage = scope === 'user' ? this.userStorage : this.storage;
-    if (action === 'get') return { value: storage[key] ?? null };
-    if (action === 'set') storage[key] = value;
+    if (action === 'get') return { value: this.#storageOf(scope)[key] ?? null };
+    if (action === 'set') {
+      this.#storageOf(scope)[key] = value;
+      for (const subscription of this.storageSubscriptions)
+        if (subscription.scope === scope && subscription.key === key) subscription.report();
+    }
     return { value: null };
   }
 

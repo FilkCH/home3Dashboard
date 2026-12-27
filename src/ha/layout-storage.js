@@ -53,3 +53,27 @@ export async function saveLayout(hass, layout, shared) {
   if (await save('user', shared.system ? { ...value, base: shared.system } : value)) return 'user';
   return 'local';
 }
+
+/**
+ * Reports when an arrangement was saved, on this or another device, and once at the beginning.
+ * Older Home Assistant versions cannot do this. Then nothing is reported.
+ * @returns {() => void} stops it
+ */
+export function watchSharedLayouts({ connection }, onChange) {
+  let stopped = false;
+  const stops = ['system', 'user'].map(async (scope) => {
+    try {
+      return await connection.subscribeMessage(() => !stopped && onChange(), {
+        type: `frontend/subscribe_${scope}_data`,
+        key: KEY,
+      });
+    } catch {
+      return null;
+    }
+  });
+  return () => {
+    stopped = true;
+    // the connection may already be closed
+    for (const stop of stops) stop.then((unsubscribe) => unsubscribe?.()).catch(() => {});
+  };
+}

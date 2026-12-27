@@ -32,6 +32,7 @@ export default {
   arrange: {
     hint: 'Leuchten und Möbel an ihren Platz ziehen. Möbel oder Lichtstreifen antippen, um sie zu ändern oder zu drehen.',
     swap: (a, b) => `${a} und ${b} tauschen`,
+    undo: 'Rückgängig',
     reset: 'Zurücksetzen',
     done: 'Fertig',
     add: 'Hinzufügen',

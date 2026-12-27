@@ -44,6 +44,8 @@ Inside a feature, `this.hass`, `this.config`, `this.text`, `this.home`, `this.sc
 
 **… add furniture to the catalog?** One entry in `FURNITURE_CATALOG`, `src/engine/models/furniture.js`. It is built from boxes and shows up in arrange mode.
 
+**… change what arrange mode saves?** The layout is one object with `pos`, `furn`, `clim` and `swap`. `core/merge-layouts.js` combines the versions of several devices, and undo uses it too. After a change by the user call `this.card.arrange.changed()`.
+
 **… move a wall?** `apartment/floorplan.js`, all sizes in metres.
 
 **… add an option?** Read it with `this.config.my_option`, put a default into `src/config.js`, describe it in `docs/options.md`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 22.8.1
+
+- Changed: the home turns more smoothly, with the same picture. Light and shadows are no longer calculated for surfaces hidden behind others.
+
 ## 22.7.0
 
 - New: films and series that run in an app on the TV itself appear on the TV in the plan with poster and title, through the Plex, Jellyfin or Emby integration. With the Android TV Remote integration, a tap and the buttons at the bottom left control them, and other apps like YouTube appear with their name.

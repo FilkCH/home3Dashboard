@@ -3,6 +3,7 @@
 ## 22.3.0
 
 - New: Home Assistant can install new versions by itself, with a button to go back to the version before. Needs to be [set up once](https://github.com/FilkCH/home3Dashboard/blob/main/docs/automatic-updates.md).
+- Fixed: changes to the arrangement made on several devices no longer overwrite each other. Opening arrange mode loads the latest arrangement.
 - Includes the weather and forecast fixes of 22.2.1.
 
 ## 22.2.1

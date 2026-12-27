@@ -68,7 +68,11 @@ export class HomeModel {
 
   /** Without an own list the default furniture applies. */
   loadFurniture() {
-    this.furniture = (this.layout.furn || DEFAULT_FURNITURE)
+    this.furniture = this.#furnitureOf(this.layout);
+  }
+
+  #furnitureOf(layout) {
+    return (layout.furn || DEFAULT_FURNITURE)
       .filter((item) => FURNITURE_CATALOG[item.type])
       .map((item) => ({
         rot: 0,
@@ -82,16 +86,13 @@ export class HomeModel {
 
   /** Copies the furniture into the layout, so that it gets saved. */
   storeFurniture() {
-    this.layout.furn = this.furniture.map(({ id, type, room, u, v, w, d, rot }) => ({
-      id,
-      type,
-      room,
-      u,
-      v,
-      w,
-      d,
-      rot,
-    }));
+    this.layout.furn = this.furniture.map(savedFurniture);
+  }
+
+  /** A complete copy of a layout, always in the same form, so that two copies can be compared. */
+  snapshot(layout = this.layout) {
+    const furn = this.#furnitureOf(layout).map(savedFurniture);
+    return structuredClone({ swap: !!layout.swap, pos: layout.pos || {}, furn, clim: layout.clim || {} });
   }
 
   /** Puts lamps and furniture of a room back to the defaults. */
@@ -175,6 +176,11 @@ export class HomeModel {
       return [x + offset * Math.cos(angle), z + offset * Math.sin(angle)];
     });
   }
+}
+
+/** The part of a piece of furniture that gets saved. */
+function savedFurniture({ id, type, room, u, v, w, d, rot }) {
+  return { id, type, room, u, v, w, d, rot };
 }
 
 /** Friendly name without the room in front of it. */

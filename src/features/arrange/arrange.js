@@ -2,9 +2,10 @@ import { SWAPPABLE_ROOMS } from '#apartment';
 import { Feature } from '../../core/feature.js';
 import { escapeHtml } from '../../core/html.js';
 import { shortName } from '../../core/home-model.js';
+import { mergeLayouts, sameLayout } from '../../core/merge-layouts.js';
 import { clamp } from '../../core/math.js';
 import { FURNITURE_CATALOG } from '../../engine/models/furniture.js';
-import { loadLayout, saveLayout } from '../../ha/layout-storage.js';
+import { loadLocalLayout, loadSharedLayout, saveLayout } from '../../ha/layout-storage.js';
 import { createHandle } from './handle.js';
 import { inspectorHtml, wireRotationSlider } from './inspector.js';
 
@@ -22,9 +23,13 @@ export class Arrange extends Feature {
     this.selectedId = null;
     /** [{ item, element }] of the shown room */
     this.handles = [];
+    /** loading and saving wait for each other */
+    this.queue = Promise.resolve();
   }
 
   init() {
+    /** The saved arrangement as last seen. What differs from it was changed on this device. */
+    this.base = this.home.snapshot();
     this.$('.arrange-bar').onclick = (event) => {
       const data = event.target.closest('button')?.dataset;
       if (data?.room) this.selectRoom(data.room);
@@ -35,31 +40,68 @@ export class Arrange extends Feature {
       if (data?.add) this.#addFurniture(data.add);
       if (data?.change) this.#change(data.change);
     };
-    this.#load();
+    this.#enqueue(() => this.#load({ orLocal: true }));
   }
 
-  async #load() {
-    const saved = await loadLayout(this.hass);
-    if (!saved?.pos) return;
-    this.home.layout = {
-      swap: !!saved.swap,
-      pos: { ...saved.pos },
-      ...(Array.isArray(saved.furn) ? { furn: saved.furn } : {}),
-      ...(saved.clim ? { clim: saved.clim } : {}),
-    };
-    this.home.loadFurniture();
-    this.card.climate.layoutChanged();
-    if (this.card.viewport.measured) this.scene.rebuild();
+  #enqueue(task) {
+    this.queue = this.queue.then(task, task);
+  }
+
+  /** Takes over what other devices saved. Changes made here and not saved yet stay. */
+  async #load({ orLocal = false } = {}) {
+    const saved = (await loadSharedLayout(this.hass))?.layout || (orLocal && loadLocalLayout());
+    if (saved?.pos && !this.#dragging) this.#mergeWith(saved);
   }
 
   /** Collects quick changes and saves them together. */
   save() {
     clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(async () => {
-      const place = await saveLayout(this.hass, this.home.layout);
-      const status = this.$('.save-status');
-      if (status) status.textContent = this.text.arrange.saved[place];
-    }, SAVE_DELAY);
+    this.saveTimer = setTimeout(() => this.#enqueue(() => this.#store()), SAVE_DELAY);
+  }
+
+  /** Other devices may have saved since the last time, so their changes are read and kept. */
+  async #store() {
+    const shared = await loadSharedLayout(this.hass);
+    if (this.#dragging) {
+      this.save();
+      return;
+    }
+    if (shared?.layout.pos) this.#mergeWith(shared.layout);
+    const saving = this.home.snapshot();
+    const place = await saveLayout(this.hass, this.home.layout);
+    // Without the right to save for all users, the next load still returns the version for all users
+    if (place === 'system' || (place === 'user' && shared?.scope !== 'system')) this.base = saving;
+    const status = this.$('.save-status');
+    if (status) status.textContent = this.text.arrange.saved[place];
+  }
+
+  #mergeWith(saved) {
+    const current = this.home.snapshot();
+    const merged = mergeLayouts(this.base, current, saved);
+    this.base = this.home.snapshot(saved);
+    this.home.layout = merged;
+    if (sameLayout(this.home.snapshot(), current)) return;
+    this.home.loadFurniture();
+    this.card.climate.layoutChanged();
+    if (this.card.viewport.measured) this.scene.rebuild();
+    if (!this.active) return;
+    if (merged.swap !== current.swap) this.scene.focusRoom(this.roomId);
+    this.#refresh();
+  }
+
+  /** Shows changes from another device while arranging. */
+  #refresh() {
+    const focusedId = this.handles.find(({ element }) => element.matches(':focus'))?.item.id;
+    this.card.climate.renderPicker(this.$('.sensor-picker'), this.roomId);
+    this.#renderHandles();
+    if (!this.#selected) this.selectedId = null;
+    // the rotation slider must survive while a finger is on it
+    if (!this.turnOrigin) this.#renderInspector();
+    this.handles.find(({ item }) => item.id === focusedId)?.element.focus();
+  }
+
+  get #dragging() {
+    return !!this.$('.handle.is-dragged');
   }
 
   #commit() {
@@ -81,6 +123,7 @@ export class Arrange extends Feature {
       this.scene.moveCamera(TOP_VIEW);
       this.card.viewport.resize();
       this.selectRoom(this.home.places[0].id);
+      this.#enqueue(() => this.#load());
     } else {
       this.$('.handles').replaceChildren();
       this.handles = [];

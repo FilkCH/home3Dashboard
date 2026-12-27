@@ -63,3 +63,100 @@ test('a layout saved by version 21 still loads', async ({ dashboard, page }) => 
   expect([loaded.swap, loaded.pos.desk1, loaded.furn.length]).toEqual([true, [0.2, 0.3, 1], 1]);
   await expect(dashboard.label('Flur').locator('.climate')).toHaveText('22.6°');
 });
+
+test.describe('two devices', () => {
+  const stored = (page) =>
+    page.evaluate(() => structuredClone(window.preview.homeAssistant.storage.wohnung3d_layout));
+
+  /** Opens a second card on the same Home Assistant, in arrange mode in the same room. */
+  test.beforeEach(async ({ dashboard, page }) => {
+    await page.evaluate(() => {
+      const { card, homeAssistant } = window.preview;
+      const second = document.createElement('wohnung-3d-card');
+      second.id = 'second';
+      second.setConfig(window.previewConfig);
+      second.hass = homeAssistant.hass;
+      card.id = 'first';
+      card.parentElement.append(second);
+    });
+    await dashboard.wait(1);
+    await page.evaluate(() => {
+      const { arrange } = document.querySelector('#second');
+      arrange.setActive(true);
+      arrange.selectRoom('buero');
+    });
+    await dashboard.wait(1);
+  });
+
+  const positions = (page, id) =>
+    page.evaluate((i) => structuredClone(document.querySelector(i).home.layout.pos), id);
+
+  test('moves on both are kept', async ({ dashboard, page }) => {
+    await page.locator('#first .handle.is-lamp').nth(0).press('ArrowRight');
+    await dashboard.wait(1);
+    const first = await stored(page);
+    expect(Object.keys(first.pos)).toHaveLength(1);
+
+    await page.locator('#second .handle.is-lamp').nth(1).press('ArrowLeft');
+    await dashboard.wait(1);
+    const both = await stored(page);
+    expect(Object.keys(both.pos)).toHaveLength(2);
+    expect(both.pos).toMatchObject(first.pos);
+    // the second card also shows the move of the first one
+    expect(await positions(page, '#second')).toEqual(both.pos);
+    await expect(page.locator('#second .handle.is-lamp').nth(1)).toBeFocused();
+
+    // the first card has not seen the second move yet and must not undo it
+    await page.locator('#first .handle.is-furniture').first().press('ArrowDown');
+    await dashboard.wait(1);
+    expect(Object.keys((await stored(page)).pos)).toHaveLength(3);
+    expect((await stored(page)).pos).toMatchObject(both.pos);
+  });
+
+  test('opening arrange mode shows what the other device saved', async ({ dashboard, page }) => {
+    await page.evaluate(() => document.querySelector('#second').arrange.setActive(false));
+    await page.locator('#first .handle.is-lamp').first().press('ArrowRight');
+    await dashboard.wait(1);
+    expect(await positions(page, '#second')).toEqual({});
+    await page.evaluate(() => document.querySelector('#second').arrange.setActive(true));
+    await dashboard.wait(1);
+    expect(await positions(page, '#second')).toEqual((await stored(page)).pos);
+  });
+
+  test('a change from the other device does not interrupt a drag', async ({ dashboard, page }) => {
+    await page.locator('#first .handle.is-lamp').nth(1).press('ArrowRight');
+    await dashboard.wait(1);
+    await page.locator('#second .handle.is-lamp').nth(2).press('ArrowRight');
+    await page.evaluate(() => {
+      const handle = document.querySelector('#second').shadowRoot.querySelector('.handle.is-lamp');
+      handle.classList.add('is-dragged');
+      window.draggedHandle = handle;
+    });
+    await dashboard.wait(2);
+    expect(await page.evaluate(() => window.draggedHandle.isConnected)).toBe(true);
+    await page.evaluate(() => window.draggedHandle.classList.remove('is-dragged'));
+    await dashboard.wait(1);
+    expect(Object.keys((await stored(page)).pos)).toHaveLength(2);
+  });
+
+  test('without the right to save for all users, moves stay on the screen', async ({ dashboard, page }) => {
+    await page.locator('#first .handle.is-lamp').nth(0).press('ArrowRight');
+    await dashboard.wait(1);
+    await page.evaluate(() => {
+      const second = document.querySelector('#second');
+      const { hass } = second;
+      second.hass = {
+        ...hass,
+        callWS: (message) => {
+          if (message.type === 'frontend/set_system_data') throw new Error('unauthorized');
+          return hass.callWS(message);
+        },
+      };
+    });
+    for (const index of [1, 2]) {
+      await page.locator('#second .handle.is-lamp').nth(index).press('ArrowRight');
+      await dashboard.wait(1);
+    }
+    expect(Object.keys(await positions(page, '#second'))).toHaveLength(3);
+  });
+});

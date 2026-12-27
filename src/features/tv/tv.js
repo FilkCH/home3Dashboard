@@ -57,8 +57,8 @@ export class Tv extends Feature {
 
   render() {
     if (!this.scene.renderer) return;
-    const room = this.screen && this.home.place(this.screen.roomId);
-    this.player = this.screen && findTvPlayer(this.hass, room, this.config.tv);
+    this.player =
+      this.screen && findTvPlayer(this.hass, this.home.places, this.screen.roomId, this.config.tv);
     const state = this.hass.states[this.player];
     const lit = isLit(state);
     const { title, subtitle } = lit ? trackOf(state) : {};

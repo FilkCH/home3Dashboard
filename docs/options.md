@@ -45,7 +45,7 @@ The button with the wind symbol colors the floors: first by CO₂, then by tempe
 
 The TV shows the cover of what is playing and lights up the room in its colors. Tap it to pause or resume. Without a cover it shows the title, and without a title just a colored picture. While paused the picture is darker, with a play sign.
 
-The card looks for a Chromecast, a player of the type TV, or one with "TV" or "Fernseher" in its name. Players that belong to another room in Home Assistant are left out, and so are speakers. If it picks the wrong one, set it yourself. With several, for example the TV and the box connected to it, the one that is playing is shown:
+The card looks for a Chromecast, a player of the type TV, or one with "TV" or "Fernseher" in its name. Speakers are left out, and so are players in another room of the plan. If it picks the wrong one, set it yourself. With several, for example the TV and the box connected to it, the one that is playing is shown:
 
 ```yaml
 tv:

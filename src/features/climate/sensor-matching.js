@@ -1,4 +1,4 @@
-import { areaOf, deviceOf, entitiesOfDomain, platformOf } from '../../ha/entities.js';
+import { areaOf, areaOfPlace, deviceOf, entitiesOfDomain, platformOf } from '../../ha/entities.js';
 
 /** Our name -> Home Assistant's device class, and the key in saved layouts. */
 const KINDS = {
@@ -64,10 +64,7 @@ function describe(hass, entity) {
 
 function bestMatch(hass, place, sensors) {
   const pattern = place.matches || new RegExp(`${place.name}|${place.slug}`, 'i');
-  const area =
-    (place.group && areaOf(hass, place.group)) ||
-    Object.values(hass.areas || {}).find((a) => a.name === place.name || place.matches?.test(a.name))
-      ?.area_id;
+  const area = areaOfPlace(hass, place);
   let best = { score: 0, entity: null };
   for (const sensor of sensors) {
     if (sensor.outdoorModule && !place.outdoor) continue;

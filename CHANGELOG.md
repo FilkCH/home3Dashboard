@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: the TV in the plan stayed dark when its room has another name in Home Assistant, or when the app on the Chromecast does not report what it plays.
+
 ## 22.6.0
 
 - New: a button at the top right colors the rooms by CO₂ or temperature, so a stuffy room can be seen from afar. Rooms without a sensor turn gray.

@@ -1,5 +1,7 @@
 # home3Dashboard
 
+[![Moving preview of the 3D dashboard. Click to watch the film on YouTube.](docs/images/film.webp)](https://www.youtube.com/watch?v=0yWgGJei8Mo)
+
 A 3D map of our apartment as a Home Assistant dashboard. Tap a room to switch its lights; sun, shadows, weather, climate, media, the TV, AdGuard and the server are live. Two cats live in it, too.
 
 Plain JavaScript and WebGL 2, no framework and no runtime dependencies.

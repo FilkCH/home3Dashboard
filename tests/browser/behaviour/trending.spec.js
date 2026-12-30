@@ -222,6 +222,8 @@ test('a show with many seasons fits a phone and the tablet', async ({ dashboard,
     { width: 390, height: 760 },
   ]) {
     await page.setViewportSize(size);
+    // the browser reports the new size a moment later, in real time
+    await expect(dashboard.$('.stage')).toHaveCSS('height', `${size.height}px`);
     await dashboard.wait(1);
     const box = await dashboard.$('.question').boundingBox();
     expect(box.y).toBeGreaterThanOrEqual(0);

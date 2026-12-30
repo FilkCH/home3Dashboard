@@ -1,5 +1,9 @@
 # Changelog
 
+## 22.11.2
+
+- Changed: the 3D view starts a little smaller and slightly turned, so that the media box leaves the balcony free.
+
 ## 22.11.1
 
 - Changed: the four posters on the 3D view are almost 30 % larger, so that they can be seen better.

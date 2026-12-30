@@ -79,6 +79,30 @@
   gap: 8px;
 }
 
+/* larger than the box with a player, so that the posters can be seen from afar */
+.stage:not(.narrow) .media.is-trending {
+  width: 366px;
+}
+
+.stage:not(.narrow) .picks-button {
+  padding: 13px 15px 15px;
+}
+
+.stage:not(.narrow) .picks-button b {
+  margin-bottom: 10px;
+  font-size: 19px;
+}
+
+.stage:not(.narrow) .picks {
+  gap: 10px;
+}
+
+.stage:not(.narrow) .picks.is-leaving {
+  left: 15px;
+  right: 15px;
+  bottom: 15px;
+}
+
 .narrow .picks-button b {
   display: none;
 }

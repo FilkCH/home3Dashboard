@@ -161,6 +161,40 @@ export default {
     noHistory: 'Home Assistant has no history for this yet.',
   },
 
+  trending: {
+    button: 'Trending',
+    title: 'Trending media',
+    today: 'Trending today',
+    topToday: 'Top 10 today',
+    movies: 'Movies',
+    shows: 'Shows',
+    seasons: (count) => (count === 1 ? '1 season' : `${count} seasons`),
+    rated: (rating) => `Rated ${rating}`,
+    status: { requested: 'Requested', partial: 'Partly in your library', available: 'In your library' },
+    requestMovie: 'Request movie',
+    requestShow: 'Request show',
+    season: (number) => `Season ${number}`,
+    chooseSeasons: 'Which seasons?',
+    all: 'All',
+    requestSeasons: (numbers) =>
+      numbers.length === 0
+        ? 'Choose a season'
+        : numbers.length === 1
+          ? `Request season ${numbers[0]}`
+          : `Request ${numbers.length} seasons`,
+    cancel: 'Cancel',
+    seeAll: 'See all on Seerr',
+    errors: {
+      unknown_command:
+        'Home Assistant still has an older version of the Wohnung 3D integration. Copy its folder again and restart Home Assistant.',
+      too_old: 'This needs Seerr 3.2 or newer.',
+      not_connected: 'Seerr is not set up in Home Assistant.',
+      cannot_connect: 'Seerr cannot be reached right now.',
+      refused: (reason) => `Seerr says: ${reason}`,
+      unknown: 'That did not work.',
+    },
+  },
+
   rain: {
     rain: 'Rain',
     snow: 'Snow',

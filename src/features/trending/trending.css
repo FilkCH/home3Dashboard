@@ -1,0 +1,459 @@
+/* ---- Button on the media card of the details page ---- */
+
+.trending-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 34px;
+  padding: 0 0.9em 0 0.7em;
+  border-radius: 17px;
+  background: #ffc24d;
+  color: #2b1c00;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* larger area for the finger */
+.trending-button::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.trending-button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+
+.detail-card .trending-button {
+  min-height: 30px;
+  margin: -6px 0 -6px auto;
+  font-size: 0.86em;
+}
+
+/* ---- Media card while nothing is playing: one large button ---- */
+
+.media.is-trending {
+  display: block;
+  padding: 0;
+}
+
+.picks-button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px 12px;
+  text-align: left;
+}
+
+.picks-button b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.picks-button {
+  position: relative;
+}
+
+/* the titles before lie on top and fade away, so nothing flashes */
+.picks.is-leaving {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  animation: picks-leave 2s ease-in-out forwards;
+}
+
+@keyframes picks-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.narrow .picks-button b {
+  display: none;
+}
+
+.narrow .picks {
+  grid-template-columns: repeat(4, 46px);
+  justify-content: space-around;
+}
+
+.poster {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 3;
+  padding: 4px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #2a3d53;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- Page, looks like the one with seven days ---- */
+
+.trending {
+  position: absolute;
+  inset: 0;
+  background: #122236;
+  font-size: clamp(12px, min(1.3333cqw, 2cqh), 30px);
+}
+
+.trending-page {
+  height: 100%;
+  padding: 1.2em 1.4em 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+}
+
+.trending-page > header {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.trending h2 {
+  font-size: 1.9em;
+  letter-spacing: -0.025em;
+}
+
+.trending h2 small {
+  margin-left: 0.8em;
+  font-size: 0.55em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.title-lists {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9em;
+}
+
+.title-lists section {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.8em 1em 1em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  border-radius: 12px;
+  background: rgba(11, 23, 39, 0.62);
+}
+
+.title-lists h3 {
+  font-size: 1.15em;
+}
+
+.title-lists ul {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template: repeat(5, minmax(0, 1fr)) / 1fr 1fr;
+  gap: 0.7em 1em;
+}
+
+.title-lists li {
+  min-width: 0;
+}
+
+.title-lists button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  text-align: left;
+}
+
+.title-lists .rank {
+  flex: none;
+  width: 1.3em;
+  text-align: right;
+  font-weight: 700;
+  color: var(--dim);
+}
+
+.title-lists .poster {
+  flex: none;
+  height: 100%;
+}
+
+.title-lists button > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15em;
+}
+
+.title-lists b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.see-all {
+  flex: none;
+  align-self: center;
+  min-height: max(2.8em, 44px);
+  padding: 0 1.2em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  border-radius: 10px;
+  background: #2a3d53;
+  color: inherit;
+  text-decoration: none;
+}
+
+.title-status {
+  margin-top: 0.25em;
+  padding: 0.15em 0.55em;
+  border-radius: 6px;
+  background: #62d08a;
+  color: #08210f;
+  font-size: 0.75em;
+  font-weight: 700;
+}
+
+.title-status.is-requested {
+  background: #9db0c2;
+  color: #0b1727;
+}
+
+/* ---- Confirmation ---- */
+
+.question-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(7, 15, 26, 0.78);
+}
+
+.question {
+  width: min(44em, 92%);
+  max-height: 94%;
+  padding: 1.4em;
+  display: grid;
+  grid-template-columns: 15em 1fr;
+  gap: 1.6em;
+  overflow: auto;
+  border-radius: 16px;
+  background: #1b2d43;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  outline: none;
+}
+
+.question > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.question .poster {
+  align-self: start;
+  border-radius: 10px;
+  font-size: 1em;
+}
+
+.question h2 {
+  line-height: 1.1;
+  margin-bottom: 0.2em;
+}
+
+.question p {
+  margin: 1em 0;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  overflow: hidden;
+}
+
+.question .question-error {
+  margin-top: 0;
+  color: #ffb3a6;
+}
+
+.question h4 {
+  margin-bottom: 0.5em;
+}
+
+.season-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-bottom: 0.6em;
+}
+
+.season-buttons button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 0.5em;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: #2a3d53;
+  font-feature-settings: 'tnum';
+}
+
+.season-buttons .is-wide {
+  padding: 0 1em;
+}
+
+.season-buttons [aria-pressed='true'] {
+  border-color: #ffc24d;
+  background: rgba(255, 194, 77, 0.18);
+  font-weight: 700;
+}
+
+.season-buttons button:disabled {
+  opacity: 1;
+  background: none;
+  color: var(--season-color);
+  border-color: var(--season-color);
+}
+
+.season-buttons,
+.season-legend {
+  --season-color: #62d08a;
+}
+
+.season-buttons .is-requested,
+.season-legend .is-requested {
+  --season-color: #9db0c2;
+}
+
+.season-buttons .is-partial {
+  border-style: dashed;
+}
+
+.season-legend {
+  display: flex;
+  gap: 1.2em;
+  margin-bottom: 1em;
+}
+
+.season-legend small::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.4em;
+  border: 2px solid var(--season-color);
+  border-radius: 3px;
+}
+
+.season-legend .is-partial::before {
+  border-style: dashed;
+}
+
+/* the description makes room for the seasons */
+.question p:has(+ h4) {
+  -webkit-line-clamp: 4;
+}
+
+.question-buttons {
+  align-self: stretch;
+  margin-top: auto;
+  display: flex;
+  gap: 0.8em;
+}
+
+.question-buttons button {
+  flex: 1;
+  min-height: max(3.2em, 48px);
+  border-radius: 10px;
+  background: #2a3d53;
+}
+
+.question-buttons .is-main {
+  flex: 1.6;
+  background: #ffc24d;
+  color: #2b1c00;
+  font-weight: 700;
+}
+
+/* ---- Tall or small screens scroll ---- */
+
+@container (max-width: 899px) or (max-aspect-ratio: 5/4) {
+  .trending {
+    font-size: 16px;
+  }
+
+  .title-lists {
+    grid-auto-rows: max-content;
+    overflow: auto;
+  }
+
+  .title-lists ul {
+    flex: none;
+    grid-auto-flow: row;
+    grid-template: none / 1fr;
+  }
+
+  .title-lists li {
+    height: 7em;
+  }
+}
+
+@container (max-width: 699px) {
+  .trending-page {
+    padding: 16px 12px;
+  }
+
+  .title-lists {
+    grid-template-columns: 1fr;
+  }
+
+  .question {
+    grid-template-columns: 6em 1fr;
+    gap: 1em;
+    padding: 1em;
+  }
+
+  .question h2 {
+    font-size: 1.4em;
+  }
+
+  .question-buttons {
+    flex-direction: column;
+    gap: 0.5em;
+  }
+
+  .question-buttons button {
+    flex: none;
+  }
+}

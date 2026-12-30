@@ -1,6 +1,8 @@
+import { afterRequest } from '../../src/ha/seerr.js';
 import { recordedHistory, recordedStatistics } from './history.js';
 import { applyLightService, applyScene, createLights } from './lights.js';
 import { applyMediaService, createMediaPlayers } from './media.js';
+import { createTrending } from './trending.js';
 import { createSensors } from './sensors.js';
 import { createForecast, createWeather } from './weather.js';
 
@@ -15,6 +17,11 @@ export class MockHomeAssistant {
     this.onChange = () => {};
     /** all service calls as [domain, service, data], for tests */
     this.calls = [];
+    /** integrations that are set up */
+    this.components = ['wohnung_3d', 'overseerr'];
+    /** code and message with which Seerr refuses, for tests */
+    this.seerrError = null;
+    this.trending = createTrending();
     this.storage = {};
     this.userStorage = {};
     /** cards that wait for changes of the storage: { scope, key, report } */
@@ -70,7 +77,7 @@ export class MockHomeAssistant {
   /** The object that Home Assistant gives to cards. */
   get hass() {
     return {
-      config: { latitude: 47, longitude: 8.3 },
+      config: { latitude: 47, longitude: 8.3, components: this.components },
       states: this.states,
       entities: this.entities,
       areas: this.areas,
@@ -118,6 +125,7 @@ export class MockHomeAssistant {
   }
 
   #answer({ type, key, value, ...request }) {
+    if (type.startsWith('wohnung_3d/')) return this.#answerSeerr(type, request);
     if (type === 'history/history_during_period') return recordedHistory(this.states, request);
     if (type === 'recorder/statistics_during_period') return recordedStatistics(this.states, request);
     const [, action, scope] = type.match(/^frontend\/(get|set)_(system|user)_data$/) || [];
@@ -128,6 +136,16 @@ export class MockHomeAssistant {
         if (subscription.scope === scope && subscription.key === key) subscription.report();
     }
     return { value: null };
+  }
+
+  #answerSeerr(type, request) {
+    if (this.seerrError) throw this.seerrError;
+    if (type === 'wohnung_3d/trending') return structuredClone(this.trending);
+    this.calls.push(['wohnung_3d', 'request', request]);
+    const titles = this.trending[request.media_type === 'movie' ? 'movies' : 'shows'];
+    const index = titles.findIndex(({ id }) => id === request.media_id);
+    titles[index] = afterRequest(titles[index], request.seasons ?? 'all');
+    return null;
   }
 
   #callService(domain, service, data) {

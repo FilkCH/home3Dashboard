@@ -20,6 +20,7 @@ All options go into the card's YAML. Everything has a default, so none is requir
 | `adguard`         | automatic                  | Protection switch, or `false` to hide it                                                                                                     |
 | `details`         | `return_seconds: 60`       | Second page with details, see below, or `false` to hide it                                                                                   |
 | `cats`            | asleep 00:00 to 06:00      | Two cats in the 3D view, see below, or `false` for none                                                                                      |
+| `seerr_url`       | none                       | Address of Seerr, for example `http://homeserver:5055`, for the button that opens it in the browser                                          |
 | `cards`           | none                       | Your own widgets below the clock                                                                                                             |
 | `max_dpr`         | `2`                        | Use `1` on a slow tablet                                                                                                                     |
 | `height`          | fills the screen           | For example `700px`                                                                                                                          |
@@ -33,6 +34,15 @@ All four need their Home Assistant integration. The card finds the entities by i
 - **Kitchen, Bathroom, Bathroom 2** appear only when they have a sensor.
 - **Media:** shows what is playing or paused. With several players, tap the player name to switch. Drag the line to jump within a track. The volume slider appears if the player, or another one of the same TV, can set it; a remote control gets two buttons instead. On phones the volume is on the details page.
 - **AdGuard:** 5, 30 or 60 minutes, or until you turn it back on. Timed pauses are ended by AdGuard Home itself. If only the open-ended choice appears, your Home Assistant has no `adguard.pause_protection` action yet.
+
+## Trending movies and shows
+
+The yellow **Trending** button on the media card of the details page opens today's ten most popular movies and shows from Seerr. While nothing is playing, the media box of the 3D view shows four of them that are not in the library yet; a tap on it opens the same lists, and every three minutes the next four fade in.
+
+- Tap a title to read about it and request it. For shows, pick one or more seasons.
+- Requests are made with the API key of Home Assistant's Seerr integration. Seerr treats them like requests of its first administrator, so they are approved at once.
+- The lists are read again every 30 minutes while they are needed.
+- It needs Seerr 3.2 or newer, the **Seerr** integration of Home Assistant, and our own integration in version 1.1.0 or newer, see [automatic updates](automatic-updates.md). The API key stays in Home Assistant. The tablet loads the posters from image.tmdb.org.
 
 ## Details page
 

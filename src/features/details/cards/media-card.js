@@ -32,7 +32,7 @@ export class MediaCard extends DetailCard {
     const { players, plays, text } = this;
     if (!players.length) return '';
     const list = plays?.slice(0, VISIBLE).map((play) => this.#playHtml(play));
-    return `${this.header(text.media, this.weekButton())}
+    return `${this.header(text.media, this.card.trending.buttonHtml + this.weekButton())}
       <div class="now-playing"></div>
       ${this.card.media.player ? '' : `<p class="empty">${text.nothingPlaying}</p>`}
       <h4>${text.today}</h4>

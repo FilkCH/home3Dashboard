@@ -28,6 +28,8 @@ views:
         #   - media_player.wohnzimmer
         # The player whose cover the TV in the plan shows (default: found by itself, false = never):
         # tv: media_player.tv
+        # Address of Seerr for the button "See all on Seerr" (without it, the button is hidden)
+        seerr_url: http://homeserver:5055
         # Your own widgets below the clock, for example:
         # cards:
         #   - type: tile

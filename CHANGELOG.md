@@ -1,5 +1,12 @@
 # Changelog
 
+## 22.11.0
+
+- New: today's ten most popular movies and shows from Seerr. The yellow **Trending** button on the media card of the details page opens them. A tap on a title shows what it is about and asks before requesting it, for shows you pick the seasons. Titles that are already requested or in the library are marked.
+- New: while nothing is playing, the media box of the 3D view shows four of these titles that are not in the library yet, and softly changes to the next four every three minutes. A tap anywhere on it opens the lists.
+- New: the option `seerr_url` adds a button that opens Seerr in the browser.
+- **To use this, update the integration once by hand:** copy `custom_components/wohnung_3d` (version 1.1.0) and restart Home Assistant, see [automatic updates](https://github.com/FilkCH/home3Dashboard/blob/main/docs/automatic-updates.md), steps 2 and 3. It needs Seerr 3.2 or newer and Home Assistant's own Seerr integration.
+
 ## 22.10.0
 
 - New: the media box shows how far a track is and has a volume slider, also on the details page. Drag the line to jump, if the player allows it. If a player cannot do it, another one of the same TV does, and a remote control gets buttons for louder and quieter.

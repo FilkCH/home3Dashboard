@@ -1,5 +1,9 @@
 # Changelog
 
+## 22.11.1
+
+- Changed: the four posters on the 3D view are almost 30 % larger, so that they can be seen better.
+
 ## 22.11.0
 
 - New: today's ten most popular movies and shows from Seerr. The yellow **Trending** button on the media card of the details page opens them. A tap on a title shows what it is about and asks before requesting it, for shows you pick the seasons. Titles that are already requested or in the library are marked.

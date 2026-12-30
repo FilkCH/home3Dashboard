@@ -3,11 +3,12 @@
   "name": "Wohnung 3D",
   "codeowners": ["@FilkCH"],
   "config_flow": true,
+  "after_dependencies": ["overseerr"],
   "dependencies": ["frontend", "http", "lovelace", "persistent_notification", "websocket_api"],
   "documentation": "https://github.com/FilkCH/home3Dashboard/blob/main/docs/automatic-updates.md",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/FilkCH/home3Dashboard/issues",
   "single_config_entry": true,
-  "version": "1.0.1"
+  "version": "1.1.0"
 }

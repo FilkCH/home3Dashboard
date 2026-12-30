@@ -94,6 +94,7 @@ test('widgets without entities disappear', async ({ dashboard }) => {
         ([entity]) => !/adguard|media_|netatmo|weather|system/.test(entity),
       ),
     );
+    homeAssistant.components = [];
     homeAssistant.onChange(homeAssistant.hass);
   });
   for (const selector of ['.media', '[data-tool=adguard]', '.server'])

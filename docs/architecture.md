@@ -77,6 +77,7 @@ Light is calculated on a grid of 8 cm cells on the floor. For every lamp the eng
 - `coordinator.py` decides what to install. It keeps the installed and the previous version completely in Home Assistant's storage, so going back needs no download.
 - `installer.py` writes the files, gives the card a new address (browsers would keep the old file otherwise) and updates the dashboard. If it is interrupted, the next check repeats it.
 - `merge.py` compares the dashboard of the old version, the new version and the one in use. That is how own edits survive.
+- `seerr.py` reads what is trending and requests it, with the address and key of Home Assistant's own Seerr integration. The card asks it through `wohnung_3d/trending` and `wohnung_3d/request`, because that integration has no action for trending titles.
 - `reload.js` runs on every page of Home Assistant and reloads open dashboards. It is not part of the card, so it also rescues a tablet on which a version of the card does not start.
 
 The names `wohnung-3d-package.zip` and the paths inside it are what the integration looks for. A changed integration needs a higher `version` in its `manifest.json` and a note in the changelog, because it does not update itself.

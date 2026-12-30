@@ -16,6 +16,7 @@ import sunMoon from '../features/sun-moon/sun-moon.css?inline';
 import weatherEffects from '../features/weather-effects/weather-effects.css?inline';
 import roomPanel from '../features/room-panel/room-panel.css?inline';
 import details from '../features/details/details.css?inline';
+import trending from '../features/trending/trending.css?inline';
 import arrange from '../features/arrange/arrange.css?inline';
 import night from '../features/night/night.css?inline';
 import alarm from '../features/alarm/alarm.css?inline';
@@ -41,6 +42,7 @@ export default [
   roomPanel,
   arrange,
   details,
+  trending,
   night,
   alarm,
 ].join('\n');

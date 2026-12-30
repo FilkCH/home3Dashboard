@@ -161,6 +161,40 @@ export default {
     noHistory: 'Home Assistant hat dazu noch keinen Verlauf.',
   },
 
+  trending: {
+    button: 'Im Trend',
+    title: 'Medien im Trend',
+    today: 'Heute im Trend',
+    topToday: 'Top 10 heute',
+    movies: 'Filme',
+    shows: 'Serien',
+    seasons: (count) => (count === 1 ? '1 Staffel' : `${count} Staffeln`),
+    rated: (rating) => `Bewertung ${rating}`,
+    status: { requested: 'Angefragt', partial: 'Teilweise vorhanden', available: 'Vorhanden' },
+    requestMovie: 'Film anfragen',
+    requestShow: 'Serie anfragen',
+    season: (number) => `Staffel ${number}`,
+    chooseSeasons: 'Welche Staffeln?',
+    all: 'Alle',
+    requestSeasons: (numbers) =>
+      numbers.length === 0
+        ? 'Staffel wählen'
+        : numbers.length === 1
+          ? `Staffel ${numbers[0]} anfragen`
+          : `${numbers.length} Staffeln anfragen`,
+    cancel: 'Abbrechen',
+    seeAll: 'Alle auf Seerr ansehen',
+    errors: {
+      unknown_command:
+        'In Home Assistant läuft noch eine ältere Version der Integration Wohnung 3D. Kopiere ihren Ordner noch einmal und starte Home Assistant neu.',
+      too_old: 'Dafür braucht es Seerr 3.2 oder neuer.',
+      not_connected: 'Seerr ist in Home Assistant nicht eingerichtet.',
+      cannot_connect: 'Seerr ist gerade nicht erreichbar.',
+      refused: (reason) => `Seerr meldet: ${reason}`,
+      unknown: 'Das hat nicht geklappt.',
+    },
+  },
+
   rain: {
     rain: 'Regen',
     snow: 'Schnee',

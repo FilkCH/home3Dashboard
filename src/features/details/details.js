@@ -31,6 +31,8 @@ export class Details extends Feature {
     this.loadedAt = 0;
     this.week = new Week(this);
     this.cards = [ClimateCard, WeatherCard, LightsCard, MediaCard, ServerCard].map((Card) => new Card(this));
+    /** what a swipe moves: the page on top of the cards, or null for this whole page */
+    this.swiped = null;
     /** card name -> HTML that is shown */
     this.shown = {};
   }
@@ -49,7 +51,8 @@ export class Details extends Feature {
           ${this.cards.map(({ name }) => `<section class="detail-card" data-card="${name}" hidden></section>`).join('')}
         </div>
       </div>
-      <div class="week" hidden></div>`;
+      <div class="week" hidden></div>
+      <div class="trending" hidden></div>`;
     this.element.onclick = (event) => this.#click(event);
     this.#listenToSwipes();
   }
@@ -98,7 +101,8 @@ export class Details extends Feature {
 
   /** One step back: from seven days to the cards, from there to the 3D view. */
   back() {
-    if (this.week.content) this.week.close();
+    if (this.card.trending.isOpen) this.card.trending.back();
+    else if (this.week.content) this.week.close();
     else this.close();
   }
 
@@ -117,22 +121,23 @@ export class Details extends Feature {
       // on a curve of the last days, the finger reads values, and on a slider it changes them
       accepts: (event) => !event.target.closest('.plot, .now-playing input'),
       onStart: () => {
-        this.swipedWeek = !!this.week.content;
-        if (!this.swipedWeek) this.#prepare();
+        const { trending } = this.card;
+        if (trending.isOpen) this.swiped = trending.fromOverview ? null : trending;
+        else this.swiped = this.week.content ? this.week : null;
+        if (!this.swiped) this.#prepare();
       },
       onMove: (distance) => {
-        if (this.swipedWeek)
-          this.week.element.style.transform = `translateX(${Math.max(0, distance) * 100}%)`;
+        if (this.swiped) this.swiped.element.style.transform = `translateX(${Math.max(0, distance) * 100}%)`;
         else this.#place(1 - distance);
       },
       onEnd: (distance, flick) => {
         const back = flick ? flick > 0 : distance > ENOUGH;
-        if (!this.swipedWeek) {
+        if (!this.swiped) {
           this.#slideTo(!back);
           return;
         }
-        this.week.element.style.transform = '';
-        if (back) this.week.close();
+        this.swiped.element.style.transform = '';
+        if (back) this.swiped.close();
       },
     });
   }
@@ -191,6 +196,7 @@ export class Details extends Feature {
       return;
     }
     this.week.close();
+    this.card.trending.reset();
     this.scene.requestFrame();
   }
 
@@ -248,9 +254,10 @@ export class Details extends Feature {
   #click(event) {
     const button = event.target.closest('button');
     if (!button) return;
-    const { media, week } = button.dataset;
+    const { media, trending, week } = button.dataset;
     if (button.matches('.details-back')) this.close();
     else if ('closeWeek' in button.dataset) this.week.close();
+    else if (trending) this.card.trending.run(trending);
     else if (media) {
       this.card.media.run(media);
       this.renderSoon();

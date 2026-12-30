@@ -2,6 +2,7 @@ import { Feature } from '../../core/feature.js';
 import { escapeHtml, icon } from '../../core/html.js';
 import { onSlide } from '../../core/slider.js';
 import { entitiesOfDomain, registryChanged } from '../../ha/entities.js';
+import { dropBrokenImages } from '../trending/trending.js';
 import { CAN, pictureUrl, playTime, progressOf, trackOf } from '../../ha/media-player.js';
 
 /** States worth showing, most important first. */
@@ -24,8 +25,9 @@ export class Media extends Feature {
 
   init() {
     this.$('.media').onclick = (event) => {
-      const action = event.target.closest('button')?.dataset.media;
-      if (action) this.run(action);
+      const { media, trending } = event.target.closest('button')?.dataset || {};
+      if (media) this.run(media);
+      else if (trending) this.card.trending.run(trending);
     };
     this.render();
   }
@@ -111,8 +113,11 @@ export class Media extends Feature {
     const element = this.$('.media');
     const { player } = this;
     const wasHidden = element.hidden;
-    element.hidden = !player || this.card.arrange.active;
+    const { picksHtml } = this.card.trending;
+    element.hidden = !(player || picksHtml) || this.card.arrange.active;
+    element.classList.toggle('is-trending', !player);
     if (player) this.renderPlayer(element);
+    else this.#show(element, picksHtml);
     if (wasHidden !== element.hidden) this.card.viewport.resize();
   }
 
@@ -151,20 +156,20 @@ export class Media extends Feature {
         ${button('next', 'next', text.next)}
         ${this.#volumeHtml(player, button)}
       </div>`;
-    if (this.lastHtml.get(element) !== html) this.#replace(element, html);
+    this.#show(element, html);
     this.#showVolume(element);
     this.#showProgress();
   }
 
-  #replace(element, html) {
+  #show(element, html) {
+    if (this.lastHtml.get(element) === html) return;
     this.lastHtml.set(element, html);
     const height = element.offsetHeight;
     const { activeElement } = this.card.shadowRoot;
     const focused = element.contains(activeElement) && activeElement.dataset.media;
     element.innerHTML = html;
     if (focused) element.querySelector(`[data-media="${focused}"]`)?.focus();
-    const image = element.querySelector('img');
-    if (image) image.onerror = () => image.remove();
+    dropBrokenImages(element);
     this.#listenToSliders(element);
     if (element.offsetHeight !== height) this.card.viewport.resize();
   }

@@ -13,6 +13,8 @@ const ICONS = {
   undo: 'M8.5 5L4 9.5 8.5 14M4 9.5h10a5.5 5.5 0 0 1 0 11h-4',
   previous: 'M18 6l-8 6 8 6zM7 6v12',
   next: 'M6 6l8 6-8 6zM17 6v12',
+  trending: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v5H5V6h5',
   play: 'M8 5l11 7-11 7z',
   pause: 'M8.5 5v14M15.5 5v14',
   volume: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11',

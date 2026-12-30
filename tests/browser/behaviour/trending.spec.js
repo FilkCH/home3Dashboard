@@ -230,3 +230,40 @@ test('a show with many seasons fits a phone and the tablet', async ({ dashboard,
     await expect(dashboard.$('.question .is-main')).toBeInViewport();
   }
 });
+
+test('the start view leaves the balcony free, also after a room was open', async ({ dashboard }) => {
+  await dashboard.open({ states: PLAYERS_OFF });
+  await dashboard.wait(2);
+  /** Share of the balcony's floor under the media box. */
+  const covered = () =>
+    dashboard.card((card) => {
+      const outline = card.home.outlineOf('balkon');
+      const { camera } = card.scene.renderer;
+      const [box] = card.viewport.obstacles;
+      const inside = (x, z) =>
+        outline.reduce((odd, [ax, az], i) => {
+          const [bx, bz] = outline.at(i - 1);
+          return az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !odd : odd;
+        }, false);
+      const [xs, zs] = [0, 1].map((i) => outline.map((point) => point[i]));
+      let [all, hidden] = [0, 0];
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.1)
+        for (let z = Math.min(...zs); z < Math.max(...zs); z += 0.1) {
+          if (!inside(x, z)) continue;
+          const [left, top] = camera.project(x, 0, z);
+          all++;
+          if (left > box.left && left < box.right && top > box.top && top < box.bottom) hidden++;
+        }
+      return hidden / all;
+    });
+  expect(await covered()).toBeLessThan(0.03);
+
+  const view = () => dashboard.card((card) => card.scene.cameraState);
+  const before = await view();
+  await dashboard.card((card) => card.roomPanel.open('wohnzimmer'));
+  await dashboard.wait(2);
+  expect((await view()).zoom).toBe(1);
+  await dashboard.card((card) => card.roomPanel.close());
+  await dashboard.wait(2);
+  expect(await view()).toEqual(before);
+});

@@ -12,6 +12,10 @@ const DEFAULT_LIGHT = [255, 190, 120];
 /** The models of light strips and towers are made for five colors. */
 const COLORS_PER_LAMP = 5;
 const LIGHT_POWER = { spot: 1.5, tower: 1.5, strip: 1.5, chain: 1.5, floor: 1.5, ring: 1.6, drop: 1.5 };
+/** Card width in pixels from which the media box lies beside the home, like MEDIUM in viewport.js. */
+const MEDIA_BESIDE_HOME = 1000;
+/** Fills the free screen area. */
+const WHOLE_AREA = { zoom: 1, pan: [0, 0] };
 const prefersCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Connects the home model with the renderer: lamp colors, camera movement, drawing on demand. */
@@ -258,12 +262,20 @@ export class Scene {
     this.requestFrame();
   }
 
-  resetCamera(immediately = false) {
-    if (!this.renderer) return;
+  /** The view everything starts with and returns to. */
+  get homeView() {
     const width = this.card.clientWidth || 1200;
     const height = this.card.clientHeight || 700;
-    const wide = width > height * 1.15;
-    const view = { yaw: wide ? 0.98 : 0.36, pitch: wide ? 0.86 : 0.98, zoom: 1, pan: [0, 0] };
+    if (width <= height * 1.15) return { yaw: 0.36, pitch: 0.98, ...WHOLE_AREA };
+    // below that width the media box has its own space under the home
+    if (width < MEDIA_BESIDE_HOME) return { yaw: 0.98, pitch: 0.86, ...WHOLE_AREA };
+    // smaller, turned and moved to the upper right, so that the media box leaves the balcony free
+    return { yaw: 0.86, pitch: 0.86, zoom: 0.92, pan: [0.05, 0.04] };
+  }
+
+  resetCamera(immediately = false) {
+    if (!this.renderer) return;
+    const view = this.homeView;
     if (immediately) Object.assign(this.renderer.camera, view);
     else this.moveCamera(view);
   }
@@ -277,7 +289,8 @@ export class Scene {
         [x, MODEL_HEIGHT, z],
       ]);
     const focus = !roomId ? 0 : this.card.arrange.active ? 0.95 : 0.6;
-    this.moveCamera({ focus, zoom: 1, pan: [0, 0] });
+    const { zoom, pan } = roomId || this.card.arrange.active ? WHOLE_AREA : this.homeView;
+    this.moveCamera({ focus, zoom, pan });
   }
 
   #animateCamera(elapsed) {
